@@ -104,7 +104,18 @@ partial class Shelf {
  var bytes=await Task.Run(()=>Artwork(id,skin,large));
  if(box.IsDisposed)return;
  if(bytes==null){if(large)box.Controls.Add(L("Artwork unavailable. Open League or reconnect and try again.",90,185,660,52,muted,12,true));return;}
- using(var stream=new MemoryStream(bytes))using(var pic=Image.FromStream(stream))box.Image=new Bitmap(pic);
+ using(var stream=new MemoryStream(bytes))using(var pic=Image.FromStream(stream)){
+ if(large||skin){box.Image=new Bitmap(pic);return;}
+ // Champion squares have a baked-in frame. Crop inside it and fill the tile without distortion.
+ float scale=Math.Min((float)pic.Width/box.Width,(float)pic.Height/box.Height)*0.88f;
+ float w=box.Width*scale,h=box.Height*scale;
+ var thumb=new Bitmap(box.Width,box.Height);
+ using(var g=Graphics.FromImage(thumb)){
+ g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+ g.PixelOffsetMode=PixelOffsetMode.HighQuality;
+ g.DrawImage(pic,new Rectangle(0,0,thumb.Width,thumb.Height),(pic.Width-w)/2,(pic.Height-h)/2,w,h,GraphicsUnit.Pixel);}
+ box.Image=thumb;
+ }
  }catch{}finally{slots.Release();}
  }
  static PictureBox Pic(int w,int h){
