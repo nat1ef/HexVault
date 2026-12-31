@@ -20,7 +20,7 @@ partial class Shelf {
  void Edit(D existing){
  bool fresh=existing==null;
  var a=existing??new D{{"id",Guid.NewGuid().ToString("N")},{"server","EUW1"}};
- {var d=Dialog(fresh?"Add account":"Edit account",464,fresh?324:430);
+ {var d=Dialog(fresh?"Add account":"Edit account",464,fresh?392:430);
  d.Controls.Add(L(fresh?"Add account":"Edit account",22,12,322,37,ink,16,true));
  var cancel=B("Cancel",22,0,94,()=>d.Close());
  var save=B("Save account",287,0,154,()=>{},true);
@@ -58,6 +58,12 @@ partial class Shelf {
  d.Controls.AddRange(new Control[]{L("Riot username",23,51,290,24,muted,9,true),user,copyUser,
  L(stored?"Password   ·   saved":"Password   ·   optional",23,116,350,24,muted,9,true),pass,show,copyPass,
  L("Server",23,184,122,24,muted,9,true),region,cancel,save,notice});
+ if(fresh){
+ foreach(Control item in d.Controls)if(item.Top>48)item.Top+=38;
+ d.Controls.Add(L("Your Riot ID appears after your first League login.",23,49,417,24,muted,10));
+ region.Width=418;
+ save.Left=205;save.Width=236;cancel.Width=164;cancel.Height=save.Height=39;
+ }
  if(stored){Hint(pass,"Leave blank to keep saved password");d.Controls.Add(forget);}
  if(!fresh){
  d.Controls.AddRange(new Control[]{L("Riot ID",23,254,125,28,muted,9),identity});
@@ -99,16 +105,16 @@ partial class Shelf {
  void GameTools(){
  {var d=Dialog("Game Automation",870,609);
  var p=Data.Pref;
- d.BackColor=bg;d.Controls.Add(L("Game Automation",22,12,550,40,ink,18,true));
+ d.BackColor=panel;d.Controls.Add(L("Game Automation",22,12,550,40,ink,18,true));
  d.Controls.Add(L("Optional actions run in the League client. Check Riot rules before use.",23,52,800,28,gold,9));
  var panels=new Panel[3];var toggles=new CheckBox[3];
  for(int j=0;j<3;j++){
- int n=j;var box=new Tile{Left=20+280*j,Top=92,Width=269,Height=438,BackColor=C("1B202A")};panels[j]=box;Round(box,14);d.Controls.Add(box);
+ int n=j;var box=new Tile{Left=20+280*j,Top=92,Width=269,Height=438,BackColor=C("111D2E")};panels[j]=box;Round(box,14);d.Controls.Add(box);
  var color=new[]{mint,C("88ADFF"),red}[j];
- box.Paint+=(o,e)=>{using(var path=Curve(268,437,14))using(var pen=new Pen(Color.FromArgb(110,color),2))e.Graphics.DrawPath(pen,path);};
+ box.Paint+=(o,e)=>{e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var path=Curve(268,437,14))using(var pen=new Pen(Color.FromArgb(110,color),2))e.Graphics.DrawPath(pen,path);};
  box.Controls.Add(L(new[]{"✓   Auto Accept","◆   Auto Pick","⊘   Auto Ban"}[j],16,16,175,40,color,13,true));
  var sw=Check("",p.B(new[]{"autoAccept","autoPick","autoBan"}[j]),201,22,50);sw.Appearance=Appearance.Button;sw.FlatStyle=FlatStyle.Flat;sw.FlatAppearance.BorderSize=0;sw.Cursor=Cursors.Hand;Round(sw,14);
- sw.Paint+=(o,e)=>{e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;e.Graphics.Clear(sw.Checked?color:C("465365"));e.Graphics.FillEllipse(Brushes.White,sw.Checked?25:3,3,22,22);};
+ sw.Paint+=(o,e)=>{e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;e.Graphics.Clear(box.BackColor);using(var track=Curve(49,27,13))using(var brush=new SolidBrush(sw.Checked?color:C("465365")))e.Graphics.FillPath(brush,track);e.Graphics.FillEllipse(Brushes.White,sw.Checked?25:3,3,22,22);};
  toggles[n]=sw;box.Controls.Add(sw);}
  var accept=toggles[0];var pick=toggles[1];var ban=toggles[2];
  panels[0].Controls.Add(L("Automatically accept the queue.",16,64,240,40,muted));
@@ -135,10 +141,10 @@ partial class Shelf {
  Present(d);}
  }
  void Backup(bool export){
- {var prompt=Dialog(export?"Export":"Import",560,205);
- var pass=Field(prompt,"Backup password","",32,true);
- prompt.Controls.Add(L(export?"This encrypted file contains your saved logins. Use a unique password of at least ten characters.":"Existing profiles are kept. Duplicate usernames and IDs are skipped.",20,73,513,50,muted));
- prompt.Controls.Add(B("Choose file",369,145,160,()=>{
+ {var prompt=Dialog(export?"Export":"Import",560,237);
+ prompt.Controls.Add(L(export?"Export accounts":"Import accounts",20,10,430,38,ink,16,true));var pass=Field(prompt,"Backup password","",64,true);
+ prompt.Controls.Add(L(export?"This encrypted file contains your saved logins. Use a unique password of at least ten characters.":"Existing profiles are kept. Duplicate usernames and IDs are skipped.",20,105,513,50,muted));
+ prompt.Controls.Add(B("Choose file",369,177,160,()=>{
  using(FileDialog f=export?(FileDialog)new SaveFileDialog():new OpenFileDialog()){
  f.Filter="RiftShelf backup|*.rift";if(f.ShowDialog()!=DialogResult.OK)return;
  try{Data.Transfer(f.FileName,export,pass.Text);Say(export?"Encrypted backup created.":"Backup imported.");RefreshGroups();prompt.Close();}
@@ -154,7 +160,7 @@ partial class Shelf {
  }
  void Settings(){
  {var d=Dialog("Settings",570,563);
- d.Controls.Add(L("RiftShelf   "+Version,20,10,480,38,mint,16,true));
+ d.Controls.Add(L("Settings",20,10,480,38,ink,16,true));
  var riot=Field(d,"RiotClientServices.exe",League.Riot,60);
  var game=Field(d,"LeagueClient.exe",League.Game,102);
  var minimize=Check("Close to tray",Data.Pref.B("tray"),20,144,195);

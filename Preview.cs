@@ -27,11 +27,11 @@ namespace RiftShelf {partial class Shelf {
  Data.Accounts.Add(new D{{"id",n},{"riot_id",n},{"server","EUW1"},{"level",170-i*30},{"category",new[]{"Main","Practice","Competitive"}[i]},{"favorite",i==0},{"solo",new D{{"rank_tier",new[]{"MASTER","DIAMOND","EMERALD"}[i]},{"rank_div",i==0?"":"II"},{"lp",142-i*60},{"wins",65},{"losses",45},{"winrate","59%"},{"decay_days",10-i*7},{"at",Data.Now}}},{"flex",new D{{"rank_tier","PLATINUM"},{"rank_div","I"},{"lp",47}}},{"champions",champs.Select(row).ToArray()},{"skins",skins.Select(row).ToArray()}});i++;}
  Data.Pref["noUpdates"]=true;Data.Pref["roleBans"]=new D{{Stats.Roles[0],"Jax"},{Stats.Roles[3],"Twitch"},{Stats.Roles[1],"Off"}};Data.Pref["banChamp"]="Yasuo";
  using(var s=new Shelf()){
- s.Opacity=0;s.ShowInTaskbar=false;s.FormBorderStyle=FormBorderStyle.None;s.MinimumSize=Size.Empty;s.ClientSize=new Size(1060,500);s.active="Sunrise#SKY";s.Show();s.timer.Stop();s.RefreshGroups();s.connection.Text="League connected";s.status.Text="Select a profile to view your inventory and match history.";Snapshot(s,"profiles");
- s.ClientSize=new Size(1060,735);
+ s.Opacity=0;s.ShowInTaskbar=false;s.FormBorderStyle=FormBorderStyle.None;s.MinimumSize=Size.Empty;s.ClientSize=new Size(1210,500);s.active="Sunrise#SKY";s.Show();s.timer.Stop();s.RefreshGroups();s.connection.Text="League connected";s.status.Text="Select a profile to view your inventory and match history.";Snapshot(s,"profiles");
+ s.ClientSize=new Size(1210,735);
  Action<string> shot=key=>{if(s.pages.Count!=1||s.pages.Peek().TopLevel)throw new Exception("Navigation failed");Snapshot(s,key);s.pages.Peek().Close();Application.DoEvents();if(s.pages.Count!=0)throw new Exception("Back failed");};
  s.ClientSize=new Size(914,564);s.Settings();if(!((Panel)s.pages.Peek().Parent).AutoScroll)throw new Exception("Invalid scroll");s.pages.Peek().Close();Application.DoEvents();
- s.ClientSize=new Size(1060,735);s.Edit(null);shot("add-account");
+ s.ClientSize=new Size(1210,735);s.DrawCards();s.Edit(null);shot("add-account");
  Data.Accounts[0]["protected"]=Data.Seal("fixture-only");
  s.Edit(Data.Accounts[0]);
  var edit=s.pages.Peek();
@@ -47,12 +47,26 @@ namespace RiftShelf {partial class Shelf {
  s.ClientSize=new Size(914,420);s.DrawCards();
  if(s.Limit<1)throw new Exception("Expected scroll range");
  s.ScrollCards(10000);if(-s.cards.Top!=s.Limit)throw new Exception("Scroll boundary");
- s.ScrollCards(0);s.ClientSize=new Size(1060,735);s.DrawCards();
- s.GameTools();shot("game-tools");s.Dashboard();shot("dashboard");s.Settings();shot("settings");
+ s.ScrollCards(0);s.ClientSize=new Size(1210,735);s.DrawCards();
+ for(int t=0;t<4;t++)Data.Accounts.Add(new D{{"id","Test"+t},{"riot_id","Test"+t+"#DEMO"}});
+ s.Dashboard();
+ var table=s.pages.Peek();
+ Func<string,Button> pager=caption=>table.Controls.OfType<Tile>().SelectMany(tile=>tile.Controls.OfType<Button>()).First(b=>b.Text==caption);
+ pager("Next").PerformClick();
+ if(pager("Next").Enabled||!pager("Previous").Enabled)throw new Exception("Pagination failed");
+ pager("Previous").PerformClick();table.Close();Application.DoEvents();
+ while(Data.Accounts.Count>3)Data.Accounts.RemoveAt(3);
+ s.DrawCards();s.GameTools();shot("game-tools");s.Settings();shot("settings");
  var main=Data.Accounts[0];
  main["checkedAt"]=Data.Now;main["blue_essence"]=4280;main["rp"]=350;main["soloHistory"]=new[]{41,62,47,63,82,69,85,105,90,110,128,112,127,142}.Select((lp,k)=>new D{{"rank_tier","MASTER"},{"lp",lp},{"at",Data.Now-(14-k)*3500000L}}).ToArray();
- main["recent"]=new[]{1,3,1,6,2,3,1,4,6,1,5,1}.Select((c,k)=>new D{{"queue",420},{"champ",c},{"win",k%3!=1},{"k",4+k%6},{"a",5+k%5},{"d",2+k%4}}).ToArray();
+ main["recent"]=new[]{1,3,1,6,2,3,1,4,6,1,5,1}.Select((c,k)=>new D{{"time",Data.Now-(k+1)*3600000L},{"queue",420},{"champ",c},{"win",k%3!=1},{"k",4+k%6},{"a",5+k%5},{"d",2+k%4}}).ToArray();
  main["soloGoal"]=new D{{"rank_tier","MASTER"},{"lp",300}};
+ s.Dashboard();
+ var dash=s.pages.Peek();
+ if(dash.VerticalScroll.Visible||dash.HorizontalScroll.Visible)throw new Exception("Dashboard clipped");
+ dash.Controls.OfType<Button>().First(b=>b.Text=="Flex").PerformClick();
+ dash.Controls.OfType<Button>().First(b=>b.Text=="Solo / Duo").PerformClick();
+ shot("dashboard");
  s.Details(main);WaitForArt(s);Snapshot(s,"champions");
  s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text.StartsWith("Skins")).PerformClick();WaitForArt(s);Snapshot(s,"skins");
  s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text.StartsWith("Solo")).PerformClick();WaitForArt(s);Snapshot(s,"ranked");

@@ -1,16 +1,18 @@
-# RiftShelf 1.0.2
+# RiftShelf 1.0.3
 
 A Windows desktop manager for League of Legends profiles, ranked progress and decay reminders.
 
-**[Download RiftShelf for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.2/RiftShelf-1.0.2-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
+**[Download RiftShelf for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.3/RiftShelf-1.0.3-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
 
 ![RiftShelf showing Solo ranks, LP, win rates and decay estimates for three fictional profiles](docs/profiles.png)
+
+Use the left sidebar for **Accounts**, **Dashboard**, **Game Automation** and **Settings**. Press **Esc** to close the current panel and return to the previous view.
 
 *Screenshots use fictional profiles. Each card displays the synced profile background when available, with a rank-colored landscape as the fallback.*
 
 ## Install in one step
 
-Run **RiftShelf-1.0.2-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. Setup works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
+Run **RiftShelf-1.0.3-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. Setup works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
 Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 
@@ -45,7 +47,7 @@ Select **Solo / Duo** or **Flex** for LP history, recent results and champion pe
 
 ## 3. Compare progress
 
-Open **Dashboard** and choose a queue. **Today** compares the current LP with the last observation before midnight or the first observation today. **Peak observed** covers saved history only. Select a row and click **View profile** for more detail.
+Choose **Dashboard** in the left sidebar and switch between Solo / Duo and Flex. The summary shows games, wins, losses and win rate across profiles. **Today** compares the current LP with the last observation before midnight or the first observation today. **Observed peak** covers saved history only. Click a row to open the profile. Use **Next** and **Previous** to browse more than five profiles.
 
 ![Dashboard comparing ranked profiles](docs/dashboard.png)
 

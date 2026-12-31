@@ -12,7 +12,7 @@ using D=System.Collections.Generic.Dictionary<string,object>;
 namespace RiftShelf {
 partial class Shelf {
  readonly Stack<Form> pages=new Stack<Form>();
- void Present(Form page,bool overlay=false){
+ void Present(Form page,bool overlay=true){
  Bitmap shade=null;
  if(overlay&&ClientSize.Width>0&&ClientSize.Height>0){
  shade=new Bitmap(ClientSize.Width,ClientSize.Height);
@@ -34,13 +34,15 @@ partial class Shelf {
  host.Controls.Add(body);
  if(!overlay)host.Controls.Add(nav);else nav.Dispose();
  var wanted=page.ClientSize;page.TopLevel=false;page.FormBorderStyle=FormBorderStyle.None;page.ClientSize=wanted;page.Dock=DockStyle.None;
- body.Controls.Add(page);Round(page,15);
+ body.Controls.Add(page);Round(page,15);SmoothFields(page);
+ if(!page.Controls.OfType<Button>().Any(b=>b.Text=="Close")&&page.Width!=826){
+ var close=B("×",page.Width-52,14,34,()=>page.Close());close.Font=Face(15);page.Controls.Add(close);close.BringToFront();}
  Action center=()=>{page.Location=new Point(Math.Max(0,(body.ClientSize.Width-page.Width)/2),Math.Max(0,(body.ClientSize.Height-page.Height)/2));};
  body.Resize+=(o,e)=>center();page.SizeChanged+=(o,e)=>center();
  Controls.Add(host);host.BringToFront();pages.Push(page);
  page.FormClosed+=(o,e)=>{if(pages.Count>0&&pages.Peek()==page)pages.Pop();if(!Disposing&&!IsDisposed){SuspendLayout();foreach(var c in old)if(!c.IsDisposed)c.Visible=true;Controls.Remove(host);ResumeLayout(true);}if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>host.Dispose()));};
  page.Show();center();page.Select();page.BringToFront();
- if(overlay){body.Click+=(o,e)=>page.Close();if(page.Width>800&&page.Height<500)page.Controls.Add(B("Back",723,448,91,()=>page.Close()));}
+ if(overlay){body.Click+=(o,e)=>page.Close();if(page.Width==826&&page.Height==484)page.Controls.Add(B("Back",723,448,91,()=>page.Close()));}
  foreach(var c in old)c.Visible=false;ResumeLayout(true);center();
  }
  protected override bool ProcessCmdKey(ref Message msg,Keys keys){

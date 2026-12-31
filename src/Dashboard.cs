@@ -9,30 +9,51 @@ using D=System.Collections.Generic.Dictionary<string,object>;
 namespace RiftShelf {
 partial class Shelf {
  void Dashboard(){
- {var f=Dialog("Compare accounts",895,540);
- var queueBox=Pick(new[]{"Solo / Duo","Flex"},queue.Text,20,20,162);
- var grid=new ListView{Left=20,Top=80,Width=855,Height=375,BackColor=bg,ForeColor=ink,BorderStyle=BorderStyle.None,FullRowSelect=true,View=View.Details,MultiSelect=false,HideSelection=false};
- string[] heads={"Profile","Rank","WR","Today","Peak observed","Last match"};
- int[] widths={175,160,63,82,160,214};for(int i=0;i<heads.Length;i++)grid.Columns.Add(heads[i],widths[i]);
- var totals=L("",208,14,663,40,mint,11,true);
- Action update=null;update=()=>{
- string k=queueBox.SelectedIndex==0?"solo":"flex";
- grid.Items.Clear();long w=0,l=0;
- foreach(var a in Data.Accounts.OrderByDescending(x=>x.Obj(k).Tier()).ThenByDescending(x=>x.Obj(k).Score())){
+ int index=0,mode=queue.SelectedIndex==1?1:0;
+ int count=Data.Accounts.Count();
+ var f=Dialog("Dashboard",868,264+Math.Max(1,Math.Min(5,count))*58);
+ f.Controls.Add(L("Dashboard",23,10,345,43,ink,17,true));
+ var content=new Tile{Left=22,Top=73,Width=824,Height=f.ClientSize.Height-86,BackColor=panel};
+ f.Controls.Add(content);
+ Action draw=null;
+ var solo=B("Solo / Duo",608,15,111,()=>{mode=0;index=0;draw();});
+ var flex=B("Flex",727,15,72,()=>{mode=1;index=0;draw();});
+ f.Controls.AddRange(new Control[]{solo,flex});
+ draw=()=>{
+ content.SuspendLayout();
+ while(content.Controls.Count>0)content.Controls[0].Dispose();
+ solo.BackColor=mode==0?blue:edge;flex.BackColor=mode==1?blue:edge;
+ string k=mode==0?"solo":"flex";
+ var data=Data.Accounts.OrderByDescending(x=>x.Obj(k).Tier()).ThenByDescending(x=>x.Obj(k).Score()).ToArray();
+ long wins=data.Sum(x=>Math.Max(0,x.Obj(k).N("wins"))),loss=data.Sum(x=>Math.Max(0,x.Obj(k).N("losses")));
+ string[] values={count.ToString(),(wins+loss).ToString(),wins+"W   "+loss+"L",Stats.Rate(wins,wins+loss)};
+ for(int i=0;i<4;i++){
+ var tile=new Tile{Left=209*i,Width=197,Height=77,BackColor=C("20314A")};Round(tile,10);
+ tile.Controls.Add(L(new[]{"Profiles","Games","Record","Win rate"}[i],15,7,168,22,muted,9,true));
+ tile.Controls.Add(L(values[i],14,28,178,38,i==3?mint:ink,15,true));content.Controls.Add(tile);}
+ int[] pos={10,195,373,445,534,684,823};
+ for(int i=0;i<6;i++)content.Controls.Add(L(new[]{"Profile","Rank","WR","Today","Observed peak","Last match"}[i],pos[i],89,pos[i+1]-pos[i],25,muted,9,true));
+ int j=0;
+ foreach(var a in data.Skip(index).Take(5)){
  var q=a.Obj(k);var peak=a.A(k+"History").OrderByDescending(x=>x.Score()).FirstOrDefault();
- w+=Math.Max(0,q.N("wins"));l+=Math.Max(0,q.N("losses"));
- var row=new ListViewItem(new[]{a.Title(),q.Rank(),q.S("winrate"),Stats.Delta(a,k),peak.Rank(),Data.When(a.A("recent").FirstOrDefault().N("time"))});
- row.Tag=a;row.ForeColor=q==null?muted:Hue(q);grid.Items.Add(row);
- }
- totals.Text=grid.Items.Count+" profiles    ·    "+w+"W  "+l+"L    ·    "+Stats.Rate(w,w+l)+" WR";
+ var row=new Tile{Top=120+58*j++,Width=823,Height=52,BackColor=C("111D2E"),Cursor=Cursors.Hand};Round(row,9);
+ string[] columns={a.Title(),q.Rank(),q.S("winrate"),Stats.Delta(a,k),peak.Rank(),Data.When(a.A("recent").FirstOrDefault().N("time"))};
+ for(int i=0;i<6;i++){
+ int left=pos[i]+(i==1?39:0);
+ row.Controls.Add(L(columns[i],left,0,pos[i+1]-left-3,52,i==1?Hue(q):i>3?muted:ink,9,i<2));}
+ row.Controls.Add(new PictureBox{Left=194,Top=7,Width=37,Height=37,Image=Badge(q.Tier()),SizeMode=PictureBoxSizeMode.Zoom});
+ foreach(Control c in row.Controls)c.Click+=(o,e)=>Details(a);
+ row.Click+=(o,e)=>Details(a);content.Controls.Add(row);}
+ if(count==0)content.Controls.Add(L("Add an account to see ranked progress.",10,120,700,44,muted));
+ int y=content.Height-40;
+ content.Controls.Add(L(count>0?"Select a profile to view champion stats and match history.":"No profiles yet",8,y,520,34,muted,9));
+ if(count>5){
+ var prev=B("Previous",635,y,94,()=>{index-=5;draw();});prev.Enabled=index>0;
+ var next=B("Next",739,y,84,()=>{index+=5;draw();});next.Enabled=index+5<count;
+ content.Controls.AddRange(new Control[]{prev,next});}
+ content.ResumeLayout(true);
  };
- Action open=()=>{if(grid.SelectedItems.Count>0)Details((D)grid.SelectedItems[0].Tag);};
- grid.OwnerDraw=true;
- grid.DrawColumnHeader+=(s,e)=>{using(var b=new SolidBrush(edge))e.Graphics.FillRectangle(b,e.Bounds);TextRenderer.DrawText(e.Graphics,e.Header.Text,grid.Font,e.Bounds,ink,TextFormatFlags.VerticalCenter|TextFormatFlags.Left);};
- grid.DrawItem+=(s,e)=>e.DrawDefault=true;grid.DrawSubItem+=(s,e)=>e.DrawDefault=true;
- grid.DoubleClick+=(o,e)=>open();queueBox.SelectedIndexChanged+=(o,e)=>update();update();
- f.Controls.AddRange(new Control[]{grid,queueBox,totals,L("Today uses the last known rank before midnight or the first observation today.",20,468,641,49,muted,9),B("View profile",703,476,171,open,true)});
- Present(f);}
+ draw();Present(f);
  }
  static string RegionCode(string server){
  var keys="EUW1 EUN1 KR NA1 JP1 TR1 BR1 OC1 LA1 LA2 RU ME1 SG2 TW2 VN2".Split(' ');
