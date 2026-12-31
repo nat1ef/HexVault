@@ -1,8 +1,6 @@
 name: Publish RiftShelf 1.0 kit
 on:
-  push:
-    branches: [main]
-    paths: ['kit/Build.ps1']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -26,11 +24,3 @@ jobs:
           if ($LASTEXITCODE) {throw 'Release failed'}
           gh release view v1.0 --json assets,url
           if ($LASTEXITCODE) {throw 'Readback failed'}
-          $existing=gh release list --json tagName --jq '.[].tagName'
-          foreach($tag in @('v2.0.0','v2.0.1','v3.0.0','v4.0.0')){
-            if($existing -contains $tag){
-              gh release delete $tag --cleanup-tag --yes
-              if ($LASTEXITCODE) {throw "Cleanup failed $tag"}
-            }
-          }
-          gh release list --json tagName,isLatest
