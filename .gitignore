@@ -1,0 +1,13 @@
+# Local application state and private files
+*
+!/.gitignore
+!/README.md
+!/CHANGELOG.md
+!/Install.cmd
+!/Install.ps1
+!/Migrate.ps1
+!/Reminders.ps1
+!/changes.json
+!/runtime.json
+!/assets/
+!/assets/preview.svg
