@@ -1,7 +1,5 @@
-Download **RiftShelf-2.0.0-Setup.exe** below. No previous installation required.
+**RiftShelf 2.0.1** · Windows x64
 
-Windows x64 · .NET Framework 4.8 · unsigned installer
+New teal and violet crest for the app, tray and installer in ten sizes. See the [illustrated walkthrough](https://github.com/nat1ef/RiftShelf#readme) for setup and sync.
 
-Includes an optional local profile import, ranked dashboard, decay estimates, client sync and role-specific champion settings. Close the old app before upgrading. Keep your old account files until you verify the import.
-
-The build runs 28 automated checks. Live Riot login, Play, champion select and Windows notification delivery have not been verified end to end. Review the README for limitations and automation risks.
+Close RiftShelf before running RiftShelf-2.0.1-Setup.exe. No profile format changes from 2.0.0. Unsigned installer. See SHA256SUMS.txt for verification.
