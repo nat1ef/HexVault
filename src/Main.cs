@@ -9,11 +9,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("1.0.3.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.4.0")]
 [assembly:System.Reflection.AssemblyProduct("RiftShelf")]
 namespace RiftShelf {
 partial class Shelf:Form {
- const string Version="1.0.3";
+ const string Version="1.0.4";
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool SetProcessDPIAware();
  [System.Runtime.InteropServices.DllImport("shell32.dll")]static extern int SetCurrentProcessExplicitAppUserModelID(string app);
  static NotifyIcon tray; static Shelf window;
@@ -41,7 +41,7 @@ partial class Shelf:Form {
  Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
  logo=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Data.Load();
- tray=new NotifyIcon{Icon=logo,Text="RiftShelf 1.0.3",Visible=true};
+ tray=new NotifyIcon{Icon=logo,Text="RiftShelf 1.0.4",Visible=true};
  if(silent){CheckDays();Thread.Sleep(4000);return 0;}
  if(!File.Exists(Data.FileName)&&Data.Legacy()!=null){
  var input=Data.Legacy();
@@ -69,7 +69,7 @@ partial class Shelf:Form {
  if(!edit){c.DrawMode=DrawMode.OwnerDrawFixed;c.ItemHeight=22;c.DrawItem+=(o,e)=>{if(e.Index<0||e.Index>=c.Items.Count)return;using(var fill=new SolidBrush((e.State&DrawItemState.Selected)!=0&&(e.State&DrawItemState.ComboBoxEdit)==0?blue:edge))e.Graphics.FillRectangle(fill,e.Bounds);TextRenderer.DrawText(e.Graphics,c.Items[e.Index].ToString(),c.Font,e.Bounds,ink,TextFormatFlags.VerticalCenter|TextFormatFlags.Left|TextFormatFlags.EndEllipsis);};}
  c.Items.AddRange(items);if(edit){c.AutoCompleteMode=AutoCompleteMode.SuggestAppend;c.AutoCompleteSource=AutoCompleteSource.ListItems;c.Text=chosen;}
  else c.SelectedIndex=Math.Max(0,Array.IndexOf(items,chosen));return c;}
- static CheckBox Check(string text,bool val,int x,int y,int w){return new CheckBox{Left=x,Top=y,Width=w,Height=28,Checked=val,Text=text,ForeColor=ink,Font=Face(10)};}
+ static CheckBox Check(string text,bool val,int x,int y,int w){return new SoftCheck{Left=x,Top=y,Width=w,Height=28,Checked=val,Text=text,ForeColor=ink,Font=Face(10)};}
  static Form Dialog(string title,int w,int h){
  return new Form{Text="RiftShelf   /   "+title,ClientSize=new Size(w,h),BackColor=panel,ForeColor=ink,Font=Face(10),Icon=logo,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.None,AutoScroll=true};}
  static bool Confirm(string msg){return MessageBox.Show(msg,"RiftShelf",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;}
@@ -129,7 +129,7 @@ partial class Shelf:Form {
  get{var cp=base.CreateParams;cp.ExStyle|=0x02000000;return cp;}}
  Shelf(){
  DoubleBuffered=true;
- Text="RiftShelf 1.0.3   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
+ Text="RiftShelf 1.0.4   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
  ClientSize=new Size(1210,790);MinimumSize=new Size(910,560);StartPosition=FormStartPosition.CenterScreen;
  Navigation();
  var top=new Tile{Left=184,Width=ClientSize.Width-184,Height=136,Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top,BackColor=bg};Controls.Add(top);
@@ -140,12 +140,12 @@ partial class Shelf:Form {
  top.Controls.AddRange(new Control[]{add,syncNow});
  connection=L("",206,ClientSize.Height-31,390,25,muted,9);connection.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;Controls.Add(connection);
  summary=L("",0,0,400,28,ink,10,true);
- var bar=new Panel{Left=25,Top=78,Width=376,Height=38,BackColor=C("202C38")};Round(bar,18);top.Controls.Add(bar);
+ var bar=new Panel{Left=25,Top=78,Width=376,Height=38,BackColor=C("202C38")};Round(bar,FieldRadius);top.Controls.Add(bar);
  bar.Controls.Add(L("⌕",12,0,29,36,C("69B9FF"),18,true));
  search=Box("",42,9,315);search.BackColor=bar.BackColor;search.BorderStyle=BorderStyle.None;bar.Controls.Add(search);Hint(search,"Search accounts...");
- var filters=new Panel{Left=ClientSize.Width-442,Top=121,Width=418,Height=209,BackColor=C("1B2635"),Anchor=AnchorStyles.Top|AnchorStyles.Right,Visible=false};Round(filters,13);Controls.Add(filters);filters.BringToFront();
- var filter=B("⇅  Sort && Filter",top.Width-266,76,145,()=>{filters.Visible=!filters.Visible;filters.BringToFront();});filter.Height=42;Round(filter,10);filter.Anchor=AnchorStyles.Top|AnchorStyles.Right;top.Controls.Add(filter);
- Button editList=null;editList=B("Edit List",top.Width-111,76,87,()=>{editing=!editing;editList.Text=editing?"Done":"Edit List";filters.Hide();DrawCards();});editList.Height=42;Round(editList,10);editList.Anchor=filter.Anchor;top.Controls.Add(editList);
+ var filters=new Panel{Left=ClientSize.Width-442,Top=121,Width=418,Height=209,BackColor=C("1B2635"),Anchor=AnchorStyles.Top|AnchorStyles.Right,Visible=false};Round(filters,CardRadius);Controls.Add(filters);filters.BringToFront();
+ var filter=B("⇅  Sort && Filter",top.Width-266,76,145,()=>{filters.Visible=!filters.Visible;filters.BringToFront();});filter.Height=42;Round(filter,FieldRadius);filter.Anchor=AnchorStyles.Top|AnchorStyles.Right;top.Controls.Add(filter);
+ Button editList=null;editList=B("Edit List",top.Width-111,76,87,()=>{editing=!editing;editList.Text=editing?"Done":"Edit List";filters.Hide();DrawCards();});editList.Height=42;Round(editList,FieldRadius);editList.Anchor=filter.Anchor;top.Controls.Add(editList);
  group=Pick(new[]{"All groups"},"All groups",17,98,185);queue=Pick(new[]{"Solo / Duo","Flex"},"Solo / Duo",217,98,180);
  sort=Pick(new[]{"Highest Rank First","Lowest Rank First","Highest Winrate First","Highest Level First","Last played","A to Z","Lowest Winrate First","Lowest Level First"},"Highest Rank First",17,53,380);
  favorite=Check("★ Favorites",false,17,139,145);compact=Check("Compact",Data.Pref.B("compact"),217,139,141);
@@ -217,15 +217,7 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  static void Round(Control c,int radius){
  var b=c as SoftButton;if(b!=null){b.Radius=radius;return;}
  if(c is CheckBox)return;
- if(c.Tag as string=="rounded")return;
- if(c.Tag==null)c.Tag="rounded";
- c.Paint+=(o,e)=>{
- if(c.Parent==null)return;
- var g=e.Graphics;var st=g.Save();g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
- using(var path=Curve(c.Width-1,c.Height-1,radius))
- using(var brush=new SolidBrush(c.Parent.BackColor)){
- path.AddRectangle(new Rectangle(-1,-1,c.Width+2,c.Height+2));g.FillPath(brush,path);}
- g.Restore(st);};
+ Corners(c,c,radius);
  }
  sealed class Tile:Panel{public Tile(){DoubleBuffered=true;}
  protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);SetWindowTheme(Handle,"DarkMode_Explorer",null);}}
@@ -247,7 +239,7 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  Panel Card(D a,int w,string key){
  var q=a.Obj(key);bool small=compact.Checked,live=League.Same(active,a.S("riot_id"));int h=small?202:282;
  var p=new Tile{Width=w,Height=h,BackColor=panel,Margin=new Padding(7),Cursor=Cursors.Hand};
- Round(p,12);
+ Round(p,CardRadius);
  var art=Art(a,w,h)??Landscape(w,h,Hue(q),a.Title().Length);p.BackgroundImage=art;p.Disposed+=(o,e)=>{if(art!=null)art.Dispose();};
  var accent=Hue(q);
  p.Paint+=(o,e)=>{
@@ -265,7 +257,7 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  var star=B(a.B("favorite")?"★":"☆",w-38,10,28,()=>{a["favorite"]=!a.B("favorite");Data.Save();DrawCards();});star.ForeColor=gold;star.BackColor=Color.Transparent;p.Controls.Add(star);
  string tier=q.Tier()<1?(q==null?"Awaiting sync":"UNRANKED"):(q.S("rank_tier")+" "+q.S("rank_div")).Trim();
  p.Controls.Add(L(tier,15,58,w-28,28,accent,14,true));
- var lp=L(q.N("lp")+" LP",17,89,61,21,ink,9,true);lp.BackColor=C("263244");lp.TextAlign=ContentAlignment.MiddleCenter;p.Controls.Add(lp);
+ var lp=L(q.N("lp")+" LP",17,89,61,21,ink,9,true);lp.BackColor=C("263244");lp.TextAlign=ContentAlignment.MiddleCenter;Round(lp,5);p.Controls.Add(lp);
  string record=q.N("wins",-1)<0?"":q.S("winrate")+" WR · "+q.N("wins")+"W "+q.N("losses")+"L";
  p.Controls.Add(L(record,85,87,w-94,24,mint,9,true));
  string warning=Stats.Badge(a.Obj("penalty"));
@@ -283,7 +275,7 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  EventHandler show=(o,e)=>{if(editing)Edit(a);else Details(a);};p.Click+=show;foreach(var lab in p.Controls.OfType<Label>()){lab.Click+=show;tip.SetToolTip(lab,(lab.Text+"  "+a.S("category")+"  "+a.S("note")).Trim());}
  if(editing){p.Controls.Add(B("EDIT",15,h-56,w/2-20,()=>Edit(a),true));var del=B("DELETE",w/2+5,h-56,w/2-20,()=>{if(Confirm("Remove "+a.Title()+" from RiftShelf?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();}});del.BackColor=C("93364A");p.Controls.Add(del);return p;}
  var login=B(live?"Sync LCU":"LOGIN",16,h-58,w-32,()=>{if(live)Sync(a,true);else Login(a);},true);
- login.Height=42;Round(login,11); p.Controls.Add(login);return p;
+ login.Height=42;Round(login,FieldRadius); p.Controls.Add(login);return p;
  }
 }
 }

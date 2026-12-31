@@ -28,7 +28,7 @@ partial class Shelf {
  long wins=data.Sum(x=>Math.Max(0,x.Obj(k).N("wins"))),loss=data.Sum(x=>Math.Max(0,x.Obj(k).N("losses")));
  string[] values={count.ToString(),(wins+loss).ToString(),wins+"W   "+loss+"L",Stats.Rate(wins,wins+loss)};
  for(int i=0;i<4;i++){
- var tile=new Tile{Left=209*i,Width=197,Height=77,BackColor=C("20314A")};Round(tile,10);
+ var tile=new Tile{Left=209*i,Width=197,Height=77,BackColor=C("20314A")};Round(tile,CardRadius);
  tile.Controls.Add(L(new[]{"Profiles","Games","Record","Win rate"}[i],15,7,168,22,muted,9,true));
  tile.Controls.Add(L(values[i],14,28,178,38,i==3?mint:ink,15,true));content.Controls.Add(tile);}
  int[] pos={10,195,373,445,534,684,823};
@@ -36,7 +36,7 @@ partial class Shelf {
  int j=0;
  foreach(var a in data.Skip(index).Take(5)){
  var q=a.Obj(k);var peak=a.A(k+"History").OrderByDescending(x=>x.Score()).FirstOrDefault();
- var row=new Tile{Top=120+58*j++,Width=823,Height=52,BackColor=C("111D2E"),Cursor=Cursors.Hand};Round(row,9);
+ var row=new Tile{Top=120+58*j++,Width=823,Height=52,BackColor=C("111D2E"),Cursor=Cursors.Hand};Round(row,FieldRadius);
  string[] columns={a.Title(),q.Rank(),q.S("winrate"),Stats.Delta(a,k),peak.Rank(),Data.When(a.A("recent").FirstOrDefault().N("time"))};
  for(int i=0;i<6;i++){
  int left=pos[i]+(i==1?39:0);
@@ -70,7 +70,7 @@ partial class Shelf {
  var area=new Tile{Left=23,Top=170,Width=827,Height=447,BackColor=bg};
  var head=new Tile{BackColor=C("1D2938"),Width=878,Height=118};
  var avatar=L(a.Title().Length>0?a.Title().Substring(0,1).ToUpper():"?",22,24,64,64,ink,18,true);avatar.TextAlign=ContentAlignment.MiddleCenter;avatar.BackColor=C("7056ED");Round(avatar,32);
- head.Controls.AddRange(new Control[]{avatar,header,L(a.S("server")+"    ·    "+a.S("category"),103,44,380,22,muted),info,result,sync,graphs,B("Close",771,39,82,()=>f.Close())});
+ Corners(head,f,DialogRadius);head.Controls.AddRange(new Control[]{avatar,header,L(a.S("server")+"    ·    "+a.S("category"),103,44,380,22,muted),info,result,sync,graphs,B("Close",771,39,82,()=>f.Close())});
  f.Controls.AddRange(new Control[]{head,find,count,area});sync.BackColor=C("5144E8");
  var tabs=new Button[4];int left=22;
  foreach(int n in new[]{2,3,0,1}){int i=n;string title=new[]{"Solo / Duo","Flex","Champions ("+Owned(a,false).Length+")","Skins ("+Owned(a,true).Length+")"}[i];
@@ -84,7 +84,7 @@ partial class Shelf {
  try{
  while(area.Controls.Count>0)area.Controls[0].Dispose();
  bool inventory=mode.SelectedIndex>=2;find.Visible=inventory;count.Text="";
- if(inventory){
+ if(inventory){area.BackColor=panel;
  bool skins=mode.SelectedIndex==3;Hint(find,skins?"Search skins...":"Search champions...");
  var rows=Owned(a,skins).Where(x=>x.S("name").IndexOf(find.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0).ToArray();
  Gallery(area,rows,skins,count,find);return;
@@ -99,12 +99,12 @@ partial class Shelf {
  var plot=new Tile{Left=0,Top=146,Width=386,Height=182,BackColor=C("111D2D")};
  var target=new Tile{Left=0,Top=338,Width=386,Height=109,BackColor=C("142235")};
  var recent=new Tile{Left=397,Top=0,Width=430,Height=447,BackColor=C("111D2D")};
- area.BackColor=C("0B1422");area.Controls.AddRange(new Control[]{rank,plot,target,recent});
- foreach(var card in new[]{rank,plot,target,recent})Round(card,13);
+ area.BackColor=panel;area.Controls.AddRange(new Control[]{rank,plot,target,recent});
+ foreach(var card in new[]{rank,plot,target,recent})Round(card,CardRadius);
  var badge=Badge(q.Tier());
  rank.Paint+=(o,e)=>{
  var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
- using(var wash=new System.Drawing.Drawing2D.LinearGradientBrush(rank.ClientRectangle,Color.FromArgb(49,Hue(q)),Color.FromArgb(0,Hue(q)),0f))g.FillRectangle(wash,rank.ClientRectangle);
+ using(var wash=new System.Drawing.Drawing2D.LinearGradientBrush(rank.ClientRectangle,Color.FromArgb(49,Hue(q)),Color.FromArgb(0,Hue(q)),0f))using(var shape=Curve(rank.Width-1,rank.Height-1,CardRadius))g.FillPath(wash,shape);
  if(badge!=null){float scale=Math.Min(99f/badge.Width,91f/badge.Height);
  g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;g.DrawImage(badge,62-badge.Width*scale/2,67-badge.Height*scale/2,scale*badge.Width,scale*badge.Height);}
  };
@@ -166,7 +166,7 @@ partial class Shelf {
  var table=new Tile{Left=0,Top=116,Width=430,Height=321,AutoScroll=true,BackColor=recent.BackColor};recent.Controls.Add(table);
  int line=0;
  foreach(var c in games.GroupBy(x=>x.N("champ")).OrderByDescending(x=>x.Count())){
- var row=new Tile{Top=line*49,Left=10,Width=398,Height=46,BackColor=line%2==0?C("19283C"):C("132135")};table.Controls.Add(row);Round(row,7);line++;
+ var row=new Tile{Top=line*49,Left=10,Width=398,Height=46,BackColor=line%2==0?C("19283C"):C("132135")};Round(row,FieldRadius);table.Controls.Add(row);Round(row,7);line++;
  var portrait=Pic(32,32);portrait.Location=new Point(8,7);Round(portrait,8);row.Controls.Add(portrait);FillArt(portrait,c.Key,false,false);
  int victories=c.Count(x=>x.B("win"));
  double ratio=c.Sum(x=>x.N("k")+x.N("a"))/(double)Math.Max(1,c.Sum(x=>x.N("d")));

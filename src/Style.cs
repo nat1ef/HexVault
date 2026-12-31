@@ -5,6 +5,46 @@ using System.Linq;
 using System.Windows.Forms;
 namespace RiftShelf {
 partial class Shelf {
+ const int FieldRadius=8, CardRadius=12, DialogRadius=16;
+ // Match the corners of a child image to the container beneath it.
+ static void Corners(Control child, Control frame, int radius){
+  child.Paint+=(o,e)=>{
+   var parent=frame.Parent;
+   if(parent==null||frame.Width<2||frame.Height<2)return;
+   var g=e.Graphics;var state=g.Save();
+   try{
+    if(child!=frame)g.TranslateTransform(-child.Left,-child.Top);
+    g.SmoothingMode=SmoothingMode.AntiAlias;
+    int r=Math.Min(radius,Math.Min(frame.Width,frame.Height)/2);
+    using(var path=Curve(frame.Width-1,frame.Height-1,r)){
+     path.AddRectangle(new Rectangle(-1,-1,frame.Width+2,frame.Height+2));
+     if(parent.BackgroundImage==null){
+      using(var fill=new SolidBrush(parent.BackColor))g.FillPath(fill,path);
+     }else using(var texture=new TextureBrush(parent.BackgroundImage)){
+      texture.TranslateTransform(-frame.Left,-frame.Top);
+      if(parent.BackgroundImageLayout==ImageLayout.Stretch)
+       texture.ScaleTransform((float)parent.Width/parent.BackgroundImage.Width,(float)parent.Height/parent.BackgroundImage.Height);
+      g.FillPath(texture,path);
+     }
+    }
+   }finally{g.Restore(state);}
+  };
+ }
+ sealed class SoftCheck:CheckBox {
+  protected override void OnPaint(PaintEventArgs e){
+   if(Appearance==Appearance.Button){base.OnPaint(e);return;}
+   var g=e.Graphics;var state=g.Save();g.SmoothingMode=SmoothingMode.AntiAlias;
+   g.TranslateTransform(1,(Height-17)/2);
+   using(var shape=Curve(16,16,5))
+   using(var fill=new SolidBrush(Checked?blue:bg))
+   using(var outline=new Pen(Focused?mint:Checked?blue:C("617795"))){
+    g.FillPath(fill,shape);g.DrawPath(outline,shape);
+   }
+   if(Checked)using(var pen=new Pen(Color.White,2))g.DrawLines(pen,new[]{new Point(4,8),new Point(7,11),new Point(13,5)});
+   g.Restore(state);
+   TextRenderer.DrawText(g,Text,Font,new Rectangle(23,0,Width-23,Height),Enabled?ForeColor:muted,TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis);
+  }
+ }
  sealed class SoftPicker:ComboBox {
   protected override void WndProc(ref Message m){
    base.WndProc(ref m);
@@ -13,18 +53,22 @@ partial class Shelf {
    if(m.Msg!=15&&(!print||m.WParam==IntPtr.Zero))return;
    using(var g=print?Graphics.FromHdc(m.WParam):CreateGraphics()){
     var state=g.Save();
-    using(var brush=new SolidBrush(BackColor))g.FillRectangle(brush,Width-18,0,18,Height);
-    using(var outer=new Pen(Parent==null?panel:Parent.BackColor,3))g.DrawRectangle(outer,0,0,Width-1,Height-1);
+    using(var brush=new SolidBrush(BackColor))g.FillRectangle(brush,Width-21,0,21,Height);
+    using(var outline=new Pen(BackColor,3))g.DrawRectangle(outline,0,0,Width-1,Height-1);
     g.SmoothingMode=SmoothingMode.AntiAlias;
     using(var pen=new Pen(ContainsFocus?C("478CFF"):C("415572")))
-    using(var path=Curve(Width-1,Height-1,5))g.DrawPath(pen,path);
+    using(var path=Curve(Width-1,Height-1,FieldRadius)){
+     using(var outside=new SolidBrush(Parent==null?panel:Parent.BackColor)){
+      using(var mask=(GraphicsPath)path.Clone()){mask.AddRectangle(new Rectangle(-2,-2,Width+4,Height+4));g.FillPath(outside,mask);}}
+     g.DrawPath(pen,path);
+    }
     using(var line=new Pen(muted,1.6f))g.DrawLines(line,new[]{new Point(Width-15,Height/2-2),new Point(Width-11,Height/2+2),new Point(Width-7,Height/2-2)});
     g.Restore(state);
    }
   }
  }
  sealed class SoftButton:Button {
-  public int Radius=8;
+  public int Radius=FieldRadius;
   public string Glyph;
   bool over,down;
   public SoftButton(){SetStyle(ControlStyles.SupportsTransparentBackColor|ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer,true);}
@@ -61,13 +105,13 @@ partial class Shelf {
    var box=c as TextBox;
    if(box==null){if(c.HasChildren)SmoothFields(c);continue;}
    if(box.Multiline||box.BorderStyle==BorderStyle.None)continue;
-   box.BorderStyle=BorderStyle.None;box.Left+=9;box.Top+=3;box.Width-=18;box.BackColor=C("101A29");
+   box.BorderStyle=BorderStyle.None;box.Left+=9;box.Top+=2;box.Width-=18;box.BackColor=C("101A29");
    box.Enter+=(o,e)=>root.Invalidate();box.Leave+=(o,e)=>root.Invalidate();
    root.Paint+=(o,e)=>{
     if(!box.Visible||box.IsDisposed)return;
     var g=e.Graphics;var state=g.Save();g.SmoothingMode=SmoothingMode.AntiAlias;
-    g.TranslateTransform(box.Left-9,box.Top-6);
-    using(var path=Curve(box.Width+17,box.Height+11,7))
+    g.TranslateTransform(box.Left-9,box.Top-7);
+    using(var path=Curve(box.Width+17,box.Height+13,FieldRadius))
     using(var brush=new SolidBrush(box.BackColor))
     using(var pen=new Pen(box.Focused?C("438CFF"):C("39485D"))){g.FillPath(brush,path);g.DrawPath(pen,path);}
     g.Restore(state);
@@ -92,3 +136,5 @@ partial class Shelf {
  }
 }
 }
+
+

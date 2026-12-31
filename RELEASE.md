@@ -1,8 +1,7 @@
-**[RiftShelf-1.0.3-Setup.exe](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.3/RiftShelf-1.0.3-Setup.exe)** · Windows x64 · .NET Framework 4.8
+**[RiftShelf-1.0.4-Setup.exe](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.4/RiftShelf-1.0.4-Setup.exe)** · Windows x64 · .NET Framework 4.8
 
-- Left navigation with compact panels over your account cards.
-- Smoother buttons, cards and dark dropdowns.
-- Dashboard with queue totals, rank emblems, clickable profiles and pagination.
-- Updated Add Account form with Copy and View controls.
+- Match the rounded corners of champion and skin images to their cards.
+- Apply consistent borders to profile headers, ranked panels, LP badges and dashboard rows.
+- Align sign-in fields and buttons and refresh checkboxes and dropdowns.
 
 Exit RiftShelf from the tray before updating. Install over the existing version. No LoLHub installation required. This installer is unsigned.

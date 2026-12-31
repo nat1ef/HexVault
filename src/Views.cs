@@ -34,7 +34,7 @@ partial class Shelf {
  host.Controls.Add(body);
  if(!overlay)host.Controls.Add(nav);else nav.Dispose();
  var wanted=page.ClientSize;page.TopLevel=false;page.FormBorderStyle=FormBorderStyle.None;page.ClientSize=wanted;page.Dock=DockStyle.None;
- body.Controls.Add(page);Round(page,15);SmoothFields(page);
+ body.Controls.Add(page);Round(page,DialogRadius);SmoothFields(page);
  if(!page.Controls.OfType<Button>().Any(b=>b.Text=="Close")&&page.Width!=826){
  var close=B("×",page.Width-52,14,34,()=>page.Close());close.Font=Face(15);page.Controls.Add(close);close.BringToFront();}
  Action center=()=>{page.Location=new Point(Math.Max(0,(body.ClientSize.Width-page.Width)/2),Math.Max(0,(body.ClientSize.Height-page.Height)/2));};
@@ -123,13 +123,13 @@ partial class Shelf {
  int index=0;
  foreach(var entry in rows.Skip(page*size).Take(size)){
  var item=entry;int w=skin?153:108,h=skin?190:124;
- var tile=new Tile{Left=10+(index%cols)*(skin?161:115),Top=8+index/cols*(skin?197:131),Width=w,Height=h,BackColor=panel,Cursor=Cursors.Hand};
- area.Controls.Add(tile);Round(tile,10);index++;
- var pic=Pic(w,skin?153:96);tile.Controls.Add(pic);
+ var tile=new Tile{Left=10+(index%cols)*(skin?161:115),Top=8+index/cols*(skin?197:131),Width=w,Height=h,BackColor=C("23334A"),Cursor=Cursors.Hand};
+ area.Controls.Add(tile);Round(tile,CardRadius);index++;
+ var pic=Pic(w,skin?153:96);tile.Controls.Add(pic);Corners(pic,tile,CardRadius);
  var name=L(item.S("name"),2,pic.Height,w-4,h-pic.Height,ink,skin?8.5f:9,true);name.TextAlign=ContentAlignment.MiddleCenter;tile.Controls.Add(name);
  pic.Paint+=(o,e)=>{if(pic.Image==null)using(var initial=Face(18,true))TextRenderer.DrawText(e.Graphics,item.S("name").Substring(0,Math.Min(1,item.S("name").Length)),initial,pic.ClientRectangle,muted,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);};
  EventHandler preview=(o,e)=>{
- var detail=Dialog(item.S("name"),826,484);var wide=Pic(826,445);detail.Controls.Add(wide);detail.Controls.Add(L(item.S("name"),15,446,800,33,ink,12,true));Present(detail,true);FillArt(wide,item.N("id"),skin,true);};
+ var detail=Dialog(item.S("name"),826,484);var wide=Pic(826,445);detail.Controls.Add(wide);Corners(wide,detail,DialogRadius);detail.Controls.Add(L(item.S("name"),15,446,800,33,ink,12,true));Present(detail,true);FillArt(wide,item.N("id"),skin,true);};
  name.Click+=preview;pic.Click+=preview;tile.Click+=preview;
  FillArt(pic,item.N("id"),skin,false);
  }

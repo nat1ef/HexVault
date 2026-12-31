@@ -1,8 +1,8 @@
-# RiftShelf 1.0.3
+# RiftShelf 1.0.4
 
 A Windows desktop manager for League of Legends profiles, ranked progress and decay reminders.
 
-**[Download RiftShelf for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.3/RiftShelf-1.0.3-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
+**[Download RiftShelf for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.4/RiftShelf-1.0.4-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
 
 ![RiftShelf showing Solo ranks, LP, win rates and decay estimates for three fictional profiles](docs/profiles.png)
 
@@ -12,7 +12,7 @@ Use the left sidebar for **Accounts**, **Dashboard**, **Game Automation** and **
 
 ## Install in one step
 
-Run **RiftShelf-1.0.3-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. Setup works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
+Run **RiftShelf-1.0.4-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. Setup works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
 Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 

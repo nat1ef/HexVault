@@ -71,7 +71,7 @@ partial class Shelf {
  int idx=0;foreach(var field in new Control[]{groups,note,favoriteChamp,skin}){
  field.Top=idx*37;extra.Controls.Add(field);extra.Controls.Add(L(new[]{"Group","Notes","Champion","Skin number"}[idx],22,field.Top,126,25,muted,9));idx++;}
  d.Controls.Add(extra);
- Button toggle=null;toggle=B("More options",22,291,138,()=>{extra.Visible=!extra.Visible;toggle.Text=extra.Visible?"Less options":"More options";d.ClientSize=new Size(464,extra.Visible?555:402);Round(d,15);cancel.Top=save.Top=d.Height-54;notice.Top=save.Top-23;});
+ Button toggle=null;toggle=B("More options",22,291,138,()=>{extra.Visible=!extra.Visible;toggle.Text=extra.Visible?"Less options":"More options";d.ClientSize=new Size(464,extra.Visible?555:402);cancel.Top=save.Top=d.Height-54;notice.Top=save.Top-23;});
  d.Controls.Add(toggle);
  d.Controls.Add(B("Delete",351,291,90,()=>{if(Confirm("Remove "+a.Title()+" from this PC?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();d.Close();}}));
  d.ClientSize=new Size(464,402);
@@ -109,9 +109,9 @@ partial class Shelf {
  d.Controls.Add(L("Optional actions run in the League client. Check Riot rules before use.",23,52,800,28,gold,9));
  var panels=new Panel[3];var toggles=new CheckBox[3];
  for(int j=0;j<3;j++){
- int n=j;var box=new Tile{Left=20+280*j,Top=92,Width=269,Height=438,BackColor=C("111D2E")};panels[j]=box;Round(box,14);d.Controls.Add(box);
+ int n=j;var box=new Tile{Left=20+280*j,Top=92,Width=269,Height=438,BackColor=C("111D2E")};panels[j]=box;Round(box,CardRadius);d.Controls.Add(box);
  var color=new[]{mint,C("88ADFF"),red}[j];
- box.Paint+=(o,e)=>{e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var path=Curve(268,437,14))using(var pen=new Pen(Color.FromArgb(110,color),2))e.Graphics.DrawPath(pen,path);};
+ box.Paint+=(o,e)=>{e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var path=Curve(268,437,CardRadius))using(var pen=new Pen(Color.FromArgb(110,color),2))e.Graphics.DrawPath(pen,path);};
  box.Controls.Add(L(new[]{"✓   Auto Accept","◆   Auto Pick","⊘   Auto Ban"}[j],16,16,175,40,color,13,true));
  var sw=Check("",p.B(new[]{"autoAccept","autoPick","autoBan"}[j]),201,22,50);sw.Appearance=Appearance.Button;sw.FlatStyle=FlatStyle.Flat;sw.FlatAppearance.BorderSize=0;sw.Cursor=Cursors.Hand;Round(sw,14);
  sw.Paint+=(o,e)=>{e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;e.Graphics.Clear(box.BackColor);using(var track=Curve(49,27,13))using(var brush=new SolidBrush(sw.Checked?color:C("465365")))e.Graphics.FillPath(brush,track);e.Graphics.FillEllipse(Brushes.White,sw.Checked?25:3,3,22,22);};
