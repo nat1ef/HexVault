@@ -1,0 +1,13 @@
+name: Check League emblems
+on:
+  push:
+    paths: ['ranks.ps1']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: .\ranks.ps1
+        shell: powershell
