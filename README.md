@@ -1,8 +1,8 @@
-# RiftShelf 1.0
+# RiftShelf 1.0.1
 
 A Windows desktop manager for League of Legends profiles, ranked progress and decay reminders.
 
-**[Download RiftShelf for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.0/RiftShelf-1.0-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
+**[Download RiftShelf for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.1/RiftShelf-1.0.1-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
 
 ![RiftShelf showing Solo ranks, LP, win rates and decay estimates for three fictional profiles](docs/profiles.png)
 
@@ -10,7 +10,7 @@ A Windows desktop manager for League of Legends profiles, ranked progress and de
 
 ## Install in one step
 
-Run **RiftShelf-1.0-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. Setup works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
+Run **RiftShelf-1.0.1-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. Setup works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
 Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 
@@ -29,6 +29,20 @@ Click **LOGIN** on the card. Complete any verification in Riot Client. If League
 - Use **Sort & Filter** for queue, group, favorites and compact view. **Edit List** shows management controls.
 - Decay dates are estimates from the last sync. Select hourly reminders during setup for checks while RiftShelf is closed.
 
+## Browse your collection
+
+Select **Champions** or **Skins**, search by name and select a tile for a larger illustration. The counters exclude duplicate client variants and base skins. Use **Back** or **Esc** to return without opening another window.
+
+![Champion collection with searchable portrait tiles](docs/champions.png)
+
+![Skin collection with artwork and names](docs/skins.png)
+
+## Track Solo and Flex
+
+Select **Solo / Duo** or **Flex** for LP history, recent results and champion performance. Select **Set goal** to choose a target for that queue. The LP chart appears after two recorded observations.
+
+![Rank, LP history, season goal and champion results](docs/ranked.png)
+
 ## 3. Compare progress
 
 Open **Dashboard** and choose a queue. **Today** compares the current LP with the last observation before midnight or the first observation today. **Peak observed** covers saved history only. Select a row and click **View profile** for more detail.
@@ -40,6 +54,12 @@ Open **Dashboard** and choose a queue. **Today** compares the current LP with th
 Open **Game Automation**. In the example, Top uses Jax, Bot uses Twitch and Jungle is set to Off. Mid and Support inherit Yasuo from the default field. The switches are off. Review Riot rules before using automated actions.
 
 ![Game Automation with separate Auto Accept, Auto Pick and Auto Ban panels](docs/game-tools.png)
+
+## Settings
+
+Check client paths, backup options and notification delivery without leaving the main window.
+
+![Settings and data management](docs/settings.png)
 
 ## Troubleshooting
 
@@ -60,8 +80,10 @@ The C# app uses the local League client interface and Windows UI Automation. It 
 
 Windows Forms · C# · .NET Framework 4.8 · Inno Setup 6
 
-Run build.ps1 in Windows PowerShell to compile, run the 28 fixture tests and create the unsigned installer in out. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
+Run build.ps1 in Windows PowerShell to compile, run the 31 checks and create the unsigned installer in out. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
 
 ## Credits
+
+League of Legends rank emblems and champion artwork belong to Riot Games. Emblems are supplied through [CommunityDragon](https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/) and included in the installer. Collection images use local client assets or the CommunityDragon CDN and are cached locally.
 
 Thanks to **[OrhuunA](https://github.com/OrhuunA/LoLHubReleases)**, creator of LoLHub, for the account-card layout and workflow inspiration. RiftShelf uses its own native Windows implementation. No LoLHub binaries are bundled or downloaded.

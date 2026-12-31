@@ -32,8 +32,14 @@ namespace RiftShelf {partial class Shelf {
  Action<string> shot=key=>{if(s.pages.Count!=1||s.pages.Peek().TopLevel)throw new Exception("Navigation failed");Snapshot(s,key);s.pages.Peek().Close();Application.DoEvents();if(s.pages.Count!=0)throw new Exception("Back failed");};
  s.ClientSize=new Size(914,564);s.Settings();if(!((Panel)s.pages.Peek().Parent).AutoScroll)throw new Exception("Invalid scroll");s.pages.Peek().Close();Application.DoEvents();
  s.ClientSize=new Size(1060,735);s.Edit(null);shot("add-account");s.GameTools();shot("game-tools");s.Dashboard();shot("dashboard");s.Settings();shot("settings");
- s.Details(Data.Accounts[0]);WaitForArt(s);Snapshot(s,"champions");
- s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text.StartsWith("Skins")).PerformClick();WaitForArt(s);shot("skins");
+ var main=Data.Accounts[0];
+ main["checkedAt"]=Data.Now;main["blue_essence"]=4280;main["rp"]=350;main["soloHistory"]=new[]{41,62,47,63,82,69,85,105,90,110,128,112,127,142}.Select((lp,k)=>new D{{"rank_tier","MASTER"},{"lp",lp},{"at",Data.Now-(14-k)*3500000L}}).ToArray();
+ main["recent"]=new[]{1,3,1,6,2,3,1,4,6,1,5,1}.Select((c,k)=>new D{{"queue",420},{"champ",c},{"win",k%3!=1},{"k",4+k%6},{"a",5+k%5},{"d",2+k%4}}).ToArray();
+ main["soloGoal"]=new D{{"rank_tier","MASTER"},{"lp",300}};
+ s.Details(main);WaitForArt(s);Snapshot(s,"champions");
+ s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text.StartsWith("Skins")).PerformClick();WaitForArt(s);Snapshot(s,"skins");
+ s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text.StartsWith("Solo")).PerformClick();WaitForArt(s);Snapshot(s,"ranked");
+ s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text=="Flex").PerformClick();shot("empty");
  }
  tray.Dispose();return 0;
  }

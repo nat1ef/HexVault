@@ -1,7 +1,10 @@
-**[Download RiftShelf-1.0-Setup.exe](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.0/RiftShelf-1.0-Setup.exe)**
+**[RiftShelf-1.0.1-Setup.exe](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.1/RiftShelf-1.0.1-Setup.exe)** · Windows x64 · .NET Framework 4.8
 
-One offline installer for Windows 10/11 x64 with .NET Framework 4.8. No LoLHub installation, build kit, Electron or developer tools required.
+Close RiftShelf from the tray before upgrading. Existing native profiles stay in place. No LoLHub installation required.
 
-Close previous versions from the system tray before installing. Existing native profiles remain in place. If no native profile exists, you can import compatible local profiles. Check your cards before removing older data.
+- League rank emblems from Iron through Challenger
+- In-window navigation, Back and Escape
+- Searchable Champions and Skins galleries with duplicate filtering
+- Separate Solo and Flex views with LP trends, streaks and aligned champion results
 
-Unsigned installer. See SHA256SUMS.txt and the [illustrated guide](https://github.com/nat1ef/RiftShelf#readme). Live Riot login and Play have not been verified by the automated tests.
+Unsigned installer. Live Riot login and client automation are outside the automated tests.

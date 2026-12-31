@@ -214,13 +214,13 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
 
  var tip=new ToolTip();tip.SetToolTip(p,a.S("category")+"  "+a.S("note"));p.Disposed+=(o,e)=>tip.Dispose();
  if(!small){
- p.Controls.Add(L(Stats.Delta(a,key)+" today",15,112,w-25,20,muted,9));
+ p.Controls.Add(L(Stats.Delta(a,key)=="-"?"":Stats.Delta(a,key)+" today",15,112,w-25,20,muted,9));
  int y=133;
  foreach(string k in new[]{"solo","flex"}){var v=a.Obj(k);int days=Stats.Days(v,Data.Now);
  if(days>=0){p.Controls.Add(L((k=="solo"?"Solo":"Flex")+" decay · ~"+days+"d · "+Data.When(v.N("at")),15,y,w-32,20,days<=1?red:days<=7?gold:mint,9,true));y+=20;}}
  p.Controls.Add(L((key=="solo"?"Flex   ":"Solo   ")+a.Obj(key=="solo"?"flex":"solo").Rank(),15,y,w-32,20,ink,9));
  p.Controls.Add(L(warning!=""?warning:"Last game · "+Data.When(a.A("recent").FirstOrDefault().N("time")),15,y+20,w-32,21,warning!=""?red:ink,9,true));
- }else p.Controls.Add(L(warning!=""?warning:Stats.Delta(a,key)+" today",15,115,w-80,20,warning!=""?red:ink,9));
+ }else p.Controls.Add(L(warning!=""?warning:Stats.Delta(a,key)=="-"?"":Stats.Delta(a,key)+" today",15,115,w-80,20,warning!=""?red:ink,9));
  EventHandler show=(o,e)=>{if(editing)Edit(a);else Details(a);};p.Click+=show;foreach(var lab in p.Controls.OfType<Label>()){lab.Click+=show;tip.SetToolTip(lab,(lab.Text+"  "+a.S("category")+"  "+a.S("note")).Trim());}
  if(editing){p.Controls.Add(B("EDIT",15,h-56,w/2-20,()=>Edit(a),true));var del=B("DELETE",w/2+5,h-56,w/2-20,()=>{if(Confirm("Remove "+a.Title()+" from RiftShelf?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();}});del.BackColor=C("93364A");p.Controls.Add(del);return p;}
  var login=B(live?"Sync LCU":"LOGIN",16,h-58,w-32,()=>{if(live)Sync(a,true);else Login(a);},true);

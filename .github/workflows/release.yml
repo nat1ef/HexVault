@@ -12,32 +12,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - name: Compile C# and run tests
         shell: powershell
+        env:
+          RENDER_GUIDE: 'yes'
         run: .\build.ps1
       - name: Clean machine install and installed application tests
         shell: pwsh
         run: |
           $dest = "$env:RUNNER_TEMP\RiftShelfSmoke"
           if ((Test-Path $dest) -or (Test-Path "$env:LOCALAPPDATA\Programs\LoLHub")) {throw 'Expected clean machine'}
-          $setup = Start-Process out/RiftShelf-1.0-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dest`" /TASKS=`"!`" /LOG=`"$env:RUNNER_TEMP\setup.log`"" -Wait -PassThru
+          $setup = Start-Process out/RiftShelf-1.0.1-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dest`" /TASKS=`"!`" /LOG=`"$env:RUNNER_TEMP\setup.log`"" -Wait -PassThru
           if ($setup.ExitCode) {Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 18; throw 'Install failed'}
           if ((Get-FileHash "$dest\RiftShelf.exe").Hash -ne (Get-FileHash out/RiftShelf.exe).Hash) {throw 'Binary mismatch'}
           if (Test-Path "$dest\resources\app.asar") {throw 'Unexpected Electron archive'}
           $test = Start-Process "$dest\RiftShelf.exe" -ArgumentList '--self-test' -Wait -PassThru
-          if ($test.ExitCode -or @(Select-String '^PASS ' "$dest\tests.txt").Count -ne 28) {throw 'Installed tests failed'}
-          Write-Host 'PASS clean install and all 28 installed checks'
+          if ($test.ExitCode -or @(Select-String '^PASS ' "$dest\tests.txt").Count -ne 31) {throw 'Installed tests failed'}
+          Write-Host 'PASS clean install and all 31 installed checks'
+      - name: Refresh screenshots from fictional profiles
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/profiles.png docs/game-tools.png docs/settings.png docs/add-account.png docs/dashboard.png docs/champions.png docs/skins.png docs/ranked.png
+          git commit -m "Update illustrated guide with tested Windows screens"
+          git push origin HEAD:main
+          if ($LASTEXITCODE) {throw 'Screenshot update failed'}
       - name: Publish installer and verify download
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $name='RiftShelf-1.0-Setup.exe'
-          gh release create v1.0.0 "out/$name" out/SHA256SUMS.txt --latest --target "$env:GITHUB_SHA" --title "RiftShelf 1.0" --notes-file RELEASE.md
+          $name='RiftShelf-1.0.1-Setup.exe'
+          gh release create v1.0.1 "out/$name" out/SHA256SUMS.txt --latest --target "$env:GITHUB_SHA" --title "RiftShelf 1.0.1" --notes-file RELEASE.md
           if ($LASTEXITCODE) {throw 'Release failed'}
-          gh release download v1.0.0 -p $name -D verify
+          gh release download v1.0.1 -p $name -D verify
           if ($LASTEXITCODE -or (Get-FileHash "verify/$name").Hash -ne (Get-FileHash "out/$name").Hash) {throw 'Download verification failed'}
-          gh release view v1.0.0 --json assets,url
-          gh release view v1.0 --json assets --jq '.assets[].name' | Select-String 'RiftShelf-1.0-Build-Kit.zip' | ForEach-Object { gh release delete v1.0 --cleanup-tag --yes }
-          gh release list --json tagName,isLatest
+          gh release view v1.0.1 --json assets,url
