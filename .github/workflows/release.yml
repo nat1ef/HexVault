@@ -21,24 +21,37 @@ jobs:
         run: |
           $dest = "$env:RUNNER_TEMP\HexVaultSmoke"
           if ((Test-Path $dest) -or (Test-Path "$env:LOCALAPPDATA\Programs\LoLHub")) {throw 'Expected clean machine'}
-          $setup = Start-Process out/HexVault-1.0.11-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dest`" /TASKS=`"!`" /LOG=`"$env:RUNNER_TEMP\setup.log`"" -Wait -PassThru
+          $setup = Start-Process out/HexVault-1.0.17-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dest`" /TASKS=`"!`" /LOG=`"$env:RUNNER_TEMP\setup.log`"" -Wait -PassThru
           if ($setup.ExitCode) {Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 18; throw 'Install failed'}
           if ((Get-FileHash "$dest\HexVault.exe").Hash -ne (Get-FileHash out/HexVault.exe).Hash) {throw 'Binary mismatch'}
           if (Test-Path "$dest\resources\app.asar") {throw 'Unexpected Electron archive'}
           $test = Start-Process "$dest\HexVault.exe" -ArgumentList '--self-test' -Wait -PassThru
-          if ($test.ExitCode -or @(Select-String '^PASS ' "$dest\tests.txt").Count -ne 35) {throw 'Installed tests failed'}
-          Write-Host 'PASS clean install and all 35 installed checks'
+          if ($test.ExitCode -or @(Select-String '^PASS ' "$dest\tests.txt").Count -ne 51) {throw 'Installed tests failed'}
+          Write-Host 'PASS clean install and all 51 installed checks'
       - name: Publish installer and verify download
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $name='HexVault-1.0.11-Setup.exe'
-          gh release create v1.0.11 "out/$name" out/SHA256SUMS.txt --latest --target "$env:GITHUB_SHA" --title "HexVault 1.0.11" --notes-file RELEASE.md
+          $name='HexVault-1.0.17-Setup.exe'
+          gh release create v1.0.17 "out/$name" out/SHA256SUMS.txt --latest --target "$env:GITHUB_SHA" --title "HexVault 1.0.17" --notes-file RELEASE.md
           if ($LASTEXITCODE) {throw 'Release failed'}
-          gh release download v1.0.11 -p $name -D verify
+          gh release download v1.0.17 -p $name -p SHA256SUMS.txt -D verify
           if ($LASTEXITCODE -or (Get-FileHash "verify/$name").Hash -ne (Get-FileHash "out/$name").Hash) {throw 'Download verification failed'}
-          gh release view v1.0.11 --json assets,url
-
-
-
+          gh release view v1.0.17 --json assets,url
+          if ($LASTEXITCODE -or (Get-FileHash verify/SHA256SUMS.txt).Hash -ne (Get-FileHash out/SHA256SUMS.txt).Hash) {throw 'Checksum file verification failed'}
+          Write-Host "Verified installer SHA-256 $((Get-FileHash "verify/$name").Hash)"
+      - name: Retire the eight previous releases after verifying 1.0.17
+        if: github.repository == 'nat1ef/RiftShelf' && github.event_name == 'push' && github.event.before == '120991c8356320a5b75d937c4297e7f7fa55efec'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $latest = gh api repos/nat1ef/RiftShelf/releases/latest --jq .tag_name
+          if ($LASTEXITCODE -or $latest -ne 'v1.0.17') {throw 'New release is not latest'}
+          foreach ($tag in 'v1.0.0','v1.0.1','v1.0.2','v1.0.3','v1.0.4','v1.0.5','v1.0.9','v1.0.11') {
+            gh release delete $tag --repo nat1ef/RiftShelf --cleanup-tag --yes
+            if ($LASTEXITCODE) {throw "Could not retire $tag"}
+          }
+          gh release list --json tagName
+          gh api repos/nat1ef/RiftShelf/tags --jq '.[].name'

@@ -19,14 +19,14 @@ partial class Shelf {
  }
  void Edit(D existing){
  bool fresh=existing==null;
- var a=existing??new D{{"id",Guid.NewGuid().ToString("N")},{"server","EUW1"}};
- {var d=Dialog(fresh?"Add account":"Edit account",464,fresh?392:430);
+ var a=existing??new D{{"id",Guid.NewGuid().ToString("N")},{"server",""}};
+ {var d=Dialog(fresh?"Add account":"Edit account",464,fresh?301:430);
  d.Controls.Add(L(fresh?"Add account":"Edit account",22,12,322,37,ink,16,true));
  var cancel=B("Cancel",22,0,94,()=>d.Close());
  var save=B("Save account",287,0,154,()=>{},true);
  var user=Box(a.S("login_id"),23,79,337);
  var pass=Box("",23,145,250,true);
- var region=Pick(new[]{"EUW1","EUN1","NA1","KR","TR1","BR1","JP1","LA1","LA2","OC1","RU","ME1","SG2","TW2","VN2","OTHER"},a.S("server"),23,212,150);
+ var region=fresh?null:Pick(new[]{"EUW1","EUN1","NA1","KR","TR1","BR1","JP1","LA1","LA2","OC1","RU","ME1","SG2","TW2","VN2","OTHER"},a.S("server"),23,212,150);
  var forget=Check("Remove saved password",false,202,210,239);
  bool stored=!fresh&&a.S("protected")!="";
  var note=Box(a.S("note"),155,0,286);var groups=Pick(new[]{"Main","Smurf","Practice","Competitive","Other"},a.S("category"),155,0,286,true);
@@ -57,23 +57,23 @@ partial class Shelf {
  forget.CheckedChanged+=(o,e)=>{hide();pass.Enabled=show.Enabled=copyPass.Enabled=!forget.Checked;};
  d.Controls.AddRange(new Control[]{L("Riot username",23,51,290,24,muted,9,true),user,copyUser,
  L(stored?"Password   ·   saved":"Password   ·   optional",23,116,350,24,muted,9,true),pass,show,copyPass,
- L("Server",23,184,122,24,muted,9,true),region,cancel,save,notice});
+ cancel,save,notice});
  if(fresh){
  foreach(Control item in d.Controls)if(item.Top>48)item.Top+=38;
- d.Controls.Add(L("Your Riot ID appears after your first League login.",23,49,417,24,muted,10));
- region.Width=418;
+ d.Controls.Add(L("League detects your Riot ID and server after login.",23,49,417,24,muted,10));
+ 
  save.Left=205;save.Width=236;cancel.Width=164;cancel.Height=save.Height=39;
  }
  if(stored){Hint(pass,"Leave blank to keep saved password");d.Controls.Add(forget);}
  if(!fresh){
- d.Controls.AddRange(new Control[]{L("Riot ID",23,254,125,28,muted,9),identity});
+ d.Controls.AddRange(new Control[]{L("Server",23,184,122,24,muted,9,true),region,L("Riot ID",23,254,125,28,muted,9),identity});
  var extra=new Panel{Left=0,Top=322,Width=462,Height=151,Visible=false};
  int idx=0;foreach(var field in new Control[]{groups,note,favoriteChamp,skin}){
  field.Top=idx*37;extra.Controls.Add(field);extra.Controls.Add(L(new[]{"Group","Notes","Champion","Skin number"}[idx],22,field.Top,126,25,muted,9));idx++;}
  d.Controls.Add(extra);
  Button toggle=null;toggle=B("More options",22,291,138,()=>{extra.Visible=!extra.Visible;toggle.Text=extra.Visible?"Less options":"More options";d.ClientSize=new Size(464,extra.Visible?555:402);cancel.Top=save.Top=d.Height-54;notice.Top=save.Top-23;});
  d.Controls.Add(toggle);
- d.Controls.Add(B("Delete",351,291,90,()=>{if(Confirm("Remove "+a.Title()+" from this PC?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();d.Close();}}));
+ d.Controls.Add(B("Delete",351,315,90,()=>{if(Confirm("Remove "+a.Title()+" from this PC?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();d.Close();}}));
  d.ClientSize=new Size(464,402);
  }
  cancel.Top=save.Top=d.ClientSize.Height-53;notice.Top=save.Top-22;
@@ -81,7 +81,7 @@ partial class Shelf {
  
  save.Click+=async(o,e)=>{
  hide();string uid=user.Text.Trim(),rid=identity==null?"":identity.Text.Trim();int num;
- if(uid==""||region.Text.Trim()==""||!int.TryParse(skin.Text,out num)||num<0||num>999||rid!=""&&(!rid.Contains("#")||rid.EndsWith("#"))){MessageBox.Show("Check username, region, tag and skin number.");return;}
+ if(uid==""||!int.TryParse(skin.Text,out num)||num<0||num>999||rid!=""&&(!rid.Contains("#")||rid.EndsWith("#"))){MessageBox.Show("Check username, tag and skin number.");return;}
  if(Data.Accounts.Any(x=>x!=a&&(League.Same(x.S("login_id"),uid)||League.Same(x.S("riot_id"),rid)))){MessageBox.Show("This username or Riot ID already has a card.");return;}
  if(!fresh&&a.S("riot_id")!=""&&!League.Same(rid,a.S("riot_id"))){
  if(!Confirm("Changing the Riot ID clears the previous profile stats on this card. Continue?"))return;
@@ -90,7 +90,7 @@ partial class Shelf {
  string champion=favoriteChamp.Text.Trim();
  if(champion.Length>0&&!System.Text.RegularExpressions.Regex.IsMatch(champion,"^[a-zA-Z0-9]+$")){MessageBox.Show("Use the champion asset name, e.g. Jinx or LeeSin.");return;}
  if(forget.Checked)a.Remove("protected");else if(pass.Text!="")a["protected"]=Data.Seal(pass.Text);
- a["login_id"]=uid;a["riot_id"]=rid;a["server"]=region.Text.Trim().ToUpperInvariant();a["category"]=groups.Text.Trim();a["note"]=note.Text;
+ a["login_id"]=uid;a["riot_id"]=rid;if(!fresh)a["server"]=region.Text.Trim().ToUpperInvariant();a["category"]=groups.Text.Trim();a["note"]=note.Text;
  a["champion_name"]=champion;a["skin_num"]=num;
  if(fresh)Data.Accounts.Add(a);
  if(champion=="")a.Remove("fallbackImage");
@@ -121,13 +121,30 @@ partial class Shelf {
  panels[1].Controls.Add(L("The secondary pick is used if the first is unavailable.",16,191,337,56,muted,9));
  string[] fields={"Primary pick","Backup pick","Default ban","Top","Jungle","Mid","Bot / ADC","Support"};
  var boxes=new ComboBox[8];
+ var champions=League.ChoiceNames();
+ var choices=new[]{""}.Concat(champions).ToArray();
+ var bans=new[]{"Default","Off"}.Concat(champions).ToArray();
  for(int i=0;i<8;i++){
  string val=i<3?p.S(new[]{"pickChamp","pickChamp2","banChamp"}[i]):p.Obj("roleBans").S(Stats.Roles[i-3]);
  if(i>=3)val=val=="__off__"?"Off":val==""?"Default":val;
- var options=(i>=3?new[]{"Default","Off"}:new[]{""}).Concat(League.Names.Values.OrderBy(x=>x)).ToArray();
+ var options=i>=3?bans:choices;
  var holder=panels[i<2?1:2];int y=64+(i<2?i:i-2)*55;
  holder.Controls.Add(L(i==2?"PERMABAN":fields[i].ToUpperInvariant(),17,y,231,20,muted,8,true));
- boxes[i]=Pick(options,val,17,y+21,338,true);holder.Controls.Add(boxes[i]);
+ var picker=Pick(new string[0],val,17,y+21,338,true);
+ bool role=i>=3;
+ EventHandler populate=null;
+ populate=(sender,args)=>{
+ if(picker.Items.Count!=0)return;
+ var items=options;
+ if(champions.Length==0){
+ if(League.Names.Count==0)return;
+ items=(role?new[]{"Default","Off"}:new[]{""}).Concat(League.ChoiceNames()).ToArray();
+ }
+ picker.BeginUpdate();try{picker.Items.AddRange(items);}finally{picker.EndUpdate();}
+ picker.Enter-=populate;picker.DropDown-=populate;
+ };
+ picker.Enter+=populate;picker.DropDown+=populate;
+ boxes[i]=picker;holder.Controls.Add(picker);
  }
  d.Controls.Add(L("Default follows the global ban. Off skips the role. Teammate hovers are skipped.",22,505,562,53,muted,9));
  d.Controls.Add(B("Save preferences",611,515,171,()=>{
@@ -158,26 +175,38 @@ partial class Shelf {
  if(restore&&!Confirm("Replace your current League settings with the saved copy?"))return;
  try{if(restore&&File.Exists(dest))File.Copy(dest,copy+".previous",true);File.Copy(restore?copy:dest,restore?dest:copy,true);MessageBox.Show("Settings "+(restore?"restored":"backed up")+".");}catch{MessageBox.Show("Could not copy settings. Check the game path and file permissions.");}
  }
+ const string RunKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
+ static string TrayCommand(){return "\""+Application.ExecutablePath+"\" --tray";}
+ static bool TrayStartup(){
+ try{using(var key=Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey))return key!=null&&String.Equals(key.GetValue("HexVault") as string,TrayCommand(),StringComparison.OrdinalIgnoreCase);}catch{return false;}
+ }
+ static bool SetTrayStartup(bool on){
+ try{
+ using(var key=Microsoft.Win32.Registry.CurrentUser.CreateSubKey(RunKey)){
+ if(on)key.SetValue("HexVault",TrayCommand());else key.DeleteValue("HexVault",false);}
+ return true;
+ }catch(Exception){MessageBox.Show("Windows could not change startup for this user.");return false;}
+ }
  void Settings(){
  {var d=Dialog("Settings",570,563);
  d.Controls.Add(L("Settings",20,10,480,38,ink,16,true));
  var riot=Field(d,"RiotClientServices.exe",League.Riot,60);
  var game=Field(d,"LeagueClient.exe",League.Game,102);
  var minimize=Check("Close to tray",Data.Pref.B("tray"),20,144,195);
- var updates=Check("Check GitHub at startup",!Data.Pref.B("noUpdates"),234,144,314);
- d.Controls.AddRange(new Control[]{minimize,updates});
- d.Controls.Add(B("Export accounts",20,193,166,()=>Backup(true)));d.Controls.Add(B("Import backup",197,193,164,()=>Backup(false)));
- d.Controls.Add(B("Open data folder",372,193,159,()=>Visit(Data.Dir)));
- d.Controls.Add(B("Backup LoL settings",20,242,242,()=>GameConfig(false)));d.Controls.Add(B("Restore LoL settings",276,242,255,()=>GameConfig(true)));
- d.Controls.Add(B("Check updates",20,291,162,()=>Updates(true)));
- d.Controls.Add(B("Test alert",195,291,148,()=>Alert("Test notification only.")));
- d.Controls.Add(B("Import old profiles",356,291,175,()=>{
+ var updates=Check("Check for updates at launch",!Data.Pref.B("noUpdates"),234,144,314);
+ var startup=Check("Start HexVault in the tray when I sign in to Windows",TrayStartup(),20,175,526);
+ d.Controls.AddRange(new Control[]{minimize,updates,startup});
+ d.Controls.Add(B("Export accounts",20,217,166,()=>Backup(true)));d.Controls.Add(B("Import backup",197,217,164,()=>Backup(false)));
+ d.Controls.Add(B("Open data folder",372,217,159,()=>Visit(Data.Dir)));
+ d.Controls.Add(B("Backup LoL settings",20,266,242,()=>GameConfig(false)));d.Controls.Add(B("Restore LoL settings",276,266,255,()=>GameConfig(true)));
+ d.Controls.Add(B("Check updates",20,315,162,()=>Updates(true)));
+ d.Controls.Add(B("Test alert",195,315,148,()=>Alert("Test notification only.")));
+ d.Controls.Add(B("Import old profiles",356,315,175,()=>{
  var dir=Data.Legacy();if(dir==null||Data.Accounts.Count!=0){MessageBox.Show("Requires an empty desktop profile and a previous installation.");return;}
  if(Confirm("Copy profiles from "+dir+"?")){Data.Migrate(dir);foreach(var k in new[]{"autoAccept","autoPick","autoBan"})Data.Pref[k]=false;Data.Save();League.Locate();RefreshGroups();d.Close();}}));
- d.Controls.Add(L("Use Open data folder to find your local profiles.\nHourly reminders can be changed by rerunning Setup. Keep the Desktop folder and any exported files private.",20,344,515,74,muted,9));
- d.Controls.Add(L("HexVault is independent and is not endorsed by Riot Games. League of Legends is a trademark of Riot Games, Inc.",20,424,515,52,muted,9));
- d.Controls.Add(B("Save settings",358,502,174,()=>{Data.Pref["tray"]=minimize.Checked;Data.Pref["noUpdates"]=!updates.Checked;Data.Pref["riotPath"]=riot.Text.Trim();Data.Pref["lolPath"]=game.Text.Trim();Data.Save();League.Locate();d.Close();},true));Present(d);}
+ d.Controls.Add(L("Use Open data folder to find your local profiles.\nHourly reminders can be changed by rerunning Setup. Keep the Desktop folder and any exported files private.",20,365,515,58,muted,9));
+ d.Controls.Add(L("HexVault is independent and is not endorsed by Riot Games. League of Legends is a trademark of Riot Games, Inc.",20,434,515,52,muted,9));
+ d.Controls.Add(B("Save settings",358,502,174,()=>{if(startup.Checked!=TrayStartup()&&!SetTrayStartup(startup.Checked))return;Data.Pref["tray"]=minimize.Checked;Data.Pref["noUpdates"]=!updates.Checked;Data.Pref["riotPath"]=riot.Text.Trim();Data.Pref["lolPath"]=game.Text.Trim();Data.Save();League.Locate();d.Close();},true));Present(d);}
  }
 }
 }
-

@@ -15,7 +15,10 @@ static class Stats {
  internal static string Rank(this D q){return q==null?"Awaiting sync":q.Tier()<1?"Unranked":(q.S("rank_tier")+" "+q.S("rank_div")).Trim()+"   "+q.N("lp")+" LP";}
  internal static D Read(D raw,string code){
  var q=raw.Obj("queueMap").Obj(code)??raw.A("queues").FirstOrDefault(x=>x.S("queueType")==code);
- string t=q.S("tier").ToUpperInvariant();int tier=Array.IndexOf(Tiers,t);
+ string t=q.S("tier").Trim().ToUpperInvariant();
+ // Some queue entries have no tier before placements. A missing queue is not evidence.
+ if(q!=null&&q.ContainsKey("tier")&&(t==""||t=="NONE")&&q.N("leaguePoints",0)<=0&&(q.S("division")==""||q.S("division")=="NA"&&q.N("provisionalGamesRemaining")>0)&&q.S("rank")=="")t="UNRANKED";
+ int tier=Array.IndexOf(Tiers,t);
  if(tier<0)return null;
  string div=tier>0&&tier<8?q.S("division"):"";
  if(tier>0&&tier<8&&div=="")div=q.S("rank");

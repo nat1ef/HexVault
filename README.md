@@ -1,8 +1,8 @@
-# HexVault 1.0.11
+# HexVault 1.0.17
 
 Manage League of Legends profiles on Windows, compare Solo and Flex progress, and track estimated decay dates.
 
-**[Download HexVault for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.11/HexVault-1.0.11-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
+**[Download HexVault for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.17/HexVault-1.0.17-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
 
 ![HexVault showing Solo ranks, LP, win rates and decay estimates for three fictional profiles](docs/profiles.png)
 
@@ -12,23 +12,30 @@ Use the left sidebar for **Accounts**, **Dashboard**, **Game Automation** and **
 
 ## Install in one step
 
-Run **HexVault-1.0.11-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
+Run **HexVault-1.0.17-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
 Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 
 ## 1. Add a profile
 
-Choose **+ Add Account**, enter your Riot login username and server, then save. Leave the password blank for manual sign-in. The small form stays over your profile cards. Use **Edit List → Edit → More options** for groups, notes and fallback artwork. **View** reveals the password for up to 10 seconds. **Copy** puts it on the clipboard, which HexVault tries to clear after 20 seconds if unchanged. Clipboard history and other apps may retain copies.
+Choose **+ Add Account**, enter your Riot login username, then save. Leave the password blank for manual sign-in. The small form stays over your profile cards. Use **Edit List → Edit → More options** for groups, notes and fallback artwork. **View** reveals the password for up to 10 seconds. **Copy** puts it on the clipboard, which HexVault tries to clear after 20 seconds if unchanged. Clipboard history and other apps may retain copies.
 
-![Add Account dialog showing the username, password controls and server](docs/add-account.png)
+![Add Account dialog showing the username and password controls](docs/add-account.png)
 
 ## 2. Sign in and sync
 
-Click **LOGIN** on the card. Complete any verification in Riot Client. If League does not launch, press **Play** there. Verify the detected Riot ID on first sync. Sign out of an existing League session before switching accounts.
+**Sign in.** Click **LOGIN** on the card. Complete any verification in Riot Client. HexVault looks for Play on the League product page and retries up to twice if the client does not start. If already signed in to Riot, use **Play League** in HexVault to retry without signing out. Verify the detected Riot ID on first sync. League supplies your server during sync.
 
-- **LIVE** marks the detected profile. Click **Sync LCU** to refresh that card.
+**Switch accounts.** Click **LOGIN** on another card while idle or in a lobby. Choose **Sign Out** yourself in League (open × if needed). HexVault waits up to three minutes for League to close, then looks for the Riot sign-in form. Use **Cancel switch** on the target card to stop waiting.
+
+- After a verified login, watch for **Login successful**, then **Syncing data** and finally **Synced** or a specific warning. If minimized, check Windows notifications.
+- **LIVE** marks the detected profile. Click **Sync Data** to refresh Solo/Duo and Flex ranks, LP, match history, balances and collections for the active account. Both sync buttons turn green and show **Synced** when the refresh succeeds. **Idle** means League is connected outside a game. **Offline** means HexVault has no active League profile.
 - Click the card to browse **Champions**, **Skins**, **Solo / Duo** or **Flex**.
-- Use **Sort & Filter** for queue, group, favorites and compact view. **Edit List** shows management controls.
+- Use **Sort & Filter** for queue, group, favorites and compact view. Switching **Compact** returns to the first row. **Edit List** shows management controls.
+
+![Compact account cards and League connection status](docs/compact.png)
+
+Connection status appears in the sidebar. Temporary notices appear at the lower right. **Partial sync** lists the parts that could not be refreshed. Previously saved balances and collections may still appear. Wait for the League home screen and retry **Sync Data** on the live profile.
 - Decay dates are estimates from the last sync. Select hourly reminders during setup for checks while HexVault is closed.
 
 ### Browse your collection
@@ -65,6 +72,14 @@ Open **Game Automation**. In the example, Top uses Jax, Bot uses Twitch and Jung
 
 Check client paths, backup options and notification delivery without leaving the main window.
 
+**Start HexVault in the tray when I sign in to Windows** is optional. Save Settings to apply it to your Windows user. Double-click the tray icon to open the window. **Close to tray** controls what happens when you close the window.
+
+### Update HexVault
+
+**Check for updates at launch** compares the latest GitHub release with your version and asks before downloading the installer.
+
+On approval, HexVault verifies the file against SHA256SUMS.txt from the same release, closes and opens Setup. Complete Setup to finish updating. The checksum detects corruption, but the installer is unsigned. When hidden in the tray, use **Settings → Check updates** to start the update.
+
 ![Settings and data management](docs/settings.png)
 
 ## Troubleshooting
@@ -86,14 +101,10 @@ The C# app uses the local League client interface and Windows UI Automation. It 
 
 Windows Forms · C# · .NET Framework 4.8 · Inno Setup 6
 
-Run `build.ps1` in Windows PowerShell to compile, run the 35 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
+Run `build.ps1` in Windows PowerShell to compile, run the 51 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
 
 ## Credits
 
 League of Legends rank emblems and champion artwork belong to Riot Games. Emblems are supplied through [CommunityDragon](https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/) and included in the installer. Collection images use local client assets or the CommunityDragon CDN and are cached locally.
 
 Thanks to **[OrhuunA](https://github.com/OrhuunA/LoLHubReleases)**, creator of LoLHub, for the account-card layout and workflow inspiration. HexVault uses its own native Windows implementation. No LoLHub binaries are bundled or downloaded.
-
-
-
-

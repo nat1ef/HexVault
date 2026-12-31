@@ -26,6 +26,11 @@ partial class Shelf {
        texture.ScaleTransform((float)parent.Width/parent.BackgroundImage.Width,(float)parent.Height/parent.BackgroundImage.Height);
       g.FillPath(texture,path);
      }
+     if(frame is Form){
+      g.TranslateTransform(.6f,.6f);
+      using(var rim=Curve(frame.Width-2,frame.Height-2,r-1))
+      using(var pen=new Pen(C("465B76"),1.3f))g.DrawPath(pen,rim);
+     }
     }
    }finally{g.Restore(state);}
   };
@@ -89,7 +94,13 @@ partial class Shelf {
   protected override void OnPaint(PaintEventArgs e){
    var g=e.Graphics;PaintSurface(e);g.SmoothingMode=SmoothingMode.AntiAlias;
    var fill=BackColor;
-   if(over&&Enabled)fill=down?C("184C99"):fill==blue?C("307EFC"):C("304663");
+   if(over&&Enabled&&fill!=C("0F7965")&&fill!=C("995C18")&&fill!=C("A23B55"))fill=down?C("184C99"):fill==blue?C("307EFC"):C("304663");
+   if(Text=="×"){
+    float x=(Width-1)*.5f,y=(Height-1)*.5f;
+    using(var stroke=new Pen(over?Color.White:ForeColor,1.6f)){g.DrawLine(stroke,x-4,y-4,x+4,y+4);g.DrawLine(stroke,x-4,y+4,x+4,y-4);}
+    if(over||Focused&&ShowFocusCues)using(var line=new Pen(Color.FromArgb(110,ForeColor)))g.DrawEllipse(line,x-12,y-12,24,24);
+    return;
+   }
    if(fill.A!=0&&(Glyph==null||over||fill!=Parent.BackColor)){
     using(var path=Curve(Width-1,Height-1,Math.Min(Radius,Math.Min(Width,Height)/2-1)))
     using(var brush=new LinearGradientBrush(ClientRectangle,fill==blue?C("085BDD"):fill,fill==blue?C("247DF7"):fill,0f))
@@ -134,12 +145,9 @@ partial class Shelf {
    b.Height=41;b.Glyph=icons[i];b.BackColor=i==0?C("193761"):side.BackColor;b.ForeColor=i==0?C("82BCFF"):C("BBC9DF");
    side.Controls.Add(b);
   }
-  var version=L("HexVault   "+Version,23,side.Height-41,144,26,muted,9);
+  connection=L("",18,side.Height-84,154,50,muted,9);connection.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;side.Controls.Add(connection);
+  var version=L("v"+Version,18,side.Height-32,144,22,C("8596AD"),8.5f);
   version.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;side.Controls.Add(version);
  }
 }
 }
-
-
-
-

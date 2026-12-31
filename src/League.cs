@@ -71,7 +71,8 @@ class League {
  internal D Read(string route){return Get(route) as D;}
  internal static string Identity(D s){return s.S("gameName")==""||s.S("tagLine")==""?"":s.S("gameName")+"#"+s.S("tagLine");}
  internal static bool Same(string a,string b){return !String.IsNullOrWhiteSpace(a)&&String.Equals(a.Trim(),b.Trim(),StringComparison.OrdinalIgnoreCase);}
- internal static long Resolve(string name){long id;if(long.TryParse(name,out id))return Names.ContainsKey(id)?id:0;return Names.FirstOrDefault(x=>Same(x.Value,name)).Key;}
+ internal static string[] ChoiceNames(){return Names.Values.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x=>x).ToArray();}
+ internal static long Resolve(string name){long id;if(long.TryParse(name,out id))return Names.ContainsKey(id)?id:0;return Names.Where(x=>Same(x.Value,name)).Select(x=>x.Key).DefaultIfEmpty(0L).Min();}
  internal static string Champion(long id){string n;return Names.TryGetValue(id,out n)?n:"#"+id;}
  internal static Dictionary<long,string> Champions(League client){
  var list=client==null?null:client.Get("/lol-game-data/assets/v1/champion-summary.json");
@@ -107,11 +108,36 @@ class League {
  string img=ImageData(Call(asset),840);
  return img==""?null:new D{{"id",id},{"image",img}};
  }
+ // Runs only in the worker that reads the snapshot. The final identity check
+ // still applies when a session changes during startup.
+ internal object Collection(string route){
+ object result=Get(route);
+ foreach(int delay in new[]{1200,3000}){
+ if(result is object[])break;
+ System.Threading.Thread.Sleep(delay);
+ result=Get(route);
+ }
+ return result;
+ }
+ internal static string Platform(string value){
+ var aliases="EUW EUNE KR NA JP TR BR OCE LAN LAS RU ME SG TW VN".Split(' ');
+ var codes="EUW1 EUN1 KR NA1 JP1 TR1 BR1 OC1 LA1 LA2 RU ME1 SG2 TW2 VN2".Split(' ');
+ var v=(value??"").Trim().ToUpperInvariant();int i=Array.IndexOf(aliases,v);
+ return i>=0?codes[i]:codes.Contains(v)?v:"";
+ }
  internal D Snapshot(D who,D prior,bool full){
  var changes=new D();var missing=new List<string>();
+ var server=Platform(Read("/lol-login/v1/session").S("platformId"));
+ if(server=="")server=Platform(Read("/riotclient/region-locale").S("region"));
+ if(server!="")changes["server"]=server;
  var rank=Read("/lol-ranked/v1/current-ranked-stats");
  foreach(var key in new[]{"solo","flex"}){
  var q=Stats.Read(rank,key=="solo"?"RANKED_SOLO_5x5":"RANKED_FLEX_SR");
+ if(q==null&&full&&key=="flex"){
+ var refreshed=Read("/lol-ranked/v1/current-ranked-stats");
+ q=Stats.Read(refreshed,"RANKED_FLEX_SR");
+ if(q==null&&who.S("puuid")!="")q=Stats.Read(Read("/lol-ranked/v1/ranked-stats/"+Uri.EscapeDataString(who.S("puuid"))),"RANKED_FLEX_SR");
+ }
  if(q==null)missing.Add(key);else changes[key]=q;}
  var history=Read("/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=0&endIndex=19");
  if(history==null&&who.S("puuid")!="")history=Read("/lol-match-history/v1/products/lol/"+Uri.EscapeDataString(who.S("puuid"))+"/matches?begIndex=0&endIndex=19");
@@ -132,7 +158,7 @@ class League {
  if(be<0||rp<0)missing.Add("wallet");
  var art=Art(who,prior);if(art!=null)changes["profileArt"]=art;else missing.Add("background");
  foreach(string key in new[]{"champions","skins"}){
- var inv=Get("/lol-champions/v1/inventories/"+who.N("summonerId")+"/"+key+"-minimal");
+ var inv=Collection("/lol-champions/v1/inventories/"+who.N("summonerId")+"/"+key+"-minimal");
  if(!(inv is object[])){missing.Add(key);continue;}
  changes[key]=Data.Rows(inv).Where(x=>x.Obj("ownership").B("owned")).Select(x=>new D{{"id",x.N("id")},{"name",x.S("name")},{"championId",x.N("championId")},{"alias",x.S("alias")}}).ToArray();
  }
@@ -175,4 +201,3 @@ class League {
  }
 }
 }
-

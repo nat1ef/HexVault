@@ -27,7 +27,7 @@ namespace HexVault {partial class Shelf {
  Data.Accounts.Add(new D{{"id",n},{"riot_id",n},{"server","EUW1"},{"level",170-i*30},{"category",new[]{"Main","Practice","Competitive"}[i]},{"favorite",i==0},{"solo",new D{{"rank_tier",new[]{"MASTER","DIAMOND","EMERALD"}[i]},{"rank_div",i==0?"":"II"},{"lp",142-i*60},{"wins",65},{"losses",45},{"winrate","59%"},{"decay_days",10-i*7},{"at",Data.Now}}},{"flex",new D{{"rank_tier","PLATINUM"},{"rank_div","I"},{"lp",47}}},{"champions",champs.Select(row).ToArray()},{"skins",skins.Select(row).ToArray()}});i++;}
  Data.Pref["noUpdates"]=true;Data.Pref["roleBans"]=new D{{Stats.Roles[0],"Jax"},{Stats.Roles[3],"Twitch"},{Stats.Roles[1],"Off"}};Data.Pref["banChamp"]="Yasuo";
  using(var s=new Shelf()){
- System.Threading.Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.InvariantCulture;s.Opacity=0;s.ShowInTaskbar=false;s.FormBorderStyle=FormBorderStyle.None;s.MinimumSize=Size.Empty;s.ClientSize=new Size(1210,500);s.active="Sunrise#SKY";s.Show();s.timer.Stop();s.RefreshGroups();s.connection.Text="League connected";s.status.Text="Select a profile to view your inventory and match history.";Snapshot(s,"profiles");
+ System.Threading.Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.InvariantCulture;s.Opacity=0;s.ShowInTaskbar=false;s.FormBorderStyle=FormBorderStyle.None;s.MinimumSize=Size.Empty;s.ClientSize=new Size(1210,500);s.active="Sunrise#SKY";s.Show();s.timer.Stop();s.RefreshGroups();s.connection.Text=ClientStatus(true,s.active,"None");s.status.Text="Select a profile to view your inventory and match history.";Snapshot(s,"profiles");
  s.ClientSize=new Size(1210,735);
  Action<string> shot=key=>{if(s.pages.Count!=1||s.pages.Peek().TopLevel)throw new Exception("Navigation failed");Snapshot(s,key);s.pages.Peek().Close();Application.DoEvents();if(s.pages.Count!=0)throw new Exception("Back failed");};
  s.ClientSize=new Size(914,564);s.Settings();if(!((Panel)s.pages.Peek().Parent).AutoScroll)throw new Exception("Invalid scroll");s.pages.Peek().Close();Application.DoEvents();
@@ -46,6 +46,17 @@ namespace HexVault {partial class Shelf {
  edit.Close();Application.DoEvents();
  s.ClientSize=new Size(914,420);s.DrawCards();
  if(s.Limit<1)throw new Exception("Expected scroll range");
+ s.ScrollCards(0);
+ if(s.Limit<72)throw new Exception("Scroll fixture too short");
+ for(int cycle=0;cycle<30;cycle++){
+ s.WheelCards(-120);if(s.cards.Top!=-72)throw new Exception("Wheel response");
+ s.WheelCards(120);if(s.cards.Top!=0)throw new Exception("Wheel reversal");
+ }
+ for(int tick=0;tick<120;tick++)s.WheelCards(-1);
+ if(s.cards.Top!=-72)throw new Exception("Precision wheel");
+ s.ScrollCards(72);var watch=System.Diagnostics.Stopwatch.StartNew();
+ for(int flip=0;flip<10;flip++){s.compact.Checked=!s.compact.Checked;Application.DoEvents();if(s.cards.Top!=0)throw new Exception("Compact position");if(flip==0){watch.Stop();Snapshot(s,"compact");watch.Start();}}
+ Console.WriteLine("Compact 10 flips ms "+watch.ElapsedMilliseconds);
  s.ScrollCards(10000);if(-s.cards.Top!=s.Limit)throw new Exception("Scroll boundary");
  s.ScrollCards(0);s.ClientSize=new Size(1210,735);s.DrawCards();
  for(int t=0;t<4;t++)Data.Accounts.Add(new D{{"id","Test"+t},{"riot_id","Test"+t+"#DEMO"}});
@@ -84,6 +95,3 @@ namespace HexVault {partial class Shelf {
  }
  class Demo{[STAThread]public static int Main(){try{return Shelf.RunPreview();}catch(Exception e){Console.WriteLine(e);return 1;}}}
 }
-
-
-

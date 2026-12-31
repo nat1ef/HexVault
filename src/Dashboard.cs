@@ -62,7 +62,7 @@ partial class Shelf {
  {var f=Dialog(a.Title(),878,635);
  var header=L("",103,12,395,36,ink,16,true);
  var info=L("",103,66,402,23,muted,9);var result=L("",103,90,747,23,mint,9,true);
- var sync=B("Sync LCU",515,39,123,()=>{},true);
+ var sync=B("Sync Data",515,39,123,()=>{},true);
  var graphs=B("Graphs ↗",650,39,110,()=>Visit("https://www.leagueofgraphs.com/summoner/"+RegionCode(a.S("server"))+"/"+Uri.EscapeDataString(a.S("riot_id").Replace("#","-"))));
  graphs.Enabled=a.S("riot_id")!=""&&RegionCode(a.S("server"))!="";
  var mode=Pick(new[]{"Solo / Duo","Flex","Champions","Skins"},"Champions",22,126,180);
@@ -70,8 +70,8 @@ partial class Shelf {
  var area=new Tile{Left=23,Top=170,Width=827,Height=447,BackColor=bg};
  var head=new Tile{BackColor=C("1D2938"),Width=878,Height=118};
  var avatar=L(a.Title().Length>0?a.Title().Substring(0,1).ToUpper():"?",22,24,64,64,ink,18,true);avatar.TextAlign=ContentAlignment.MiddleCenter;avatar.BackColor=C("7056ED");Round(avatar,32);
- Corners(head,f,DialogRadius);head.Controls.AddRange(new Control[]{avatar,header,L(a.S("server")+(a.S("category")==""?"":"    ·    "+a.S("category")),103,44,380,22,muted),info,result,sync,graphs,B("Close",771,39,82,()=>f.Close())});
- f.Controls.AddRange(new Control[]{head,find,count,area});sync.BackColor=C("5144E8");
+ head.Controls.AddRange(new Control[]{avatar,header,L(a.S("server")+(a.S("category")==""?"":"    ·    "+a.S("category")),103,44,380,22,muted),info,result,sync,graphs,B("Close",771,39,82,()=>f.Close())});
+ f.Controls.AddRange(new Control[]{head,find,count,area});Corners(head,f,DialogRadius);sync.BackColor=C("5144E8");
  var tabs=new Button[4];int left=22;
  foreach(int n in new[]{2,3,0,1}){int i=n;string title=new[]{"Solo / Duo","Flex","Champions ("+Owned(a,false).Length+")","Skins ("+Owned(a,true).Length+")"}[i];
  int width=new[]{105,65,155,113}[i];tabs[i]=B(title,left,125,width,()=>{find.Clear();mode.SelectedIndex=i;});left+=width+4;f.Controls.Add(tabs[i]);}
@@ -79,6 +79,7 @@ partial class Shelf {
  Action update=null;update=()=>{
  if(f.IsDisposed)return;
  tabs[2].Text="Champions ("+Owned(a,false).Length+")";tabs[3].Text="Skins ("+Owned(a,true).Length+")";for(int i=0;i<4;i++)tabs[i].BackColor=i==mode.SelectedIndex?blue:edge;header.Text=a.Title();info.Text="Level "+a.N("level")+"      BE "+a.N("blue_essence")+"      RP "+a.N("rp")+"      "+Stats.Badge(a.Obj("penalty"));
+ result.ForeColor=a.S("missing")==""?mint:gold;
  result.Text=a.N("checkedAt")==0?"Awaiting sync":(a.S("missing")==""?"Synced":"Partial · "+a.S("missing"))+"    /    "+Data.When(a.N("checkedAt"));
  area.SuspendLayout();
  try{
@@ -139,7 +140,7 @@ partial class Shelf {
  target.Controls.Add(L(goal==null?"Choose a target rank":goal.Rank(),17,39,249,28,goal==null?muted:Hue(goal),11,true));
  target.Controls.Add(L(goal!=null&&q.Score()>=0?(goal.Score()<=q.Score()?"Goal reached":(goal.Score()-q.Score())+" LP to go"):"Tracked separately for each queue",17,70,335,23,muted,9));
  target.Controls.Add(B(goal==null?"Set goal":"Edit goal",265,34,101,()=>{
- var editor=Dialog("Season goal",476,221);
+ var editor=Dialog("Season goal",476,221);editor.Controls.Add(L("Season goal",20,8,350,28,ink,14,true));
  var tier=Pick(Stats.Tiers,goal==null?"GOLD":goal.S("rank_tier"),20,74,196);
  var div=Pick(new[]{"I","II","III","IV"},goal.S("rank_div"),228,74,95);
  var lp=Box(goal.N("lp").ToString(),335,74,116);
@@ -187,6 +188,3 @@ partial class Shelf {
  }
 }
 }
-
-
-

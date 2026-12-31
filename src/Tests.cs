@@ -23,6 +23,28 @@ static class Tests{
  var raw=new D{{"queues",new[]{q}}};var solo=Stats.Read(raw,"RANKED_SOLO_5x5");
  Test(solo.N("lp")==171&&solo.S("winrate")=="60%","rank and win rate");
  Test(Stats.Read(raw,"RANKED_FLEX_SR")==null,"missing queue");
+ var blank=new D{{"tier",""},{"queueType","RANKED_FLEX_SR"},{"leaguePoints",0}};
+ var placements=new D{{"queues",new[]{blank}}};
+ Test(Stats.Read(placements,"RANKED_FLEX_SR").S("rank_tier")=="UNRANKED","flex before placements");
+ blank["division"]="NA";blank["provisionalGamesRemaining"]=5;blank["leaguePoints"]=0;
+ Test(Stats.Read(placements,"RANKED_FLEX_SR").S("rank_tier")=="UNRANKED","Flex NA and 5 placements");
+ League.Names[60266]="Aatrox";League.Names[266]="Aatrox";
+ Test(League.ChoiceNames().Count(x=>x=="Aatrox")==1&&League.Resolve("Aatrox")==266,"duplicate champion IDs");
+ League.Names.Clear();
+ blank["tier"]="UNKNOWN";Test(Stats.Read(placements,"RANKED_FLEX_SR")==null,"unknown tier stays missing");
+ Test(League.Platform("EUW")=="EUW1"&&League.Platform("EUNE")=="EUN1"&&League.Platform("NA1")=="NA1"&&League.Platform("?")=="","automatic server");
+ Test(!Shelf.ReadyAfterLogout(true,true,false)&&!Shelf.ReadyAfterLogout(false,true,false)&&!Shelf.ReadyAfterLogout(true,false,false)&&!Shelf.ReadyAfterLogout(false,false,true)&&Shelf.ReadyAfterLogout(false,false,false),"manual sign-out gate");
+ Test(Riot.LeaguePage(new[]{"Play","leagueoflegends.com","Play"}),"League product with two Play controls");
+ Test(!Riot.LeaguePage(new[]{"VALORANT","leagueoflegends.com"})&&!Riot.LeaguePage(new[]{"Play"}),"other or unknown product");
+ Test(Shelf.PlayDue(1,8000,8000)&&!Shelf.PlayDue(1,7999,8000)&&!Shelf.PlayDue(3,12000,8000),"bounded Play retry");
+ Test(Shelf.VerifiedLogin("Player#EU","Player#EU")&&!Shelf.VerifiedLogin("Player#EU","Other#EU")&&!Shelf.VerifiedLogin("",""),"login notification identity");
+ Test(Shelf.Newer("v1.0.17","1.0.9")&&!Shelf.Newer("v1.0.17","1.0.17")&&!Shelf.Newer("v1.0.16","1.0.17"),"upgrade only");
+ Test(!Shelf.Newer("v2.0.0-beta","1.0.17")&&!Shelf.Newer("v2.0.0/../","1.0.17"),"reject unexpected tags");
+ var manifest="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  setup.exe";
+ Test(Shelf.MatchesSetup(new MemoryStream(Encoding.ASCII.GetBytes("abc")),manifest,"setup.exe"),"matching release checksum");
+ Test(!Shelf.MatchesSetup(new MemoryStream(Encoding.ASCII.GetBytes("bad")),manifest,"setup.exe")&&!Shelf.MatchesSetup(new MemoryStream(Encoding.ASCII.GetBytes("abc")),manifest,"other.exe"),"reject wrong file or checksum");
+ Test(Shelf.CanSwitch("None")&&!Shelf.CanSwitch("InProgress")&&!Shelf.CanSwitch("Matchmaking")&&!Shelf.CanSwitch("ChampSelect")&&!Shelf.CanSwitch(""),"account switch guard");
+ Test(Shelf.ClientStatus(true,"Riot#EU","None").EndsWith("Idle"),"idle label");
  var flex=new D(q){{"division","I"}};flex["tier"]="DIAMOND";flex["leaguePoints"]=99;
  Test(Stats.Read(new D{{"queueMap",new D{{"RANKED_FLEX_SR",flex}}}},"RANKED_FLEX_SR").Score()==2799,"division boundary");
  Stats.Record(a,"solo",solo);Stats.Record(a,"solo",solo);Test(a.A("soloHistory").Count()==1,"history deduplication");
@@ -70,5 +92,3 @@ static class Tests{
  }
 }
 }
-
-

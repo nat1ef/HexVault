@@ -1,4 +1,4 @@
-param([ValidateSet("install","remove")]$Mode)
+﻿param([ValidateSet("install","remove")]$Mode)
 $ErrorActionPreference='Stop'
 $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
 $name='HexVault-Decay-'+$identity.User.Value

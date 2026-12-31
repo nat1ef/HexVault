@@ -13,6 +13,7 @@ namespace HexVault {
 partial class Shelf {
  readonly Stack<Form> pages=new Stack<Form>();
  void Present(Form page,bool overlay=true,bool hasClose=false){
+ notice.Hide();noticeTimer.Stop();
  Bitmap shade=null;
  if(overlay && pages.Count>0 && pages.Peek().Parent.BackgroundImage!=null){
  // Reuse the original backdrop. Never photograph a second dialog.
@@ -40,6 +41,7 @@ partial class Shelf {
  body.Controls.Add(page);Round(page,DialogRadius);SmoothFields(page);
  if(!hasClose){
  var close=B("×",page.Width-52,14,34,()=>page.Close());close.Font=Face(15);page.Controls.Add(close);close.BringToFront();}
+
  Action center=()=>{page.Location=new Point(Math.Max(0,(body.ClientSize.Width-page.Width)/2),Math.Max(0,(body.ClientSize.Height-page.Height)/2));};
  if(overlay){
  body.Paint+=(o,e)=>{
@@ -51,9 +53,8 @@ partial class Shelf {
  using(var pen=new Pen(Color.FromArgb(65-i*4,0,3,10),2)){
  g.TranslateTransform(-i,3-i);g.DrawPath(pen,shadow);g.TranslateTransform(i,i-3);}
  }
- g.TranslateTransform(-1,-1);
- using(var outline=Curve(page.Width+1,page.Height+1,DialogRadius+1))
- using(var line=new Pen(C("536B89"),1.5f))g.DrawPath(line,outline);
+
+
  g.Restore(state);
  };
  page.LocationChanged+=(o,e)=>body.Invalidate();
@@ -150,7 +151,7 @@ partial class Shelf {
  Action draw=null;draw=()=>{
  area.SuspendLayout();
  while(area.Controls.Count>0)area.Controls[0].Dispose();
- if(rows.Length==0)area.Controls.Add(L(find.Text!=""?"No matching items.":"Sync LCU to load your inventory.",240,168,470,60,muted,12,true));
+ if(rows.Length==0)area.Controls.Add(L(find.Text!=""?"No matching items.":"Sync Data to load your inventory.",240,168,470,60,muted,12,true));
  int index=0;
  foreach(var entry in rows.Skip(page*size).Take(size)){
  var item=entry;int w=skin?153:108,h=skin?190:124;
@@ -173,4 +174,3 @@ partial class Shelf {
  }
 }
 }
-
