@@ -14,11 +14,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $releases=gh api repos/OrhuunA/LoLHubReleases/releases | ConvertFrom-Json
-          $releases | ForEach-Object { $_.assets | ForEach-Object { Write-Host "ASSET $($_.browser_download_url) $($_.digest)" } }
-          $asset=$releases.assets | Where-Object name -match '1\.0\.1.*exe$' | Select-Object -First 1
-          if(!$asset){throw 'Missing asset'}
-          Invoke-WebRequest $asset.browser_download_url -OutFile app.exe
-          Write-Host "HASH $((Get-FileHash app.exe).Hash)"
-          7z l app.exe | Select-String '7z|app.asar|LoLHub.exe'
-          7z x app.exe '-oextracted' | Out-Null
-          Get-ChildItem extracted -Recurse -Filter *.7z | ForEach-Object { Write-Host "ARCHIVE $($_.Name)"; 7z l $_.FullName | Select-String 'app.asar|LoLHub.exe' }
+          foreach($a in $releases.assets | Where-Object name -like '*.exe'){
+            Invoke-WebRequest $a.browser_download_url -OutFile app.exe
+            7z e app.exe -y -oouter app-64.7z -r | Out-Null
+            if(Test-Path outer/app-64.7z){
+              7z x outer/app-64.7z -y -oinside resources/app.asar LoLHub.exe | Out-Null
+              Write-Host "HASH $($a.browser_download_url) $((Get-FileHash inside/resources/app.asar).Hash) $((Get-FileHash inside/LoLHub.exe).Hash)"
+              Remove-Item -LiteralPath outer/app-64.7z
+            }
+          }
