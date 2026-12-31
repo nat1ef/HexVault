@@ -8,6 +8,16 @@ A standalone Windows desktop app for managing League of Legends profiles, ranked
 
 *Illustrated walkthrough with fictional data. Expand the illustrated sections below to see the Windows interface.*
 
+## Vanguard and account safety
+
+**RiftShelf has no verified Riot approval or guarantee against account penalties.** Vanguard running alongside a program does not establish that Riot permits its features.
+
+- **Profile tracking** reads rank, match history and inventory through the local League client interface. The Windows app does not install a driver, inject code into League, read game process memory or disable Vanguard.
+- **Login and Play** use Windows UI Automation to interact with Riot Client. Leave the password blank and sign in manually if you prefer to handle your credentials yourself.
+- **Auto Accept, Auto Pick and Auto Ban** send actions to the League client on your behalf. Riot flags automated actions as a concern. We recommend leaving all three unchecked under **Game tools** and confirming your own ready checks, picks and bans. This does not guarantee approval of other features.
+
+Review [Riot’s third-party application policy](https://support.riotgames.com/en-us/riot/events/third-party-applications) and [League developer policies](https://developer.riotgames.com/docs/lol). Inspect the [client integration](src/League.cs) and [sign-in code](src/Riot.cs) before deciding whether to use the app.
+
 ## Install or upgrade
 
 Close RiftShelf, download the **Setup.exe** above and run it on Windows 10 or 11 x64 with .NET Framework 4.8. No LoLHub installation is required. Select hourly reminders during setup if you want decay alerts while the app is closed.
@@ -78,6 +88,8 @@ RiftShelf reads local client data and checks GitHub Releases for updates. Instal
 The installer is unsigned. Compare its SHA-256 with SHA256SUMS.txt on the release page. Review [Riot policies](https://developer.riotgames.com/docs/lol) before use. Client automation can put an account at risk. RiftShelf is independent and is not endorsed by Riot Games.
 
 ## Build
+
+RiftShelf is written in C# with Windows Forms on .NET Framework 4.8. PowerShell handles the build and scheduled reminder setup. Inno Setup packages the Windows installer.
 
 On Windows x64 with .NET Framework 4.8 and Inno Setup 6, run build.ps1 in Windows PowerShell. It compiles the app, runs fixture tests and creates the installer and checksum in out. Live login, notifications and champion select require separate manual testing.
 
