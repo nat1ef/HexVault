@@ -1,6 +1,6 @@
 # HexVault 1.0.17
 
-Developed by [nat1ef](https://github.com/nat1ef)
+Developed by [nat1ef](https://github.com/nat1ef) · **Discord** `nat1ef` · [Support & Bug Reports](#support--bug-reports)
 
 Manage League of Legends profiles on Windows, compare Solo and Flex progress, and track estimated decay dates.
 
