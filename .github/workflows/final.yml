@@ -1,0 +1,36 @@
+name: Publish RiftShelf 1.0 kit
+on:
+  push:
+    branches: [main]
+    paths: ['kit/Build.ps1']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Copy-Item README.md kit/
+          & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Web.Extensions.dll /out:kit\Prepare.exe kit\Prepare.cs
+          if ($LASTEXITCODE) {throw 'Build failed'}
+          $zip='RiftShelf-1.0-Build-Kit.zip'
+          Compress-Archive kit/* $zip
+          "$((Get-FileHash $zip).Hash)  $zip" | Set-Content SHA256SUMS.txt -Encoding ascii
+          gh release create v1.0 $zip SHA256SUMS.txt --latest --target "$env:GITHUB_SHA" --title "RiftShelf 1.0" --notes "Local build kit. Building requires your LoLHub 1.0.1 copy and Inno Setup 6. The resulting offline installer needs neither. See README for instructions."
+          if ($LASTEXITCODE) {throw 'Release failed'}
+          gh release view v1.0 --json assets,url
+          if ($LASTEXITCODE) {throw 'Readback failed'}
+          $existing=gh release list --json tagName --jq '.[].tagName'
+          foreach($tag in @('v2.0.0','v2.0.1','v3.0.0','v4.0.0')){
+            if($existing -contains $tag){
+              gh release delete $tag --cleanup-tag --yes
+              if ($LASTEXITCODE) {throw "Cleanup failed $tag"}
+            }
+          }
+          gh release list --json tagName,isLatest
