@@ -1,16 +1,16 @@
 [Setup]
 AppId=RiftShelfDesktop
-AppName=RiftShelf
-AppVersion=1.0.5
-VersionInfoVersion=1.0.5.0
+AppName=HexVault
+AppVersion=1.0.9
+VersionInfoVersion=1.0.9.0
 AppPublisher=nat1ef
-DefaultDirName={localappdata}\Programs\RiftShelf
+DefaultDirName={localappdata}\Programs\HexVault
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 OutputDir=out
-OutputBaseFilename=RiftShelf-1.0.5-Setup
-SetupIconFile=assets\RiftShelf.ico
-UninstallDisplayIcon={app}\RiftShelf.exe
+OutputBaseFilename=HexVault-1.0.9-Setup
+SetupIconFile=assets\HexVault.ico
+UninstallDisplayIcon={app}\HexVault.exe
 WizardStyle=modern
 RestartApplications=no
 [Tasks]
@@ -18,13 +18,19 @@ Name: "alerts"; Description: "Check saved decay estimates hourly while signed in
 Name: "desktop"; Description: "Create desktop shortcut"
 [Files]
 Source: "out\ranks\*.png"; DestDir: "{app}\ranks"; Flags: ignoreversion
-Source: "out\RiftShelf.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "out\HexVault.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Reminders.ps1"; DestDir: "{app}"; Flags: ignoreversion
+[InstallDelete]
+Type: files; Name: "{userprograms}\LaneVault.lnk"
+Type: files; Name: "{userdesktop}\LaneVault.lnk"; Tasks: desktop
+Type: files; Name: "{app}\RiftShelf.exe"
+Type: files; Name: "{userprograms}\RiftShelf.lnk"
+Type: files; Name: "{userdesktop}\RiftShelf.lnk"; Tasks: desktop
 [Icons]
-Name: "{userprograms}\RiftShelf"; Filename: "{app}\RiftShelf.exe"; AppUserModelID: "RiftShelf.Desktop"
-Name: "{userdesktop}\RiftShelf"; Filename: "{app}\RiftShelf.exe"; Tasks: desktop
+Name: "{userprograms}\HexVault"; Filename: "{app}\HexVault.exe"; AppUserModelID: "HexVault.Desktop"
+Name: "{userdesktop}\HexVault"; Filename: "{app}\HexVault.exe"; Tasks: desktop
 [Run]
-Filename: "{app}\RiftShelf.exe"; Description: "Launch RiftShelf"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\HexVault.exe"; Description: "Launch HexVault"; Flags: nowait postinstall skipifsilent
 [Code]
 procedure Reminders(mode: String);
 var rc: Integer;

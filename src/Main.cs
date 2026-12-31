@@ -9,18 +9,18 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("1.0.5.0")]
-[assembly:System.Reflection.AssemblyProduct("RiftShelf")]
-namespace RiftShelf {
+[assembly:System.Reflection.AssemblyVersion("1.0.9.0")]
+[assembly:System.Reflection.AssemblyProduct("HexVault")]
+namespace HexVault {
 partial class Shelf:Form {
- const string Version="1.0.5";
+ const string Version="1.0.9";
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool SetProcessDPIAware();
  [System.Runtime.InteropServices.DllImport("shell32.dll")]static extern int SetCurrentProcessExplicitAppUserModelID(string app);
  static NotifyIcon tray; static Shelf window;
  static Icon logo;
  static void Alert(string msg){
  if(msg.Length==0)return;
- tray.ShowBalloonTip(9000,"RiftShelf · Decay estimate",msg.Length>235?msg.Substring(0,230)+"…":msg,ToolTipIcon.Warning);
+ tray.ShowBalloonTip(9000,"HexVault · Decay estimate",msg.Length>235?msg.Substring(0,230)+"…":msg,ToolTipIcon.Warning);
  }
  static void CheckDays(){
  var old=Data.Dump(Data.Accounts.Select(a=>new[]{a.N("soloWarn"),a.N("flexWarn")}).ToArray());
@@ -35,24 +35,24 @@ partial class Shelf:Form {
  bool silent=args.Contains("--decay-check");
  bool first;
  using(var single=new Mutex(true,@"Local\RiftShelfNative2",out first)){
- if(!first){if(!silent)MessageBox.Show("RiftShelf is running. Double-click its system tray icon.");return 0;}
+ if(!first){if(!silent)MessageBox.Show("HexVault is running. Double-click its system tray icon.");return 0;}
  try{
- SetProcessDPIAware();SetCurrentProcessExplicitAppUserModelID("RiftShelf.Desktop");
+ SetProcessDPIAware();SetCurrentProcessExplicitAppUserModelID("HexVault.Desktop");
  Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
  logo=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Data.Load();
- tray=new NotifyIcon{Icon=logo,Text="RiftShelf 1.0.5",Visible=true};
+ tray=new NotifyIcon{Icon=logo,Text="HexVault 1.0.9",Visible=true};
  if(silent){CheckDays();Thread.Sleep(4000);return 0;}
  if(!File.Exists(Data.FileName)&&Data.Legacy()!=null){
  var input=Data.Legacy();
- if(MessageBox.Show("Import your existing profiles, rank history and settings from "+input+"?\n\nPasswords will be re-protected for this Windows user. The originals will remain unchanged. Review game tools before enabling them.","RiftShelf · Import",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes){
+ if(MessageBox.Show("Import your existing profiles, rank history and settings from "+input+"?\n\nPasswords will be re-protected for this Windows user. The originals will remain unchanged. Review game tools before enabling them.","HexVault · Import",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes){
  Data.Migrate(input);foreach(var k in new[]{"autoAccept","autoPick","autoBan"})Data.Pref[k]=false;Data.Save();
  MessageBox.Show(Data.Accounts.Count+" profiles imported. Check your accounts before removing any older software.");}
  }
  League.Locate();
  Application.ThreadException+=(sender,e)=>MessageBox.Show("Operation failed. Check your profile folder and client connection. "+e.Exception.GetType().Name);
  window=new Shelf();Application.Run(window);return 0;
- }catch(Exception e){if(!silent)MessageBox.Show("RiftShelf could not start or import. Keep your original data. "+e.GetType().Name,"RiftShelf");return 1;}
+ }catch(Exception e){if(!silent)MessageBox.Show("HexVault could not start or import. Keep your original data. "+e.GetType().Name,"HexVault");return 1;}
  finally{if(tray!=null)tray.Dispose();}
  }}
  static Color C(string hex){return ColorTranslator.FromHtml("#"+hex);}
@@ -71,8 +71,8 @@ partial class Shelf:Form {
  else c.SelectedIndex=Math.Max(0,Array.IndexOf(items,chosen));return c;}
  static CheckBox Check(string text,bool val,int x,int y,int w){return new SoftCheck{Left=x,Top=y,Width=w,Height=28,Checked=val,Text=text,ForeColor=ink,Font=Face(10)};}
  static Form Dialog(string title,int w,int h){
- return new Form{Text="RiftShelf   /   "+title,ClientSize=new Size(w,h),BackColor=panel,ForeColor=ink,Font=Face(10),Icon=logo,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.None,AutoScroll=true};}
- static bool Confirm(string msg){return MessageBox.Show(msg,"RiftShelf",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;}
+ return new Form{Text="HexVault   /   "+title,ClientSize=new Size(w,h),BackColor=panel,ForeColor=ink,Font=Face(10),Icon=logo,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.None,AutoScroll=true};}
+ static bool Confirm(string msg){return MessageBox.Show(msg,"HexVault",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;}
  static void Visit(string url){Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}
  [System.Runtime.InteropServices.DllImport("uxtheme.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]static extern int SetWindowTheme(IntPtr hwnd,string app,string id);
  sealed class CardGrid:FlowLayoutPanel{
@@ -129,7 +129,7 @@ partial class Shelf:Form {
  get{var cp=base.CreateParams;cp.ExStyle|=0x02000000;return cp;}}
  Shelf(){
  DoubleBuffered=true;
- Text="RiftShelf 1.0.5   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
+ Text="HexVault 1.0.9   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
  ClientSize=new Size(1210,790);MinimumSize=new Size(910,560);StartPosition=FormStartPosition.CenterScreen;
  Navigation();
  var top=new Tile{Left=184,Width=ClientSize.Width-184,Height=136,Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top,BackColor=bg};Controls.Add(top);
@@ -141,7 +141,7 @@ partial class Shelf:Form {
  connection=L("",206,ClientSize.Height-31,390,25,muted,9);connection.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;Controls.Add(connection);
  summary=L("",0,0,400,28,ink,10,true);
  var bar=new Panel{Left=25,Top=78,Width=376,Height=38,BackColor=C("202C38")};Round(bar,FieldRadius);top.Controls.Add(bar);
- bar.Controls.Add(L("⌕",12,0,29,36,C("69B9FF"),18,true));
+ bar.Paint+=(o,e)=>{var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var pen=new Pen(C("69B9FF"),2)){g.DrawEllipse(pen,15,10,12,12);g.DrawLine(pen,25,20,31,26);}};
  search=Box("",42,9,315);search.BackColor=bar.BackColor;search.BorderStyle=BorderStyle.None;bar.Controls.Add(search);Hint(search,"Search accounts...");
  var filters=new Panel{Left=ClientSize.Width-442,Top=121,Width=418,Height=209,BackColor=C("1B2635"),Anchor=AnchorStyles.Top|AnchorStyles.Right,Visible=false};Round(filters,CardRadius);Controls.Add(filters);filters.BringToFront();
  var filter=B("⇅  Sort && Filter",top.Width-266,76,145,()=>{filters.Visible=!filters.Visible;filters.BringToFront();});filter.Height=42;Round(filter,FieldRadius);filter.Anchor=AnchorStyles.Top|AnchorStyles.Right;top.Controls.Add(filter);
@@ -160,7 +160,7 @@ partial class Shelf:Form {
  SizeChanged+=(o,e)=>{resizeDelay.Stop();if(WindowState!=FormWindowState.Minimized)resizeDelay.Start();};
  Disposed+=(o,e)=>resizeDelay.Dispose();
  tray.DoubleClick+=(o,e)=>Restore();tray.BalloonTipClicked+=(o,e)=>Restore();
- var menu=new ContextMenuStrip();menu.Items.Add("Open RiftShelf",null,(o,e)=>Restore());menu.Items.Add("Sync active account",null,(o,e)=>Sync(null,true));menu.Items.Add("Exit",null,(o,e)=>{exiting=true;Close();});tray.ContextMenuStrip=menu;
+ var menu=new ContextMenuStrip();menu.Items.Add("Open HexVault",null,(o,e)=>Restore());menu.Items.Add("Sync active account",null,(o,e)=>Sync(null,true));menu.Items.Add("Exit",null,(o,e)=>{exiting=true;Close();});tray.ContextMenuStrip=menu;
  FormClosing+=(o,e)=>{if(!exiting&&e.CloseReason==CloseReason.UserClosing&&Data.Pref.B("tray")){e.Cancel=true;Hide();}else{attempt++;timer.Stop();}};
  timer.Tick+=(o,e)=>Poll();Shown+=(o,e)=>{RefreshGroups();
 #if !DEMO
@@ -263,7 +263,7 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  string warning=Stats.Badge(a.Obj("penalty"));
 
 
- var tip=new ToolTip();tip.SetToolTip(p,a.S("category")+"  "+a.S("note"));p.Disposed+=(o,e)=>tip.Dispose();
+ var tip=new ToolTip();var hint=(a.S("category")+"  "+a.S("note")).Trim();if(hint.Length>0)tip.SetToolTip(p,hint);p.Disposed+=(o,e)=>tip.Dispose();
  if(!small){
  p.Controls.Add(L(Stats.Delta(a,key).Length<=1?"":Stats.Delta(a,key)+" today",15,112,w-25,20,muted,9));
  int y=133;
@@ -273,7 +273,7 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  p.Controls.Add(L(warning!=""?warning:"Last game · "+Data.When(a.A("recent").FirstOrDefault().N("time")),15,y+20,w-32,21,warning!=""?red:ink,9,true));
  }else p.Controls.Add(L(warning!=""?warning:Stats.Delta(a,key).Length<=1?"":Stats.Delta(a,key)+" today",15,115,w-80,20,warning!=""?red:ink,9));
  EventHandler show=(o,e)=>{if(editing)Edit(a);else Details(a);};p.Click+=show;foreach(var lab in p.Controls.OfType<Label>()){lab.Click+=show;tip.SetToolTip(lab,(lab.Text+"  "+a.S("category")+"  "+a.S("note")).Trim());}
- if(editing){p.Controls.Add(B("EDIT",15,h-56,w/2-20,()=>Edit(a),true));var del=B("DELETE",w/2+5,h-56,w/2-20,()=>{if(Confirm("Remove "+a.Title()+" from RiftShelf?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();}});del.BackColor=C("93364A");p.Controls.Add(del);return p;}
+ if(editing){p.Controls.Add(B("EDIT",15,h-56,w/2-20,()=>Edit(a),true));var del=B("DELETE",w/2+5,h-56,w/2-20,()=>{if(Confirm("Remove "+a.Title()+" from HexVault?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();}});del.BackColor=C("93364A");p.Controls.Add(del);return p;}
  var login=B(live?"Sync LCU":"LOGIN",16,h-58,w-32,()=>{if(live)Sync(a,true);else Login(a);},true);
  login.Height=42;Round(login,FieldRadius); p.Controls.Add(login);return p;
  }

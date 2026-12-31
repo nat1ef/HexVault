@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Automation;
 using System.Windows.Forms;
 using D=System.Collections.Generic.Dictionary<string,object>;
-namespace RiftShelf {
+namespace HexVault {
 static class Riot {
  [DllImport("user32.dll")]static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();

@@ -9,10 +9,10 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Net;
 using D=System.Collections.Generic.Dictionary<string,object>;
-namespace RiftShelf {
+namespace HexVault {
 partial class Shelf {
  readonly Stack<Form> pages=new Stack<Form>();
- void Present(Form page,bool overlay=true){
+ void Present(Form page,bool overlay=true,bool hasClose=false){
  Bitmap shade=null;
  if(overlay&&ClientSize.Width>0&&ClientSize.Height>0){
  shade=new Bitmap(ClientSize.Width,ClientSize.Height);
@@ -35,13 +35,13 @@ partial class Shelf {
  if(!overlay)host.Controls.Add(nav);else nav.Dispose();
  var wanted=page.ClientSize;page.TopLevel=false;page.FormBorderStyle=FormBorderStyle.None;page.ClientSize=wanted;page.Dock=DockStyle.None;
  body.Controls.Add(page);Round(page,DialogRadius);SmoothFields(page);
- if(!page.Controls.OfType<Button>().Any(b=>b.Text=="Close")&&page.Width!=826){
+ if(!hasClose&&page.Width!=826){
  var close=B("×",page.Width-52,14,34,()=>page.Close());close.Font=Face(15);page.Controls.Add(close);close.BringToFront();}
  Action center=()=>{page.Location=new Point(Math.Max(0,(body.ClientSize.Width-page.Width)/2),Math.Max(0,(body.ClientSize.Height-page.Height)/2));};
  body.Resize+=(o,e)=>center();page.SizeChanged+=(o,e)=>center();
  Controls.Add(host);host.BringToFront();pages.Push(page);
  page.FormClosed+=(o,e)=>{if(pages.Count>0&&pages.Peek()==page)pages.Pop();if(!Disposing&&!IsDisposed){SuspendLayout();foreach(var c in old)if(!c.IsDisposed)c.Visible=true;Controls.Remove(host);ResumeLayout(true);}if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>host.Dispose()));};
- page.Show();center();page.Select();page.BringToFront();
+ page.StartPosition=FormStartPosition.Manual;center();page.Show();center();page.Select();page.BringToFront();
  if(overlay){body.Click+=(o,e)=>page.Close();if(page.Width==826&&page.Height==484)page.Controls.Add(B("Back",723,448,91,()=>page.Close()));}
  foreach(var c in old)c.Visible=false;ResumeLayout(true);center();
  }
@@ -144,6 +144,7 @@ partial class Shelf {
  name.Click+=preview;pic.Click+=preview;tile.Click+=preview;
  FillArt(pic,item.N("id"),skin,false);
  }
+ if(total<=1){area.ResumeLayout(true);return;}
  var prev=B("‹  Prev",10,406,98,()=>{page--;draw();});prev.Enabled=page>0;
  var next=B("Next  ›",719,406,98,()=>{page++;draw();});next.Enabled=page+1<total;
  var pos=L((page+1)+"  /  "+total,315,404,198,36,muted,10,true);pos.TextAlign=ContentAlignment.MiddleCenter;

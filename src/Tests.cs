@@ -5,7 +5,7 @@ using System.Text;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using D=System.Collections.Generic.Dictionary<string,object>;
-namespace RiftShelf {
+namespace HexVault {
 static class Tests{
  static List<string> log=new List<string>();
  static void Test(bool ok,string name){if(!ok)throw new Exception(name);log.Add("PASS "+name);}

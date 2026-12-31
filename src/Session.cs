@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Net;
 using D=System.Collections.Generic.Dictionary<string,object>;
-namespace RiftShelf {
+namespace HexVault {
 partial class Shelf {
  bool logging,played;int launchStep;
  async void Login(D a){
@@ -92,9 +92,9 @@ partial class Shelf {
  }
  async void Updates(bool explicitCheck){
  try{
- var tag=await Task.Run(()=>{using(var web=new WebClient()){web.Headers["User-Agent"]="RiftShelf/1.0";var r=(D)Data.Parse(web.DownloadString("https://api.github.com/repos/nat1ef/RiftShelf/releases/latest"));return r.S("tag_name").TrimStart('v');}});
+ var tag=await Task.Run(()=>{using(var web=new WebClient()){web.Headers["User-Agent"]="HexVault/1.0";var r=(D)Data.Parse(web.DownloadString("https://api.github.com/repos/nat1ef/RiftShelf/releases/latest"));return r.S("tag_name").TrimStart('v');}});
  if(new System.Version(tag)>new System.Version(Version)){
- if(Confirm("RiftShelf "+tag+" is available. Open the GitHub release to download it?"))Visit("https://github.com/nat1ef/RiftShelf/releases/latest");
+ if(Confirm("HexVault "+tag+" is available. Open the GitHub release to download it?"))Visit("https://github.com/nat1ef/RiftShelf/releases/latest");
  }else if(explicitCheck)Say("Up to date · "+Version);
  }catch{if(explicitCheck)Say("Update check unavailable · see GitHub Releases.");}
  }

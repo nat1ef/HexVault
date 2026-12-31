@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Diagnostics;
 using D=System.Collections.Generic.Dictionary<string,object>;
-namespace RiftShelf {
+namespace HexVault {
 class League {
  internal static string Riot="",Game="";
  internal static Dictionary<long,string> Names=new Dictionary<long,string>();

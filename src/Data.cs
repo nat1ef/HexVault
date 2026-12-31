@@ -7,10 +7,10 @@ using System.Security.Cryptography;
 using System.Web.Script.Serialization;
 using D=System.Collections.Generic.Dictionary<string,object>;
 
-namespace RiftShelf {
+namespace HexVault {
 static class Data {
  internal static string Home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"RiftShelf");
- internal static string Dir=Path.Combine(Home,"Desktop");
+ internal static string Dir=Directory.Exists(Path.Combine(Home,"Desktop"))?Path.Combine(Home,"Desktop"):Path.Combine(Path.GetDirectoryName(Home),"HexVault","Desktop");
  internal static string FileName {get{return Path.Combine(Dir,"profiles.json");}}
  internal static D State=new D();
  internal static List<D> Accounts=new List<D>();

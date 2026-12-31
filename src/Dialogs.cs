@@ -6,7 +6,7 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using D=System.Collections.Generic.Dictionary<string,object>;
-namespace RiftShelf {
+namespace HexVault {
 partial class Shelf {
  static TextBox Field(Form f,string title,string val,int y,bool pw=false){
  var input=Box(val,191,y,341,pw);f.Controls.Add(L(title,20,y-2,168,30,muted));f.Controls.Add(input);return input;}
@@ -146,7 +146,7 @@ partial class Shelf {
  prompt.Controls.Add(L(export?"This encrypted file contains your saved logins. Use a unique password of at least ten characters.":"Existing profiles are kept. Duplicate usernames and IDs are skipped.",20,105,513,50,muted));
  prompt.Controls.Add(B("Choose file",369,177,160,()=>{
  using(FileDialog f=export?(FileDialog)new SaveFileDialog():new OpenFileDialog()){
- f.Filter="RiftShelf backup|*.rift";if(f.ShowDialog()!=DialogResult.OK)return;
+ f.Filter="HexVault backup|*.rift";if(f.ShowDialog()!=DialogResult.OK)return;
  try{Data.Transfer(f.FileName,export,pass.Text);Say(export?"Encrypted backup created.":"Backup imported.");RefreshGroups();prompt.Close();}
  catch{MessageBox.Show("Check file permissions, format and password (10+ characters).");}
  }},true));Present(prompt);}
@@ -174,8 +174,8 @@ partial class Shelf {
  d.Controls.Add(B("Import old profiles",356,291,175,()=>{
  var dir=Data.Legacy();if(dir==null||Data.Accounts.Count!=0){MessageBox.Show("Requires an empty desktop profile and a previous installation.");return;}
  if(Confirm("Copy profiles from "+dir+"?")){Data.Migrate(dir);foreach(var k in new[]{"autoAccept","autoPick","autoBan"})Data.Pref[k]=false;Data.Save();League.Locate();RefreshGroups();d.Close();}}));
- d.Controls.Add(L("Local storage   %APPDATA%\\RiftShelf\\Desktop\nHourly reminders can be changed by rerunning Setup. Keep the Desktop folder and any exported files private.",20,344,515,74,muted,9));
- d.Controls.Add(L("RiftShelf is independent and is not endorsed by Riot Games. League of Legends is a trademark of Riot Games, Inc.",20,424,515,52,muted,9));
+ d.Controls.Add(L("Use Open data folder to find your local profiles.\nHourly reminders can be changed by rerunning Setup. Keep the Desktop folder and any exported files private.",20,344,515,74,muted,9));
+ d.Controls.Add(L("HexVault is independent and is not endorsed by Riot Games. League of Legends is a trademark of Riot Games, Inc.",20,424,515,52,muted,9));
  d.Controls.Add(B("Save settings",358,502,174,()=>{Data.Pref["tray"]=minimize.Checked;Data.Pref["noUpdates"]=!updates.Checked;Data.Pref["riotPath"]=riot.Text.Trim();Data.Pref["lolPath"]=game.Text.Trim();Data.Save();League.Locate();d.Close();},true));Present(d);}
  }
 }

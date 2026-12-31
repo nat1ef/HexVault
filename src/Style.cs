@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
-namespace RiftShelf {
+namespace HexVault {
 partial class Shelf {
  const int FieldRadius=8, CardRadius=12, DialogRadius=16;
  // Match the corners of a child image to the container beneath it.
@@ -76,18 +76,19 @@ partial class Shelf {
   protected override void OnMouseLeave(EventArgs e){over=down=false;base.OnMouseLeave(e);Invalidate();}
   protected override void OnMouseDown(MouseEventArgs e){down=true;base.OnMouseDown(e);Invalidate();}
   protected override void OnMouseUp(MouseEventArgs e){down=false;base.OnMouseUp(e);Invalidate();}
-  protected override void OnPaintBackground(PaintEventArgs e){
+  protected override void OnPaintBackground(PaintEventArgs e){}
+  void PaintSurface(PaintEventArgs e){
    if(Parent==null)return;
    var g=e.Graphics;var state=g.Save();
-   g.TranslateTransform(-Left,-Top);
-   var args=new PaintEventArgs(g,Bounds);
-   InvokePaintBackground(Parent,args);InvokePaint(Parent,args);g.Restore(state);
+   g.Clear(Parent.BackColor);
+   if(Parent.BackgroundImage!=null)g.DrawImageUnscaled(Parent.BackgroundImage,-Left,-Top);
+   g.Restore(state);
   }
   protected override void OnPaint(PaintEventArgs e){
-   var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
+   var g=e.Graphics;PaintSurface(e);g.SmoothingMode=SmoothingMode.AntiAlias;
    var fill=BackColor;
    if(over&&Enabled)fill=down?C("184C99"):fill==blue?C("307EFC"):C("304663");
-   if(fill.A!=0){
+   if(fill.A!=0&&(Glyph==null||over||fill!=Parent.BackColor)){
     using(var path=Curve(Width-1,Height-1,Math.Min(Radius,Math.Min(Width,Height)/2-1)))
     using(var brush=new LinearGradientBrush(ClientRectangle,fill==blue?C("085BDD"):fill,fill==blue?C("247DF7"):fill,0f))
     using(var pen=new Pen(Focused&&ShowFocusCues?mint:Color.FromArgb(26,255,255,255))){
@@ -106,7 +107,7 @@ partial class Shelf {
    if(box==null){if(c.HasChildren)SmoothFields(c);continue;}
    if(box.Multiline||box.BorderStyle==BorderStyle.None)continue;
    box.BorderStyle=BorderStyle.None;box.Left+=9;box.Top+=2;box.Width-=18;box.BackColor=C("101A29");
-   box.Enter+=(o,e)=>root.Invalidate();box.Leave+=(o,e)=>root.Invalidate();
+   box.VisibleChanged+=(o,e)=>{if(!root.IsDisposed)root.Invalidate();};box.Enter+=(o,e)=>root.Invalidate();box.Leave+=(o,e)=>root.Invalidate();
    root.Paint+=(o,e)=>{
     if(!box.Visible||box.IsDisposed)return;
     var g=e.Graphics;var state=g.Save();g.SmoothingMode=SmoothingMode.AntiAlias;
@@ -122,19 +123,21 @@ partial class Shelf {
   var side=new Tile{Width=184,Height=ClientSize.Height,Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left,BackColor=C("111927")};
   Controls.Add(side);
   side.Controls.Add(new PictureBox{Image=(logo??SystemIcons.Application).ToBitmap(),Left=17,Top=21,Width=32,Height=32,SizeMode=PictureBoxSizeMode.Zoom});
-  side.Controls.Add(L("RiftShelf",55,13,127,46,ink,16,true));
+  side.Controls.Add(L("HexVault",55,13,127,46,ink,16,true));
   string[] names={"Accounts","Dashboard","Game Automation","Settings"};
   string[] icons={"\uE716","\uE9D2","\uE7FC","\uE713"};
   Action[] actions={()=>{search.Clear();ScrollCards(0);},Dashboard,GameTools,Settings};
   for(int i=0;i<4;i++){
    var b=(SoftButton)B(names[i],10,80+i*49,164,actions[i]);
-   b.Height=41;b.Glyph=icons[i];b.BackColor=i==0?C("193761"):Color.Transparent;b.ForeColor=i==0?C("82BCFF"):C("BBC9DF");
+   b.Height=41;b.Glyph=icons[i];b.BackColor=i==0?C("193761"):side.BackColor;b.ForeColor=i==0?C("82BCFF"):C("BBC9DF");
    side.Controls.Add(b);
   }
-  var version=L("RiftShelf   "+Version,23,side.Height-41,144,26,muted,9);
+  var version=L("HexVault   "+Version,23,side.Height-41,144,26,muted,9);
   version.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;side.Controls.Add(version);
  }
 }
 }
+
+
 
 

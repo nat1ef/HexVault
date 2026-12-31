@@ -5,7 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using System.Threading;
 using D=System.Collections.Generic.Dictionary<string,object>;
-namespace RiftShelf {partial class Shelf {
+namespace HexVault {partial class Shelf {
  static void Snapshot(Shelf s,string name){
  Application.DoEvents();
  using(var b=new Bitmap(s.Width,s.Height)){
@@ -20,14 +20,14 @@ namespace RiftShelf {partial class Shelf {
  Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
  Directory.CreateDirectory("docs");Data.Dir=Path.GetFullPath("out/demo-cache");tray=new NotifyIcon();logo=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  int i=0;
- var champs="1 Annie,2 Olaf,3 Galio,4 Twisted Fate,5 Xin Zhao,6 Urgot,7 LeBlanc,8 Vladimir,9 Fiddlesticks,10 Kayle,11 Master Yi,12 Alistar,13 Ryze,14 Sion,15 Sivir,16 Soraka,17 Teemo,18 Tristana,19 Warwick,20 Nunu & Willump,21 Miss Fortune".Split(',');
- var skins="103001 Dynasty Ahri,103002 Midnight Ahri,103003 Foxfire Ahri,103004 Popstar Ahri,103005 Challenger Ahri,103006 Academy Ahri,103007 Arcade Ahri,103014 Star Guardian Ahri,103016 K/DA Ahri,103015 K/DA Ahri Prestige".Split(',');
+ var champs="1 Annie,10 Kayle,103 Ahri,104 Graves,105 Fizz,11 Master Yi,113 Sejuani,114 Fiora,115 Ziggs,117 Lulu,119 Draven,12 Alistar,120 Hecarim,121 Kha’Zix,122 Darius,126 Jayce,127 Lissandra,13 Ryze,131 Diana,145 Kai’Sa,150 Gnar".Split(',');
+ var skins="104002 Jailbreak Graves,120005 Elderwood Hecarim,122015 God-King Darius,131011 Diana • 011,131012 Diana • 012,164002 Coven Camille,23004 Demonblade Tryndamere,38001 Festival Kassadin,62003 Jade Dragon Wukong,75054 Nasus • 054".Split(',');
  Func<string,D> row=v=>new D{{"id",int.Parse(v.Split(' ')[0])},{"name",v.Substring(v.IndexOf(' ')+1)}};
  foreach(string n in new[]{"Sunrise#SKY","Riverbank#RVR","Bluejay#WING"}){
  Data.Accounts.Add(new D{{"id",n},{"riot_id",n},{"server","EUW1"},{"level",170-i*30},{"category",new[]{"Main","Practice","Competitive"}[i]},{"favorite",i==0},{"solo",new D{{"rank_tier",new[]{"MASTER","DIAMOND","EMERALD"}[i]},{"rank_div",i==0?"":"II"},{"lp",142-i*60},{"wins",65},{"losses",45},{"winrate","59%"},{"decay_days",10-i*7},{"at",Data.Now}}},{"flex",new D{{"rank_tier","PLATINUM"},{"rank_div","I"},{"lp",47}}},{"champions",champs.Select(row).ToArray()},{"skins",skins.Select(row).ToArray()}});i++;}
  Data.Pref["noUpdates"]=true;Data.Pref["roleBans"]=new D{{Stats.Roles[0],"Jax"},{Stats.Roles[3],"Twitch"},{Stats.Roles[1],"Off"}};Data.Pref["banChamp"]="Yasuo";
  using(var s=new Shelf()){
- s.Opacity=0;s.ShowInTaskbar=false;s.FormBorderStyle=FormBorderStyle.None;s.MinimumSize=Size.Empty;s.ClientSize=new Size(1210,500);s.active="Sunrise#SKY";s.Show();s.timer.Stop();s.RefreshGroups();s.connection.Text="League connected";s.status.Text="Select a profile to view your inventory and match history.";Snapshot(s,"profiles");
+ System.Threading.Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.InvariantCulture;s.Opacity=0;s.ShowInTaskbar=false;s.FormBorderStyle=FormBorderStyle.None;s.MinimumSize=Size.Empty;s.ClientSize=new Size(1210,500);s.active="Sunrise#SKY";s.Show();s.timer.Stop();s.RefreshGroups();s.connection.Text="League connected";s.status.Text="Select a profile to view your inventory and match history.";Snapshot(s,"profiles");
  s.ClientSize=new Size(1210,735);
  Action<string> shot=key=>{if(s.pages.Count!=1||s.pages.Peek().TopLevel)throw new Exception("Navigation failed");Snapshot(s,key);s.pages.Peek().Close();Application.DoEvents();if(s.pages.Count!=0)throw new Exception("Back failed");};
  s.ClientSize=new Size(914,564);s.Settings();if(!((Panel)s.pages.Peek().Parent).AutoScroll)throw new Exception("Invalid scroll");s.pages.Peek().Close();Application.DoEvents();
@@ -59,7 +59,7 @@ namespace RiftShelf {partial class Shelf {
  s.DrawCards();s.GameTools();shot("game-tools");s.Settings();shot("settings");
  var main=Data.Accounts[0];
  main["checkedAt"]=Data.Now;main["blue_essence"]=4280;main["rp"]=350;main["soloHistory"]=new[]{41,62,47,63,82,69,85,105,90,110,128,112,127,142}.Select((lp,k)=>new D{{"rank_tier","MASTER"},{"lp",lp},{"at",Data.Now-(14-k)*3500000L}}).ToArray();
- main["recent"]=new[]{1,3,1,6,2,3,1,4,6,1,5,1}.Select((c,k)=>new D{{"time",Data.Now-(k+1)*3600000L},{"queue",420},{"champ",c},{"win",k%3!=1},{"k",4+k%6},{"a",5+k%5},{"d",2+k%4}}).ToArray();
+ main["recent"]=new[]{1,103,1,104,105,103,1,114,104,1,122,1}.Select((c,k)=>new D{{"time",Data.Now-(k+1)*3600000L},{"queue",420},{"champ",c},{"win",k%3!=1},{"k",4+k%6},{"a",5+k%5},{"d",2+k%4}}).ToArray();
  main["soloGoal"]=new D{{"rank_tier","MASTER"},{"lp",300}};
  s.Dashboard();
  var dash=s.pages.Peek();

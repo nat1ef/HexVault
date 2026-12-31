@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using D=System.Collections.Generic.Dictionary<string,object>;
-namespace RiftShelf {
+namespace HexVault {
 partial class Shelf {
  void Dashboard(){
  int index=0,mode=queue.SelectedIndex==1?1:0;
@@ -70,7 +70,7 @@ partial class Shelf {
  var area=new Tile{Left=23,Top=170,Width=827,Height=447,BackColor=bg};
  var head=new Tile{BackColor=C("1D2938"),Width=878,Height=118};
  var avatar=L(a.Title().Length>0?a.Title().Substring(0,1).ToUpper():"?",22,24,64,64,ink,18,true);avatar.TextAlign=ContentAlignment.MiddleCenter;avatar.BackColor=C("7056ED");Round(avatar,32);
- Corners(head,f,DialogRadius);head.Controls.AddRange(new Control[]{avatar,header,L(a.S("server")+"    ·    "+a.S("category"),103,44,380,22,muted),info,result,sync,graphs,B("Close",771,39,82,()=>f.Close())});
+ Corners(head,f,DialogRadius);head.Controls.AddRange(new Control[]{avatar,header,L(a.S("server")+(a.S("category")==""?"":"    ·    "+a.S("category")),103,44,380,22,muted),info,result,sync,graphs,B("Close",771,39,82,()=>f.Close())});
  f.Controls.AddRange(new Control[]{head,find,count,area});sync.BackColor=C("5144E8");
  var tabs=new Button[4];int left=22;
  foreach(int n in new[]{2,3,0,1}){int i=n;string title=new[]{"Solo / Duo","Flex","Champions ("+Owned(a,false).Length+")","Skins ("+Owned(a,true).Length+")"}[i];
@@ -83,7 +83,7 @@ partial class Shelf {
  area.SuspendLayout();
  try{
  while(area.Controls.Count>0)area.Controls[0].Dispose();
- bool inventory=mode.SelectedIndex>=2;find.Visible=inventory;count.Text="";
+ bool inventory=mode.SelectedIndex>=2;find.Visible=inventory;f.Invalidate(new Rectangle(605,120,255,48));count.Text="";
  if(inventory){area.BackColor=panel;
  bool skins=mode.SelectedIndex==3;Hint(find,skins?"Search skins...":"Search champions...");
  var rows=Owned(a,skins).Where(x=>x.S("name").IndexOf(find.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0).ToArray();
@@ -164,16 +164,16 @@ partial class Shelf {
  int[] pos={18,182,251,330};int[] widths={159,60,74,65};
  for(int i=0;i<4;i++){var label=L(new[]{"CHAMPION","GAMES","WIN RATE","KDA"}[i],pos[i],86,widths[i],26,muted,8,true);if(i>0)label.TextAlign=ContentAlignment.MiddleCenter;recent.Controls.Add(label);}
  var table=new Tile{Left=0,Top=116,Width=430,Height=321,AutoScroll=true,BackColor=recent.BackColor};recent.Controls.Add(table);
- int line=0;
+ int line=0;int pitch=games.Select(x=>x.N("champ")).Distinct().Count()>6?46:49;
  foreach(var c in games.GroupBy(x=>x.N("champ")).OrderByDescending(x=>x.Count())){
- var row=new Tile{Top=line*49,Left=10,Width=398,Height=46,BackColor=line%2==0?C("19283C"):C("132135")};Round(row,FieldRadius);table.Controls.Add(row);Round(row,7);line++;
- var portrait=Pic(32,32);portrait.Location=new Point(8,7);Round(portrait,8);row.Controls.Add(portrait);FillArt(portrait,c.Key,false,false);
+ var row=new Tile{Top=line*pitch,Left=10,Width=398,Height=pitch-3,BackColor=line%2==0?C("19283C"):C("132135")};Round(row,FieldRadius);table.Controls.Add(row);line++;
+ var portrait=Pic(32,32);portrait.Location=new Point(8,(row.Height-32)/2);Round(portrait,8);row.Controls.Add(portrait);FillArt(portrait,c.Key,false,false);
  int victories=c.Count(x=>x.B("win"));
  double ratio=c.Sum(x=>x.N("k")+x.N("a"))/(double)Math.Max(1,c.Sum(x=>x.N("d")));
  string name=League.Champion(c.Key);if(name.StartsWith("#"))name=a.A("champions").FirstOrDefault(x=>x.N("id")==c.Key).S("name");if(name=="")name="#"+c.Key;
- row.Controls.Add(L(name,49,0,124,46,ink,9,true));
+ row.Controls.Add(L(name,49,0,124,row.Height,ink,9,true));
  var values=new[]{"",c.Count().ToString(),Stats.Rate(victories,c.Count()),ratio.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)};
- for(int i=1;i<4;i++){var label=L(values[i],pos[i]-10,0,widths[i],46,i==2?(victories*2>=c.Count()?mint:red):ink,10,true);label.TextAlign=ContentAlignment.MiddleCenter;row.Controls.Add(label);}
+ for(int i=1;i<4;i++){var label=L(values[i],pos[i]-10,0,widths[i],row.Height,i==2?(victories*2>=c.Count()?mint:red):ink,10,true);label.TextAlign=ContentAlignment.MiddleCenter;row.Controls.Add(label);}
  }
 
  }finally{area.ResumeLayout(true);}
@@ -183,7 +183,7 @@ partial class Shelf {
  if(f.IsDisposed)return;
  update();bool retry=a.N("checkedAt")==before;
  sync.Text=retry?"Retry":a.S("missing")==""?"Synced":"Partial";sync.BackColor=retry?C("A23B55"):a.S("missing")==""?C("0F7965"):C("995C18");sync.Enabled=true;if(retry)result.Text=status.Text;};
- mode.SelectedIndexChanged+=(o,e)=>update();find.TextChanged+=(o,e)=>update();update();Present(f,true);}
+ mode.SelectedIndexChanged+=(o,e)=>update();find.TextChanged+=(o,e)=>update();update();Present(f,true,true);}
  }
 }
 }

@@ -21,25 +21,25 @@ foreach($n in $sizes){
  function GradientBrush($a,$z){
   [Drawing.Drawing2D.LinearGradientBrush]::new($rect,[Drawing.ColorTranslator]::FromHtml($a),[Drawing.ColorTranslator]::FromHtml($z),65.0)
  }
- $bg=GradientBrush '#203e58' '#0b102b'
+ $bg=GradientBrush '#162944' '#060B1A'
  $g.FillPath($bg,$path)
- $fg=GradientBrush '#84ffe2' '#28dace'
- $side=GradientBrush '#86efff' '#8263ff'
+ $fg=GradientBrush '#92FFEE' '#1ED8D6'
+ $side=GradientBrush '#6CCFFF' '#6262FF'
  function Facet($brush,[int[]]$xy){
   $points=for($j=0;$j -lt $xy.Length;$j+=2){[Drawing.Point]::new($xy[$j],$xy[$j+1])}
   $g.FillPolygon($brush,[Drawing.Point[]]$points)
  }
- Facet $fg @(54,98,224,182,224,251,146,211,175,309,246,371,246,453,118,340)
- Facet $side @(458,98,288,182,288,251,366,211,337,309,266,371,266,453,394,340)
- Facet ([Drawing.Brushes]::White) @(256,51,296,106,256,158,216,106)
- Facet $fg @(201,265,256,286,311,265,256,343)
+ Facet $fg @(256,37,445,145,445,210,256,106,67,210,67,145)
+ Facet $side @(67,240,126,207,126,334,226,392,226,461,67,369)
+ Facet $side @(445,240,386,207,386,334,286,392,286,461,445,369)
+ Facet $fg @(149,196,207,164,256,262,305,164,363,196,256,379)
  $small=[Drawing.Bitmap]::new($b,$n,$n)
  $stream=[IO.MemoryStream]::new()
  $small.Save($stream,[Drawing.Imaging.ImageFormat]::Png)
  $images+=,($stream.ToArray())
  foreach($item in @($small,$stream,$path,$fg,$side,$bg,$g,$b)){$item.Dispose()}
 }
-$writer=[IO.BinaryWriter]::new([IO.File]::Create("$PSScriptRoot\assets\RiftShelf.ico"))
+$writer=[IO.BinaryWriter]::new([IO.File]::Create("$PSScriptRoot\assets\HexVault.ico"))
 try{
  $writer.Write([uint16]0);$writer.Write([uint16]1);$writer.Write([uint16]$sizes.Length)
  $offset=6+16*$sizes.Length
@@ -55,22 +55,22 @@ try{
 & "$PSScriptRoot\ranks.ps1"
 $refs=@('System','System.Core','System.Windows.Forms','System.Drawing','System.Web.Extensions','System.Security','WPF\UIAutomationClient','WPF\UIAutomationTypes','WPF\WindowsBase')|ForEach-Object {"/r:$framework\$_.dll"}
 $source=Get-ChildItem src -Filter '*.cs' | ForEach-Object {$_.FullName}
-& "$framework\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /out:out\RiftShelf.exe /win32icon:assets\RiftShelf.ico @refs @source
+& "$framework\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /out:out\HexVault.exe /win32icon:assets\HexVault.ico @refs @source
 if($LASTEXITCODE){throw 'Compile failed'}
-$run=Start-Process -FilePath "$PSScriptRoot\out\RiftShelf.exe" -ArgumentList '--self-test' -Wait -PassThru -WindowStyle Hidden
+$run=Start-Process -FilePath "$PSScriptRoot\out\HexVault.exe" -ArgumentList '--self-test' -Wait -PassThru -WindowStyle Hidden
 if($run.ExitCode -ne 0){throw 'Local self-tests failed'}
 Get-Content out\tests.txt
 $compiler=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
 if(!(Test-Path $compiler)){throw 'Install Inno Setup 6'}
 & $compiler /Q "/DVersion=$version" setup.iss
 if($LASTEXITCODE){throw 'Installer failed'}
-$name="RiftShelf-1.0.5-Setup.exe"
+$name="HexVault-1.0.9-Setup.exe"
 "$((Get-FileHash "out\$name").Hash.ToLowerInvariant())  $name" | Set-Content out\SHA256SUMS.txt -Encoding ascii
 Get-Content out\SHA256SUMS.txt
 
 
 if($env:RENDER_GUIDE -eq 'yes'){
- & "$framework\csc.exe" /nologo /target:exe /define:DEMO /main:RiftShelf.Demo /platform:x64 /codepage:65001 /out:out\demoUI.exe /win32icon:assets\RiftShelf.ico @refs @source Preview.cs
+ & "$framework\csc.exe" /nologo /target:exe /define:DEMO /main:HexVault.Demo /platform:x64 /codepage:65001 /out:out\demoUI.exe /win32icon:assets\HexVault.ico @refs @source Preview.cs
  if($LASTEXITCODE){throw 'Preview compile failed'}
  & .\out\demoUI.exe
  if($LASTEXITCODE){throw 'Preview failed'}
