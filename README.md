@@ -1,5 +1,7 @@
 # HexVault 1.0.17
 
+Developed by [nat1ef](https://github.com/nat1ef)
+
 Manage League of Legends profiles on Windows, compare Solo and Flex progress, and track estimated decay dates.
 
 **[Download HexVault for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.17/HexVault-1.0.17-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
