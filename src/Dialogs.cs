@@ -103,34 +103,34 @@ partial class Shelf {
  d.AcceptButton=save;Present(d,true);user.Focus();}
  }
  void GameTools(){
- {var d=Dialog("Game Automation",870,609);
+ {var d=Dialog("Game Automation",802,574);
  var p=Data.Pref;
  d.BackColor=panel;d.Controls.Add(L("Game Automation",22,12,550,40,ink,18,true));
- d.Controls.Add(L("Optional actions run in the League client. Check Riot rules before use.",23,52,800,28,gold,9));
+ d.Controls.Add(L("Optional actions run in the League client. Check Riot rules before use.",23,52,750,28,gold,9));
  var panels=new Panel[3];var toggles=new CheckBox[3];
  for(int j=0;j<3;j++){
- int n=j;var box=new Tile{Left=20+280*j,Top=92,Width=269,Height=438,BackColor=C("111D2E")};panels[j]=box;Round(box,CardRadius);d.Controls.Add(box);
+ int n=j;var box=new Tile{Left=j==2?409:20,Top=j==1?227:88,Width=373,Height=j==0?123:j==1?268:407,BackColor=C("111D2E")};panels[j]=box;Round(box,CardRadius);d.Controls.Add(box);
  var color=new[]{mint,C("88ADFF"),red}[j];
- box.Paint+=(o,e)=>{e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var path=Curve(268,437,CardRadius))using(var pen=new Pen(Color.FromArgb(110,color),2))e.Graphics.DrawPath(pen,path);};
+ box.Paint+=(o,e)=>{e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var path=Curve(box.Width-1,box.Height-1,CardRadius))using(var pen=new Pen(Color.FromArgb(110,color),2))e.Graphics.DrawPath(pen,path);};
  box.Controls.Add(L(new[]{"✓   Auto Accept","◆   Auto Pick","⊘   Auto Ban"}[j],16,16,175,40,color,13,true));
- var sw=Check("",p.B(new[]{"autoAccept","autoPick","autoBan"}[j]),201,22,50);sw.Appearance=Appearance.Button;sw.FlatStyle=FlatStyle.Flat;sw.FlatAppearance.BorderSize=0;sw.Cursor=Cursors.Hand;Round(sw,14);
+ var sw=Check("",p.B(new[]{"autoAccept","autoPick","autoBan"}[j]),304,22,50);sw.Appearance=Appearance.Button;sw.FlatStyle=FlatStyle.Flat;sw.FlatAppearance.BorderSize=0;sw.Cursor=Cursors.Hand;Round(sw,14);
  sw.Paint+=(o,e)=>{e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;e.Graphics.Clear(box.BackColor);using(var track=Curve(49,27,13))using(var brush=new SolidBrush(sw.Checked?color:C("465365")))e.Graphics.FillPath(brush,track);e.Graphics.FillEllipse(Brushes.White,sw.Checked?25:3,3,22,22);};
  toggles[n]=sw;box.Controls.Add(sw);}
  var accept=toggles[0];var pick=toggles[1];var ban=toggles[2];
- panels[0].Controls.Add(L("Automatically accept the queue.",16,64,240,40,muted));
- panels[1].Controls.Add(L("The secondary pick is used if the first is unavailable.",16,216,231,58,muted,9));
+ panels[0].Controls.Add(L("Automatically accept the queue.",16,62,337,40,muted));
+ panels[1].Controls.Add(L("The secondary pick is used if the first is unavailable.",16,191,337,56,muted,9));
  string[] fields={"Primary pick","Backup pick","Default ban","Top","Jungle","Mid","Bot / ADC","Support"};
  var boxes=new ComboBox[8];
  for(int i=0;i<8;i++){
  string val=i<3?p.S(new[]{"pickChamp","pickChamp2","banChamp"}[i]):p.Obj("roleBans").S(Stats.Roles[i-3]);
  if(i>=3)val=val=="__off__"?"Off":val==""?"Default":val;
  var options=(i>=3?new[]{"Default","Off"}:new[]{""}).Concat(League.Names.Values.OrderBy(x=>x)).ToArray();
- var holder=panels[i<2?1:2];int y=66+(i<2?i:i-2)*59;
+ var holder=panels[i<2?1:2];int y=64+(i<2?i:i-2)*55;
  holder.Controls.Add(L(i==2?"PERMABAN":fields[i].ToUpperInvariant(),17,y,231,20,muted,8,true));
- boxes[i]=Pick(options,val,17,y+21,232,true);holder.Controls.Add(boxes[i]);
+ boxes[i]=Pick(options,val,17,y+21,338,true);holder.Controls.Add(boxes[i]);
  }
- d.Controls.Add(L("Default follows the global ban. Off skips the role. Teammate hovers are skipped.",22,541,637,48,muted,9));
- d.Controls.Add(B("Save preferences",677,550,171,()=>{
+ d.Controls.Add(L("Default follows the global ban. Off skips the role. Teammate hovers are skipped.",22,505,562,53,muted,9));
+ d.Controls.Add(B("Save preferences",611,515,171,()=>{
  var roles=new D();
  for(int i=0;i<8;i++){
  string val=boxes[i].Text.Trim();

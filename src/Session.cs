@@ -85,7 +85,7 @@ partial class Shelf {
  string missing=diff.S("missing");bool ok=missing=="";
  if(inventory&&ok)cachedID=id;
  nextSync=Data.Now+(ok?90000:35000);
- Say((ok?"Synced":"Partial · missing "+missing)+"    /    "+id+"    /    "+DateTime.Now.ToShortTimeString());
+ Say((ok?"Synced":missing=="wallet"?"Partial sync · balance unavailable":"Partial sync · missing "+missing)+"    /    "+id+"    /    "+DateTime.Now.ToString("HH:mm"));
  status.ForeColor=ok?mint:gold;CheckDays();DrawCards();
  }catch(Exception e){Say("Retry · sync failed ("+e.GetType().Name+")");}
  finally{syncing=false;manual=false;}

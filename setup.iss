@@ -1,14 +1,14 @@
 [Setup]
 AppId=RiftShelfDesktop
 AppName=HexVault
-AppVersion=1.0.9
-VersionInfoVersion=1.0.9.0
+AppVersion=1.0.11
+VersionInfoVersion=1.0.11.0
 AppPublisher=nat1ef
 DefaultDirName={localappdata}\Programs\HexVault
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 OutputDir=out
-OutputBaseFilename=HexVault-1.0.9-Setup
+OutputBaseFilename=HexVault-1.0.11-Setup
 SetupIconFile=assets\HexVault.ico
 UninstallDisplayIcon={app}\HexVault.exe
 WizardStyle=modern
@@ -48,3 +48,4 @@ procedure CurUninstallStepChanged(step: TUninstallStep);
 begin
  if step=usUninstall then Reminders('remove');
 end;
+

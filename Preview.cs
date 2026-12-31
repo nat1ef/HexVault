@@ -68,6 +68,13 @@ namespace HexVault {partial class Shelf {
  dash.Controls.OfType<Button>().First(b=>b.Text=="Solo / Duo").PerformClick();
  shot("dashboard");
  s.Details(main);WaitForArt(s);Snapshot(s,"champions");
+ var collection=s.pages.Peek();
+ var thumb=collection.Controls.OfType<Panel>().SelectMany(a=>a.Controls.OfType<Tile>()).Where(t=>t.Controls.OfType<Label>().Any(l=>l.Text=="Alistar")).SelectMany(t=>t.Controls.OfType<PictureBox>()).First();
+ typeof(Control).GetMethod("OnClick",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(thumb,new object[]{EventArgs.Empty});
+ WaitForArt(s);Snapshot(s,"artwork");
+ s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text.Contains("Back")).PerformClick();
+ Application.DoEvents();if(s.pages.Peek()!=collection||!collection.Visible)throw new Exception("Collection restore failed");
+
  s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text.StartsWith("Skins")).PerformClick();WaitForArt(s);Snapshot(s,"skins");
  s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text.StartsWith("Solo")).PerformClick();WaitForArt(s);Snapshot(s,"ranked");
  s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text=="Flex").PerformClick();shot("empty");
@@ -77,4 +84,6 @@ namespace HexVault {partial class Shelf {
  }
  class Demo{[STAThread]public static int Main(){try{return Shelf.RunPreview();}catch(Exception e){Console.WriteLine(e);return 1;}}}
 }
+
+
 

@@ -57,6 +57,17 @@ class League {
  }catch{return null;}
  }
  internal object Get(string route){var b=Call(route);if(b==null)return null;try{return Data.Parse(Encoding.UTF8.GetString(b));}catch{return null;}}
+ internal static long Balance(object value,string currency){
+ var row=value as D;
+ if(row!=null){
+ foreach(var key in new[]{currency,"balance","amount","quantity","value"}){
+ var pair=row.FirstOrDefault(p=>string.Equals(p.Key,key,StringComparison.OrdinalIgnoreCase));
+ if(pair.Value!=null){long result=Balance(pair.Value,currency);if(result>=0)return result;}
+ }
+ return -1;
+ }
+ long n;return long.TryParse(Convert.ToString(value),out n)&&n>=0?n:-1;
+ }
  internal D Read(string route){return Get(route) as D;}
  internal static string Identity(D s){return s.S("gameName")==""||s.S("tagLine")==""?"":s.S("gameName")+"#"+s.S("tagLine");}
  internal static bool Same(string a,string b){return !String.IsNullOrWhiteSpace(a)&&String.Equals(a.Trim(),b.Trim(),StringComparison.OrdinalIgnoreCase);}
@@ -107,9 +118,18 @@ class League {
  if(history==null)missing.Add("history");else changes["recent"]=Stats.Games(history,who);
  if(who.N("summonerLevel")>0)changes["level"]=who.N("summonerLevel");else missing.Add("level");
  if(full){
- var wallet=Read("/lol-store/v1/wallet")??Read("/lol-inventory/v1/wallet?currencyTypes=%5B%22LOL_BLUE_ESSENCE%22%2C%22LOL_RIOT_POINTS%22%5D");
- long be=wallet.N("ip",wallet.N("blueEssence",wallet.N("LOL_BLUE_ESSENCE",-1))),rp=wallet.N("rp",wallet.N("RP",wallet.N("LOL_RIOT_POINTS",-1)));
- if(be>=0&&rp>=0){changes["blue_essence"]=be;changes["rp"]=rp;}else missing.Add("wallet");
+ long be=-1,rp=-1;
+ foreach(var route in new[]{"/lol-store/v1/wallet","/lol-inventory/v1/wallet?currencyTypes=%5B%22lol_blue_essence%22%2C%22RP%22%5D"}){
+ var wallet=Read(route);
+ if(be<0)be=wallet.N("ip",wallet.N("blueEssence",Balance(wallet,"lol_blue_essence")));
+ if(rp<0)rp=wallet.N("rp",wallet.N("RP",wallet.N("LOL_RIOT_POINTS",-1)));
+ if(be>=0&&rp>=0)break;
+ }
+ if(be<0)be=Balance(Get("/lol-inventory/v1/wallet/lol_blue_essence"),"lol_blue_essence");
+ if(rp<0)rp=Balance(Get("/lol-inventory/v1/wallet/RP"),"RP");
+ if(be>=0)changes["blue_essence"]=be;
+ if(rp>=0)changes["rp"]=rp;
+ if(be<0||rp<0)missing.Add("wallet");
  var art=Art(who,prior);if(art!=null)changes["profileArt"]=art;else missing.Add("background");
  foreach(string key in new[]{"champions","skins"}){
  var inv=Get("/lol-champions/v1/inventories/"+who.N("summonerId")+"/"+key+"-minimal");
@@ -155,3 +175,4 @@ class League {
  }
 }
 }
+

@@ -14,6 +14,10 @@ static class Tests{
  string report=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"tests.txt");
  try{
  Data.Home=root;Data.Dir=Path.Combine(root,"Desktop");Data.Load();
+ Test(League.Balance(0,"RP")==0,"zero wallet");
+ Test(League.Balance(new D{{"lol_blue_essence",540}},"LOL_BLUE_ESSENCE")==540,"BE currency key");
+ Test(League.Balance(new D{{"balance",111}},"RP")==111,"single currency balance");
+ Test(League.Balance(new D{{"errorCode","NOT_FOUND"}},"RP")==-1,"unavailable wallet");
  var a=new D{{"id","testid"},{"riot_id","Example#ABC"}};
  var q=new D{{"queueType","RANKED_SOLO_5x5"},{"tier","MASTER"},{"wins",60},{"losses",40},{"leaguePoints",171},{"warnings",new D{{"daysUntilDecay",8}}}};
  var raw=new D{{"queues",new[]{q}}};var solo=Stats.Read(raw,"RANKED_SOLO_5x5");
@@ -66,4 +70,5 @@ static class Tests{
  }
 }
 }
+
 

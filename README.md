@@ -1,8 +1,8 @@
-# HexVault 1.0.9
+# HexVault 1.0.11
 
 Manage League of Legends profiles on Windows, compare Solo and Flex progress, and track estimated decay dates.
 
-**[Download HexVault for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.9/HexVault-1.0.9-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
+**[Download HexVault for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.11/HexVault-1.0.11-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
 
 ![HexVault showing Solo ranks, LP, win rates and decay estimates for three fictional profiles](docs/profiles.png)
 
@@ -12,7 +12,7 @@ Use the left sidebar for **Accounts**, **Dashboard**, **Game Automation** and **
 
 ## Install in one step
 
-Run **HexVault-1.0.9-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
+Run **HexVault-1.0.11-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
 Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 
@@ -38,6 +38,10 @@ Select **Champions** or **Skins**, search by name and select a tile for a larger
 ![Champion collection with searchable portrait tiles](docs/champions.png)
 
 ![Skin collection with artwork and names](docs/skins.png)
+
+Select a thumbnail for a larger view. **Back** returns to the same collection page.
+
+![Champion preview with a dedicated Back button](docs/artwork.png)
 
 ### Track Solo and Flex
 
@@ -82,11 +86,14 @@ The C# app uses the local League client interface and Windows UI Automation. It 
 
 Windows Forms · C# · .NET Framework 4.8 · Inno Setup 6
 
-Run `build.ps1` in Windows PowerShell to compile, run the 31 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
+Run `build.ps1` in Windows PowerShell to compile, run the 35 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
 
 ## Credits
 
 League of Legends rank emblems and champion artwork belong to Riot Games. Emblems are supplied through [CommunityDragon](https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/) and included in the installer. Collection images use local client assets or the CommunityDragon CDN and are cached locally.
 
 Thanks to **[OrhuunA](https://github.com/OrhuunA/LoLHubReleases)**, creator of LoLHub, for the account-card layout and workflow inspiration. HexVault uses its own native Windows implementation. No LoLHub binaries are bundled or downloaded.
+
+
+
 

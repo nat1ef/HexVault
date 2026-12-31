@@ -14,14 +14,17 @@ partial class Shelf {
  readonly Stack<Form> pages=new Stack<Form>();
  void Present(Form page,bool overlay=true,bool hasClose=false){
  Bitmap shade=null;
- if(overlay&&ClientSize.Width>0&&ClientSize.Height>0){
+ if(overlay && pages.Count>0 && pages.Peek().Parent.BackgroundImage!=null){
+ // Reuse the original backdrop. Never photograph a second dialog.
+ shade=new Bitmap(pages.Peek().Parent.BackgroundImage);
+ }else if(overlay&&ClientSize.Width>0&&ClientSize.Height>0){
  shade=new Bitmap(ClientSize.Width,ClientSize.Height);
  using(var snap=new Bitmap(Width,Height)){
  DrawToBitmap(snap,new Rectangle(0,0,Width,Height));
  var inset=PointToScreen(Point.Empty);
  using(var buf=Graphics.FromImage(shade))buf.DrawImageUnscaled(snap,Left-inset.X,Top-inset.Y);
  }
- using(var g=Graphics.FromImage(shade))using(var wash=new SolidBrush(Color.FromArgb(127,3,7,16)))g.FillRectangle(wash,0,0,shade.Width,shade.Height);
+ using(var g=Graphics.FromImage(shade))using(var wash=new SolidBrush(Color.FromArgb(161,3,7,16)))g.FillRectangle(wash,0,0,shade.Width,shade.Height);
  }
  var old=Controls.Cast<Control>().Where(c=>c.Visible).ToArray();
  SuspendLayout();
@@ -35,14 +38,31 @@ partial class Shelf {
  if(!overlay)host.Controls.Add(nav);else nav.Dispose();
  var wanted=page.ClientSize;page.TopLevel=false;page.FormBorderStyle=FormBorderStyle.None;page.ClientSize=wanted;page.Dock=DockStyle.None;
  body.Controls.Add(page);Round(page,DialogRadius);SmoothFields(page);
- if(!hasClose&&page.Width!=826){
+ if(!hasClose){
  var close=B("×",page.Width-52,14,34,()=>page.Close());close.Font=Face(15);page.Controls.Add(close);close.BringToFront();}
  Action center=()=>{page.Location=new Point(Math.Max(0,(body.ClientSize.Width-page.Width)/2),Math.Max(0,(body.ClientSize.Height-page.Height)/2));};
+ if(overlay){
+ body.Paint+=(o,e)=>{
+ var g=e.Graphics;var state=g.Save();
+ g.SmoothingMode=SmoothingMode.AntiAlias;
+ g.TranslateTransform(page.Left,page.Top);
+ for(int i=12;i>=2;i-=2){
+ using(var shadow=Curve(page.Width+i*2,page.Height+i*2,DialogRadius+i))
+ using(var pen=new Pen(Color.FromArgb(65-i*4,0,3,10),2)){
+ g.TranslateTransform(-i,3-i);g.DrawPath(pen,shadow);g.TranslateTransform(i,i-3);}
+ }
+ g.TranslateTransform(-1,-1);
+ using(var outline=Curve(page.Width+1,page.Height+1,DialogRadius+1))
+ using(var line=new Pen(C("536B89"),1.5f))g.DrawPath(line,outline);
+ g.Restore(state);
+ };
+ page.LocationChanged+=(o,e)=>body.Invalidate();
+ }
  body.Resize+=(o,e)=>center();page.SizeChanged+=(o,e)=>center();
  Controls.Add(host);host.BringToFront();pages.Push(page);
  page.FormClosed+=(o,e)=>{if(pages.Count>0&&pages.Peek()==page)pages.Pop();if(!Disposing&&!IsDisposed){SuspendLayout();foreach(var c in old)if(!c.IsDisposed)c.Visible=true;Controls.Remove(host);ResumeLayout(true);}if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>host.Dispose()));};
  page.StartPosition=FormStartPosition.Manual;center();page.Show();center();page.Select();page.BringToFront();
- if(overlay){body.Click+=(o,e)=>page.Close();if(page.Width==826&&page.Height==484)page.Controls.Add(B("Back",723,448,91,()=>page.Close()));}
+ if(overlay){body.Click+=(o,e)=>page.Close();}
  foreach(var c in old)c.Visible=false;ResumeLayout(true);center();
  }
  protected override bool ProcessCmdKey(ref Message msg,Keys keys){
@@ -140,7 +160,7 @@ partial class Shelf {
  var name=L(item.S("name"),2,pic.Height,w-4,h-pic.Height,ink,skin?8.5f:9,true);name.TextAlign=ContentAlignment.MiddleCenter;tile.Controls.Add(name);
  pic.Paint+=(o,e)=>{if(pic.Image==null)using(var initial=Face(18,true))TextRenderer.DrawText(e.Graphics,item.S("name").Substring(0,Math.Min(1,item.S("name").Length)),initial,pic.ClientRectangle,muted,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);};
  EventHandler preview=(o,e)=>{
- var detail=Dialog(item.S("name"),826,484);var wide=Pic(826,445);detail.Controls.Add(wide);Corners(wide,detail,DialogRadius);detail.Controls.Add(L(item.S("name"),15,446,800,33,ink,12,true));Present(detail,true);FillArt(wide,item.N("id"),skin,true);};
+ var detail=Dialog(item.S("name"),826,523);var wide=Pic(794,447);wide.Location=new Point(16,60);detail.Controls.Add(wide);Round(wide,10);detail.Controls.Add(L(item.S("name"),17,10,660,40,ink,14,true));detail.Controls.Add(B("‹   Back",704,13,106,()=>detail.Close()));Present(detail,true,true);FillArt(wide,item.N("id"),skin,true);};
  name.Click+=preview;pic.Click+=preview;tile.Click+=preview;
  FillArt(pic,item.N("id"),skin,false);
  }
@@ -153,3 +173,4 @@ partial class Shelf {
  }
 }
 }
+

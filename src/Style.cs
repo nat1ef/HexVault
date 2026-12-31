@@ -31,8 +31,10 @@ partial class Shelf {
   };
  }
  sealed class SoftCheck:CheckBox {
+  public SoftCheck(){SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer,true);}
+  protected override void OnCheckedChanged(EventArgs e){base.OnCheckedChanged(e);Invalidate();}
   protected override void OnPaint(PaintEventArgs e){
-   if(Appearance==Appearance.Button){base.OnPaint(e);return;}
+   e.Graphics.Clear(Parent==null?panel:Parent.BackColor);if(Appearance==Appearance.Button){base.OnPaint(e);return;}
    var g=e.Graphics;var state=g.Save();g.SmoothingMode=SmoothingMode.AntiAlias;
    g.TranslateTransform(1,(Height-17)/2);
    using(var shape=Curve(16,16,5))
