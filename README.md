@@ -2,18 +2,11 @@
 
 A standalone Windows desktop app for managing League of Legends profiles, ranked progress and decay reminders.
 
-**[Download RiftShelf 2.0.1 for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v2.0.1/RiftShelf-2.0.1-Setup.exe)** · [All releases and checksums](https://github.com/nat1ef/RiftShelf/releases)
+**[Download RiftShelf 3.0.0 for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v3.0.0/RiftShelf-3.0.0-Setup.exe)** · [All releases and checksums](https://github.com/nat1ef/RiftShelf/releases)
 
-![Three sample accounts showing ranks, estimated decay and the active League profile](docs/profiles.svg)
+![RiftShelf 3.0 classic profile cards with demo accounts](docs/profiles.png)
 
-<details>
-<summary>View original Windows screenshot</summary>
-
-![Three sample accounts showing ranks, estimated decay and the active League profile](docs/profiles.png)
-
-</details>
-
-*Illustrated walkthrough with fictional data. Expand each section below to see the Windows interface.*
+*Illustrated walkthrough with fictional data. Expand the illustrated sections below to see the Windows interface.*
 
 ## Install or upgrade
 
