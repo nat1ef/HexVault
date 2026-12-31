@@ -1,0 +1,65 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using D=System.Collections.Generic.Dictionary<string,object>;
+namespace RiftShelf {
+static class Tests{
+ static List<string> log=new List<string>();
+ static void Test(bool ok,string name){if(!ok)throw new Exception(name);log.Add("PASS "+name);}
+ internal static int Run(){
+ string root=Path.Combine(Path.GetTempPath(),"RiftShelfQA-"+Guid.NewGuid().ToString("N"));
+ string report=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"tests.txt");
+ try{
+ Data.Home=root;Data.Dir=Path.Combine(root,"Desktop");Data.Load();
+ var a=new D{{"id","testid"},{"riot_id","Example#ABC"}};
+ var q=new D{{"queueType","RANKED_SOLO_5x5"},{"tier","MASTER"},{"wins",60},{"losses",40},{"leaguePoints",171},{"warnings",new D{{"daysUntilDecay",8}}}};
+ var raw=new D{{"queues",new[]{q}}};var solo=Stats.Read(raw,"RANKED_SOLO_5x5");
+ Test(solo.N("lp")==171&&solo.S("winrate")=="60%","rank and win rate");
+ Test(Stats.Read(raw,"RANKED_FLEX_SR")==null,"missing queue");
+ var flex=new D(q){{"division","I"}};flex["tier"]="DIAMOND";flex["leaguePoints"]=99;
+ Test(Stats.Read(new D{{"queueMap",new D{{"RANKED_FLEX_SR",flex}}}},"RANKED_FLEX_SR").Score()==2799,"division boundary");
+ Stats.Record(a,"solo",solo);Stats.Record(a,"solo",solo);Test(a.A("soloHistory").Count()==1,"history deduplication");
+ var plus=new D(solo);plus["lp"]=187;Stats.Record(a,"solo",plus);
+ Test(Stats.Delta(a,"solo")=="+16 LP","daily LP");
+ foreach(int i in new[]{1,5,6,7}){
+ long at=solo.N("at")+i*86400000L;
+ Test(Stats.Alerts(new[]{a},at)!=""&&Stats.Alerts(new[]{a},at)=="","decay threshold "+(8-i));}
+ Test(Stats.Penalty("Your account is permanently banned").S("type")=="perma","permanent");
+ Test(Stats.Penalty("Your account has been suspended until 2027-09-30").N("until")>0,"temporary");
+ Test(Stats.Penalty("Queue ban")==null&&Stats.Penalty("Your account is suspended").S("type")=="unknown","no inferred permanent ban");
+ var game=new D{{"gameId",12},{"gameCreation",1000},{"queueId",420},{"participants",new[]{new D{{"championId",22},{"stats",new D{{"win",true},{"kills",7}}}}}}};
+ var match=Stats.Games(new D{{"games",new D{{"games",new[]{game}}}}},new D());
+ Test(match.Count==1&&match[0].N("k")==7,"match history");
+ League.Apply(a,new D{{"recent",match}});League.Apply(a,new D{{"recent",match}});Test(a.A("recent").Count()==1,"match deduplication");
+ League.Names[1]="One";League.Names[2]="Two";
+ var me=new D{{"cellId",0}};var other=new D{{"cellId",1}};
+ var session=new D{{"myTeam",new[]{me,other}},{"localPlayerCellId",0}};
+ var act=new D{{"actorCellId",0},{"isInProgress",true},{"type","ban"}};
+ var tools=new D{{"autoBan",true},{"banChamp","One"},{"roleBans",new D()}};
+ foreach(string role in Stats.Roles){
+ me["assignedPosition"]=role;tools.Obj("roleBans")[role]="Two";Test(League.Choice(session,tools,act)==2,role+" ban");}
+ other["championPickIntent"]=2;Test(League.Choice(session,tools,act)==0,"teammate hover");
+ tools.Obj("roleBans")["utility"]="__off__";other.Remove("championPickIntent");Test(League.Choice(session,tools,act)==0,"role off");
+ act["type"]="pick";tools["autoPick"]=true;tools["pickChamp"]="One";tools["pickChamp2"]="Two";other["championId"]=1;Test(League.Choice(session,tools,act)==2,"backup pick");
+ act["completed"]=true;Test(League.Choice(session,tools,act)==0,"ignore completed");
+ Test(!League.Same("Example#ABC","Example#AB"),"strict match");
+ using(var aes=Aes.Create()){
+ var buf=Encoding.UTF8.GetBytes("test only");
+ using(var enc=aes.CreateEncryptor())a["login_pw"]=BitConverter.ToString(aes.IV).Replace("-","")+":"+BitConverter.ToString(enc.TransformFinalBlock(buf,0,buf.Length)).Replace("-","");
+ File.WriteAllBytes(Path.Combine(root,"secret.key"),aes.Key);}
+ File.WriteAllText(Path.Combine(root,"accounts.json"),Data.Dump(new[]{a}));Data.Migrate(root);Data.Load();
+ Test(Data.Accounts.Count==1&&Data.Open(Data.Accounts[0].S("protected"))=="test only"&&!File.ReadAllText(Data.FileName).Contains("login_pw"),"legacy profile and Windows protection");
+ var file=Path.Combine(root,"saved.rift");Data.Transfer(file,true,"backup test only");
+ Data.Accounts.Clear();Data.Transfer(file,false,"backup test only");Test(Data.Accounts.Count==1,"backup round trip");
+ Data.Transfer(file,false,"backup test only");Test(Data.Accounts.Count==1,"duplicate import");
+ bool bad=false;try{Data.Transfer(file,false,"wrong password");}catch(InvalidDataException){bad=true;}Test(bad,"wrong password rejected");
+ File.WriteAllLines(report,log);return 0;
+ }catch(Exception e){log.Add("FAIL "+e.GetType().Name+" "+e.Message);File.WriteAllLines(report,log);return 1;}
+ finally{if(Directory.Exists(root)&&Path.GetDirectoryName(root)==Path.GetTempPath().TrimEnd('\\')&&Path.GetFileName(root).StartsWith("RiftShelfQA-"))try{Directory.Delete(root,true);}catch{}}
+ }
+}
+}
+

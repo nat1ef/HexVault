@@ -1,84 +1,35 @@
 # RiftShelf
 
-Track Solo/Duo and Flex ranks, LP changes and decay across League of Legends accounts on one Windows PC.
+A standalone Windows desktop app for managing League of Legends profiles, ranked progress and decay reminders.
 
-**[Download the patch files](https://github.com/nat1ef/RiftShelf/archive/refs/heads/main.zip)** · [Installation](#installation) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/nat1ef/RiftShelf/issues)
+**[Download RiftShelf 2.0.0 for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v2.0.0/RiftShelf-2.0.0-Setup.exe)** · [All releases and checksums](https://github.com/nat1ef/RiftShelf/releases)
 
-![RiftShelf illustration with two fictional accounts and an LP chart](assets/preview.svg)
+## Getting started
 
-*Illustration with sample data. Your cards use the profile artwork returned by League.*
+1. Close any running copy of RiftShelf. Run the installer on Windows 10 or 11 x64 with .NET Framework 4.8. No LoLHub installation or Node.js runtime is required.
+2. Choose whether to schedule hourly decay reminders. Windows must allow notifications.
+3. On upgrade, accept the import prompt if you want to copy detected local accounts. Check your cards before removing any earlier installation. Keep your original data and key together until you verify the import.
+4. For a new account, add the login name, then sign in through Riot Client. Confirm the profile on first sync. Complete any MFA prompts yourself. Check the client path in settings if launch fails.
+5. Open League and sync again after playing. A saved profile is a snapshot. Inactive accounts cannot refresh themselves.
 
-RiftShelf 1.2.2 is an independent community modification of [LoLHub by OrhuunA](https://github.com/OrhuunA/LoLHubReleases). This repository distributes a patch. You need a compatible local installation of LoLHub 1.0.1. The original executable, Riot artwork and personal account files are excluded.
+## Features
 
-## Installation
+- Profile cards with backgrounds, Solo and Flex stats, LP history, goals and comparison
+- Local League client sync for inventory, match history and visible account restrictions
+- Estimated decay reminders for saved profiles, including an optional Windows scheduled task
+- Riot Client login assistance and Play detection, plus optional ready check, champion pick and role-based bans
+- Local backups and password-protected transfer files
 
-**Requirements** — Windows 10 or 11 x64, Windows PowerShell 5.1, the Riot Client and League of Legends. This installer is for a fresh RiftShelf installation. If you already have RiftShelf 1.2.2, keep your current installation.
+## Privacy and limitations
 
-1. Install the original **LoLHub 1.0.1** from [OrhuunA’s releases](https://github.com/OrhuunA/LoLHubReleases/releases). Leave it in its default location.
-2. Exit LoLHub and RiftShelf from the system tray. Back up your existing profile privately before making changes.
-3. Download the [RiftShelf ZIP](https://github.com/nat1ef/RiftShelf/archive/refs/heads/main.zip) and choose **Extract All**. Review the scripts before running them.
-4. Open the extracted folder and double-click **Install.cmd**. The installer verifies the original files and builds the patched app locally.
-5. If asked, choose whether to copy your existing LoLHub profile and enable hourly reminders. Both options default to **No**.
-6. Open **RiftShelf** from the Start menu. Check that your accounts are present before removing any older installation.
+Saved passwords use Windows DPAPI for the current Windows user. Keep your Windows session and backup passphrase private. Profile metadata is stored under %APPDATA%\RiftShelf\Desktop. Uninstalling leaves profile data in place. Never attach account files, keys or client logs to public issues.
 
-The installer leaves LoLHub in place. It stops on an unsupported build or an existing RiftShelf program directory. If Windows blocks unsigned scripts, follow your device policy. Do not disable security controls.
+RiftShelf reads local client data and checks GitHub Releases for updates. Install updates manually. Client changes, language and focus can affect automation. A missing penalty indicator does not establish account standing. Verify penalties and decay in the official client.
 
-### Verify your copy without installing
+The installer is unsigned. Compare its SHA-256 with SHA256SUMS.txt on the release page. Review [Riot policies](https://developer.riotgames.com/docs/lol) before use. Client automation can put an account at risk. RiftShelf is independent and is not endorsed by Riot Games.
 
-From the extracted folder, run this in Windows PowerShell.
+## Build
 
-```powershell
-.\Install.ps1 -VerifyOnly
-```
+On Windows x64 with .NET Framework 4.8 and Inno Setup 6, run build.ps1 in Windows PowerShell. It compiles the app, runs fixture tests and creates the installer and checksum in out. Live login, notifications and champion select require separate manual testing.
 
-For a custom LoLHub location, pass its program folder to `-SourceDir`. Omit `-VerifyOnly` to install.
-
-```powershell
-.\Install.ps1 -SourceDir 'D:\Apps\LoLHub' -VerifyOnly
-```
-
-## First sync
-
-1. Select **Add Account**. The first League login supplies your Riot ID.
-2. Use **Login** and complete any Riot verification yourself. If automatic input or Play fails, finish in the Riot Client.
-3. Wait for the League home screen, then select **Sync active account**. Repeat once for each profile.
-4. Open an account and choose **Sync LCU** for a detailed result. **Synced** confirms all requested data. **Partial** lists missing items. **Retry** indicates a failed check or a different active account.
-
-| Feature | What to expect |
-| --- | --- |
-| Account cards | League profile background, favorites, groups, notes and compact view. The last known artwork stays available after logout when cached. |
-| Ranked dashboard | Separate Solo/Duo and Flex records, LP chart, observed peak, daily change and personal goals. History begins at the first successful sync. |
-| Recent form | Win rate, streaks and champion KDA from up to 20 available ranked matches per queue. |
-| Decay | Estimated days from the last sync for eligible accounts. Alerts at 7, 3, 2 and 1 days. Check League for the actual deadline. |
-| Account penalties | Reads supported English or Greek notices during login. PERMA requires an explicit permanent notice. Missing information does not establish that an account is clear. |
-| Game Tools | Role-specific ban preferences, a default and an Off option. Review current Riot rules before enabling automation. |
-
-## Local data and privacy
-
-RiftShelf stores account data under `%APPDATA%\RiftShelf`. Import copies selected files from `%APPDATA%\lolhub-electron`, compares SHA-256 hashes and leaves the originals untouched. Automatic backups are local. Treat the entire folder as sensitive. The application stores its local encryption key alongside account data, so anyone with access to the folder may be able to recover credentials.
-
-Never upload account exports, keys, login details, raw logs or screenshots containing personal information to an issue. Include only your app version, Windows version, reproduction steps and a redacted error message.
-
-Profile art and champion information may be fetched from Riot Data Dragon and CommunityDragon. Reminders use saved observations while you are signed in to Windows. They cannot see games played elsewhere until the next sync.
-
-## Troubleshooting and removal
-
-- **Unsupported file** — check the original version and file hashes in [runtime.json](runtime.json). Modified LoLHub installations are unsupported.
-- **Missing background** — sign in to that account, open League and sync again. A selected fallback champion is used if profile artwork is unavailable.
-- **No notification** — check Windows notification permissions and Do Not Disturb. An account above seven days will not trigger a reminder.
-- **Remove the patch** — exit RiftShelf. If you enabled background checks, run `.\Reminders.ps1 remove` in the extracted folder. Remove the RiftShelf shortcut and `%LOCALAPPDATA%\Programs\RiftShelf`. Keep your roaming profile if you want to retain accounts.
-
-## Build and testing
-
-[changes.json](changes.json) contains byte ranges to copy from the original application archive and UTF-8 text additions. [Install.ps1](Install.ps1) checks the source, reconstructed archive and runtime files before installation. No remote script download is required.
-
-| Archive | SHA-256 |
-| --- | --- |
-| Original LoLHub 1.0.1 | `1a10da90d594dd6d806979afe86208b3d9e5eb54f0c42247846e9d88d93a72ea` |
-| RiftShelf 1.2.2 | `119d5f94ba71631fc8c0b962976a12775dd905bf24e04e20be18384991c27a41` |
-
-Archive reconstruction and runtime hashes were checked locally. Profile migration and client responses were tested with fixtures. A fresh installation on a second PC and every live Riot Client flow have not been verified. Updates to the client can change compatibility.
-
-## Credits
-
-The original account manager was created by [OrhuunA](https://github.com/OrhuunA/LoLHubReleases). RiftShelf is maintained independently by [nat1ef](https://github.com/nat1ef). It is unaffiliated with OrhuunA and Riot Games. League of Legends and its assets belong to Riot Games.
+Inspired by [LoLHub by OrhuunA](https://github.com/OrhuunA/LoLHubReleases). This version runs independently and ships no LoLHub executable.
