@@ -1,10 +1,15 @@
-# HexVault 1.0.17
+# HexVault 1.0.18
 
 Developed by [nat1ef](https://github.com/nat1ef) · **Discord** `nat1ef` · [Support & Bug Reports](#support--bug-reports)
 
-Manage League of Legends profiles on Windows, compare Solo and Flex progress, and track estimated decay dates.
+**HexVault is a Windows account manager for League of Legends.** Switch between Riot accounts, compare Solo/Duo and Flex ranks, and see which accounts may lose LP to inactivity.
 
-**[Download HexVault for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.17/HexVault-1.0.17-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
+- **Switch accounts** from a profile card. Sign out in League, then let HexVault sign in to the selected account or enter your credentials yourself.
+- **Track ranked progress** with LP history, win rates, season goals and estimated decay reminders.
+- **Browse your collection** across profiles. Sync the active account to refresh champions, skins, Blue Essence and RP.
+- **Set up optional game actions** including Auto Accept, Auto Pick and a different ban for each role.
+
+**[Download HexVault for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.18/HexVault-1.0.18-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
 
 ![HexVault showing Solo ranks, LP, win rates and decay estimates for three fictional profiles](docs/profiles.png)
 
@@ -14,13 +19,18 @@ Use the left sidebar for **Accounts**, **Dashboard**, **Game Automation** and **
 
 ## Install in one step
 
-Run **HexVault-1.0.17-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
+Run **HexVault-1.0.18-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
 Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 
 ## 1. Add a profile
 
-Choose **+ Add Account**, enter your Riot login username, then save. Leave the password blank for manual sign-in. The small form stays over your profile cards. Use **Edit List → Edit → More options** for groups, notes and fallback artwork. **View** reveals the password for up to 10 seconds. **Copy** puts it on the clipboard, which HexVault tries to clear after 20 seconds if unchanged. Clipboard history and other apps may retain copies.
+Choose **+ Add Account** and enter your Riot login username. HexVault detects your Riot ID and server after you sign in.
+
+- **Automatic login** requires your Riot password. HexVault stores it locally using Windows encryption (DPAPI).
+- **Manual login** lets you leave the password blank and sign in through the Riot Client yourself.
+
+Select **Save account**. Use **Edit List → Edit → More options** for groups, notes and fallback artwork. **View** reveals the password for up to 10 seconds. **Copy** puts it on the clipboard, which HexVault tries to clear after 20 seconds if unchanged. Clipboard history and other apps may retain copies.
 
 ![Add Account dialog showing the username and password controls](docs/add-account.png)
 

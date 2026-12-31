@@ -1,14 +1,14 @@
 [Setup]
 AppId=RiftShelfDesktop
 AppName=HexVault
-AppVersion=1.0.17
-VersionInfoVersion=1.0.17.0
+AppVersion=1.0.18
+VersionInfoVersion=1.0.18.0
 AppPublisher=nat1ef
 DefaultDirName={localappdata}\Programs\HexVault
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 OutputDir=out
-OutputBaseFilename=HexVault-1.0.17-Setup
+OutputBaseFilename=HexVault-1.0.18-Setup
 SetupIconFile=assets\HexVault.ico
 UninstallDisplayIcon={app}\HexVault.exe
 WizardStyle=modern

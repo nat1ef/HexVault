@@ -64,7 +64,7 @@ $compiler=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setu
 if(!(Test-Path $compiler)){throw 'Install Inno Setup 6'}
 & $compiler /Q "/DVersion=$version" setup.iss
 if($LASTEXITCODE){throw 'Installer failed'}
-$name="HexVault-1.0.17-Setup.exe"
+$name="HexVault-1.0.18-Setup.exe"
 "$((Get-FileHash "out\$name").Hash.ToLowerInvariant())  $name" | Set-Content out\SHA256SUMS.txt -Encoding ascii
 Get-Content out\SHA256SUMS.txt
 

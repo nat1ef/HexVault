@@ -20,7 +20,7 @@ partial class Shelf {
  void Edit(D existing){
  bool fresh=existing==null;
  var a=existing??new D{{"id",Guid.NewGuid().ToString("N")},{"server",""}};
- {var d=Dialog(fresh?"Add account":"Edit account",464,fresh?301:430);
+ {var d=Dialog(fresh?"Add account":"Edit account",464,fresh?332:430);
  d.Controls.Add(L(fresh?"Add account":"Edit account",22,12,322,37,ink,16,true));
  var cancel=B("Cancel",22,0,94,()=>d.Close());
  var save=B("Save account",287,0,154,()=>{},true);
@@ -56,12 +56,13 @@ partial class Shelf {
  d.FormClosed+=(o,e)=>{Deactivate-=conceal;revealTimer.Dispose();pass.Clear();};
  forget.CheckedChanged+=(o,e)=>{hide();pass.Enabled=show.Enabled=copyPass.Enabled=!forget.Checked;};
  d.Controls.AddRange(new Control[]{L("Riot username",23,51,290,24,muted,9,true),user,copyUser,
- L(stored?"Password   ·   saved":"Password   ·   optional",23,116,350,24,muted,9,true),pass,show,copyPass,
+ L(stored?"Password   ·   saved":"Password",23,116,350,24,muted,9,true),pass,show,copyPass,
  cancel,save,notice});
  if(fresh){
  foreach(Control item in d.Controls)if(item.Top>48)item.Top+=38;
  d.Controls.Add(L("League detects your Riot ID and server after login.",23,49,417,24,muted,10));
  
+ d.Controls.Add(L("Required for automatic login. Stored locally using Windows encryption.",23,217,420,24,muted,9));
  save.Left=205;save.Width=236;cancel.Width=164;cancel.Height=save.Height=39;
  }
  if(stored){Hint(pass,"Leave blank to keep saved password");d.Controls.Add(forget);}
