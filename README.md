@@ -84,6 +84,12 @@ On approval, HexVault verifies the file against SHA256SUMS.txt from the same rel
 
 ![Settings and data management](docs/settings.png)
 
+## Support & Bug Reports
+
+For questions or bug reports, message **`nat1ef`** on Discord.
+
+When reporting a bug, include your HexVault version, what you did and what happened. Hide personal details in screenshots and never share passwords or account backups.
+
 ## Troubleshooting
 
 | Symptom | What to check |
