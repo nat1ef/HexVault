@@ -1,13 +1,14 @@
 [Setup]
 AppId=RiftShelfDesktop
 AppName=RiftShelf
-AppVersion={#Version}
+AppVersion=1.0
+VersionInfoVersion=1.0.0.0
 AppPublisher=nat1ef
 DefaultDirName={localappdata}\Programs\RiftShelf
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 OutputDir=out
-OutputBaseFilename=RiftShelf-{#Version}-Setup
+OutputBaseFilename=RiftShelf-1.0-Setup
 SetupIconFile=assets\RiftShelf.ico
 UninstallDisplayIcon={app}\RiftShelf.exe
 WizardStyle=modern

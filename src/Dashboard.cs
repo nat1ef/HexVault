@@ -36,18 +36,25 @@ partial class Shelf {
  int i=Array.IndexOf(keys,server);return i<0?"":"euw eune kr na jp tr br oce lan las ru me sg tw vn".Split(' ')[i];}
  void Details(D a){
  using(var f=Dialog(a.Title(),878,635)){
- var header=L("",22,10,530,43,ink,16,true);
- var info=L("",23,54,820,34,muted,9);var result=L("",23,85,824,30,mint,9,true);
- var sync=B("Sync LCU",544,19,133,()=>{},true);
- var graphs=B("Graphs ↗",692,19,153,()=>Visit("https://www.leagueofgraphs.com/summoner/"+RegionCode(a.S("server"))+"/"+Uri.EscapeDataString(a.S("riot_id").Replace("#","-"))));
+ var header=L("",103,12,395,36,ink,16,true);
+ var info=L("",103,66,735,24,muted,9);var result=L("",103,89,735,24,mint,9,true);
+ var sync=B("Sync LCU",515,39,123,()=>{},true);
+ var graphs=B("Graphs ↗",650,39,110,()=>Visit("https://www.leagueofgraphs.com/summoner/"+RegionCode(a.S("server"))+"/"+Uri.EscapeDataString(a.S("riot_id").Replace("#","-"))));
  graphs.Enabled=a.S("riot_id")!=""&&RegionCode(a.S("server"))!="";
- var mode=Pick(new[]{"Solo / Duo","Flex","Champions","Skins"},queue.Text,22,126,180);
- var find=Box("",224,126,330);var count=L("",569,124,290,31,muted);
+ var mode=Pick(new[]{"Solo / Duo","Flex","Champions","Skins"},"Champions",22,126,180);
+ var find=Box("",610,130,243);var count=L("",482,124,125,31,muted);
  var area=new Panel{Left=23,Top=170,Width=827,Height=447,BackColor=bg};
- f.Controls.AddRange(new Control[]{header,info,result,sync,graphs,mode,find,count,area});
+ var head=new Panel{BackColor=C("1D2938"),Width=878,Height=118};
+ var avatar=L(a.Title().Length>0?a.Title().Substring(0,1).ToUpper():"?",22,24,64,64,ink,18,true);avatar.TextAlign=ContentAlignment.MiddleCenter;avatar.BackColor=C("7056ED");Round(avatar,32);
+ head.Controls.AddRange(new Control[]{avatar,header,L(a.S("login_id"),103,44,380,22,muted),info,result,sync,graphs,B("Close",771,39,82,()=>f.Close())});
+ f.Controls.AddRange(new Control[]{head,find,count,area});sync.BackColor=C("5144E8");
+ var tabs=new Button[4];int left=22;
+ foreach(int n in new[]{2,3,0,1}){int i=n;string title=new[]{"Solo / Duo","Flex","Champions ("+a.A("champions").Count()+")","Skins ("+a.A("skins").Count()+")"}[i];
+ int width=new[]{105,65,155,113}[i];tabs[i]=B(title,left,125,width,()=>{find.Clear();mode.SelectedIndex=i;});left+=width+4;f.Controls.Add(tabs[i]);}
+ f.Disposed+=(o,e)=>mode.Dispose();
  Action update=null;update=()=>{
  if(f.IsDisposed)return;
- header.Text=a.Title();info.Text="Level "+a.N("level")+"      BE "+a.N("blue_essence")+"      RP "+a.N("rp")+"      "+Stats.Badge(a.Obj("penalty"));
+ tabs[2].Text="Champions ("+a.A("champions").Count()+")";tabs[3].Text="Skins ("+a.A("skins").Count()+")";for(int i=0;i<4;i++)tabs[i].BackColor=i==mode.SelectedIndex?blue:edge;header.Text=a.Title();info.Text="Level "+a.N("level")+"      BE "+a.N("blue_essence")+"      RP "+a.N("rp")+"      "+Stats.Badge(a.Obj("penalty"));
  result.Text=a.N("checkedAt")==0?"Awaiting sync":(a.S("missing")==""?"Synced":"Partial · "+a.S("missing"))+"    /    "+Data.When(a.N("checkedAt"));
  while(area.Controls.Count>0)area.Controls[0].Dispose();
  bool inventory=mode.SelectedIndex>=2;find.Visible=inventory;count.Text="";
@@ -55,9 +62,9 @@ partial class Shelf {
  var list=new ListBox{Left=8,Top=8,Width=342,Height=430,BackColor=panel,ForeColor=ink,BorderStyle=BorderStyle.None,Font=Face(11)};
  var picture=new PictureBox{Left=364,Top=9,Width=451,Height=423,SizeMode=PictureBoxSizeMode.Zoom};
  picture.Disposed+=(o,e)=>{if(picture.Image!=null)picture.Image.Dispose();};
- bool skins=mode.SelectedIndex==3;
+ bool skins=mode.SelectedIndex==3;Hint(find,skins?"Search skins...":"Search champions...");
  var rows=a.A(skins?"skins":"champions").Where(x=>x.S("name").IndexOf(find.Text,StringComparison.OrdinalIgnoreCase)>=0).OrderBy(x=>x.S("name")).ToList();
- list.Items.AddRange(rows.Select(x=>x.S("name")).ToArray());count.Text=rows.Count+" owned · select to preview";
+ if(rows.Count==0)area.Controls.Add(L(find.Text!=""?"No matching items.":"Sync LCU to load your inventory.",378,170,410,58,muted,12,true));list.Items.AddRange(rows.Select(x=>x.S("name")).ToArray());count.Text=rows.Count+" owned";
  list.SelectedIndexChanged+=async(o,e)=>{
  int i=list.SelectedIndex;if(i<0)return;
  var row=rows[i];long id=row.N("id"),c=skins?id/1000:id;
@@ -112,4 +119,5 @@ partial class Shelf {
  }
 }
 }
+
 

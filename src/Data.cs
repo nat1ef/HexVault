@@ -49,7 +49,7 @@ static class Data {
  foreach(var f in dir.GetFiles("????-??-??.json").OrderByDescending(x=>x.Name).Skip(14))try{f.Delete();}catch(IOException){}
  }else File.Move(tmp,FileName);
  }
- internal static string Legacy(){return new[]{Home,Path.Combine(Path.GetDirectoryName(Home),"lolhub-electron")}.FirstOrDefault(p=>File.Exists(Path.Combine(p,"accounts.json")));}
+ internal static string Legacy(){return new[]{Path.Combine(Home,"Classic"),Home,Path.Combine(Path.GetDirectoryName(Home),"lolhub-electron")}.FirstOrDefault(p=>File.Exists(Path.Combine(p,"accounts.json")));}
  internal static void Migrate(string dir){
  if(Accounts.Count>0)throw new InvalidOperationException();
  var list=new List<D>();

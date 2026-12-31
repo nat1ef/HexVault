@@ -1,9 +1,9 @@
-name: Windows release
+name: Build and verify RiftShelf
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['VERSION']
+    paths: ['VERSION', '.github/workflows/release.yml']
 permissions:
   contents: write
 jobs:
@@ -13,17 +13,31 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Compile, test and package
+      - name: Compile C# and run tests
         shell: powershell
         run: .\build.ps1
-      - name: Publish the tested installer
+      - name: Clean machine install and installed application tests
+        shell: pwsh
+        run: |
+          $dest = "$env:RUNNER_TEMP\RiftShelfSmoke"
+          if ((Test-Path $dest) -or (Test-Path "$env:LOCALAPPDATA\Programs\LoLHub")) {throw 'Expected clean machine'}
+          $setup = Start-Process out/RiftShelf-1.0-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dest`" /TASKS=`"!`" /LOG=`"$env:RUNNER_TEMP\setup.log`"" -Wait -PassThru
+          if ($setup.ExitCode) {Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 18; throw 'Install failed'}
+          if ((Get-FileHash "$dest\RiftShelf.exe").Hash -ne (Get-FileHash out/RiftShelf.exe).Hash) {throw 'Binary mismatch'}
+          if (Test-Path "$dest\resources\app.asar") {throw 'Unexpected Electron archive'}
+          $test = Start-Process "$dest\RiftShelf.exe" -ArgumentList '--self-test' -Wait -PassThru
+          if ($test.ExitCode -or @(Select-String '^PASS ' "$dest\tests.txt").Count -ne 28) {throw 'Installed tests failed'}
+          Write-Host 'PASS clean install and all 28 installed checks'
+      - name: Publish installer and verify download
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $v = (Get-Content VERSION -Raw).Trim()
-          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
-          gh release create "v$v" "out/RiftShelf-$v-Setup.exe" "out/SHA256SUMS.txt" --target "$env:GITHUB_SHA" --title "RiftShelf $v" --notes-file RELEASE.md
-          if ($LASTEXITCODE) { throw 'Release failed' }
-          gh release view "v$v" --json url,assets
-
+          $name='RiftShelf-1.0-Setup.exe'
+          gh release create v1.0.0 "out/$name" out/SHA256SUMS.txt --latest --target "$env:GITHUB_SHA" --title "RiftShelf 1.0" --notes-file RELEASE.md
+          if ($LASTEXITCODE) {throw 'Release failed'}
+          gh release download v1.0.0 -p $name -D verify
+          if ($LASTEXITCODE -or (Get-FileHash "verify/$name").Hash -ne (Get-FileHash "out/$name").Hash) {throw 'Download verification failed'}
+          gh release view v1.0.0 --json assets,url
+          gh release view v1.0 --json assets --jq '.assets[].name' | Select-String 'RiftShelf-1.0-Build-Kit.zip' | ForEach-Object { gh release delete v1.0 --cleanup-tag --yes }
+          gh release list --json tagName,isLatest

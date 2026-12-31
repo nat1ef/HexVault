@@ -1,30 +1,67 @@
 # RiftShelf 1.0
 
-A Windows account manager with profile backgrounds, Solo and Flex history, local client sync, decay reminders and role preferences. Based on [LoLHub by OrhuunA](https://github.com/OrhuunA/LoLHubReleases).
+A Windows desktop manager for League of Legends profiles, ranked progress and decay reminders.
 
-**[Get the 1.0 build kit](https://github.com/nat1ef/RiftShelf/releases/tag/v1.0)**
+**[Download RiftShelf for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.0/RiftShelf-1.0-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
 
-The public release contains a local builder. The finished installer runs offline without a separate LoLHub installation. The kit does not redistribute the upstream application. Use your own compatible copy to build for personal use.
+![RiftShelf showing Solo ranks, LP, win rates and decay estimates for three fictional profiles](docs/profiles.png)
 
-## Build once
+*Screenshots use fictional profiles. Each card displays the synced profile background when available, with a rank-colored landscape as the fallback.*
 
-1. On a Windows x64 build PC with LoLHub 1.0.1, .NET Framework 4.8 and Inno Setup 6, extract the release ZIP into an empty folder.
-2. Review the scripts. In Windows PowerShell run `.\Build.ps1` from that folder. For a custom path add `-SourceDir "D:\Apps\LoLHub"`. The builder verifies the source files and creates a separate bundle.
-3. Find **RiftShelf-1.0-Setup.exe** in the out folder. The installer and builder are unsigned. Respect your device's script policy.
+## Install in one step
 
-## Install
+Run **RiftShelf-1.0-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. Setup works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
-Close RiftShelf from the tray, run Setup and choose your shortcuts and reminders. Version 1.0 upgrades Classic in place. Existing Classic profiles stay in %APPDATA%\RiftShelf\Classic. On first use, matching legacy data can be copied if present. Keep the original account file and key until you verify your cards. Standalone Desktop profiles use a different credential format.
+Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 
-## Using RiftShelf
+## 1. Add a profile
 
-- Click **Add Account** and enter your Riot login username. Sign in and verify the Riot ID before syncing.
-- Search for accounts or use **Sort & Filter**. Use **Edit List** to change a card.
-- Open a profile and select **Sync LCU** for ranks, champions and skins. Inactive profiles display saved data. Decay dates are estimates.
-- Game Automation supports separate Top, Jungle, Mid, Bot and Support bans. Leave automation disabled unless you have checked Riot's rules.
+Choose **+ Add Account**, enter your Riot login username and server, then save. Leave the password blank for manual sign-in. You can group accounts and add private notes.
 
-## Vanguard and privacy
+![Add Account dialog showing the optional password, region and group fields](docs/add-account.png)
 
-No Riot approval or protection from penalties is guaranteed. Auto Accept, Auto Pick and Auto Ban perform client actions for you. Review [Riot's third-party app policy](https://support.riotgames.com/en-us/riot/events/third-party-applications). Keep your account files, local key and backups private.
+## 2. Sign in and sync
 
-The current builder is under **kit/**. Earlier source remains for reference. The classic interface uses Electron and the local packaging helper uses C#.
+Click **LOGIN** on the card. Complete any verification in Riot Client. If League does not launch, press **Play** there. Verify the detected Riot ID on first sync. Sign out of an existing League session before switching accounts.
+
+- **LIVE** marks the detected profile. Click **Sync LCU** to refresh that card.
+- Click the card to browse **Champions**, **Skins**, **Solo / Duo** or **Flex**.
+- Use **Sort & Filter** for queue, group, favorites and compact view. **Edit List** shows management controls.
+- Decay dates are estimates from the last sync. Select hourly reminders during setup for checks while RiftShelf is closed.
+
+## 3. Compare progress
+
+Open **Dashboard** and choose a queue. **Today** compares the current LP with the last observation before midnight or the first observation today. **Peak observed** covers saved history only. Select a row and click **View profile** for more detail.
+
+![Dashboard comparing ranked profiles](docs/dashboard.png)
+
+## 4. Configure role preferences
+
+Open **Game Automation**. In the example, Top uses Jax, Bot uses Twitch and Jungle is set to Off. Mid and Support inherit Yasuo from the default field. The switches are off. Review Riot rules before using automated actions.
+
+![Game Automation with separate Auto Accept, Auto Pick and Auto Ban panels](docs/game-tools.png)
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Riot Client does not launch | Verify the RiotClientServices.exe and LeagueClient.exe paths in Settings. |
+| Rank or artwork is stale | Wait for the League home screen and sync the matching card again. |
+| No alerts | Check Windows notifications, Task Scheduler and the last sync time. |
+| A profile is missing | Keep the original account file and key together. Existing native accounts prevent automatic merging. |
+
+## Privacy and Vanguard
+
+RiftShelf uses Windows DPAPI for saved passwords. Other profile data is stored locally under %APPDATA%\\RiftShelf\\Desktop. Never share your profile folder, backup passphrase or client logs. The app checks GitHub Releases for updates and can fetch artwork from Riot services.
+
+The C# app uses the local League client interface and Windows UI Automation. It does not install a driver, inject game code or disable Vanguard. This does not guarantee account safety. Auto Accept, Auto Pick and Auto Ban act on your behalf. We recommend keeping these actions disabled and reviewing [Riot’s policy](https://support.riotgames.com/en-us/riot/events/third-party-applications). RiftShelf is not endorsed by Riot Games.
+
+## Build and verification
+
+Windows Forms · C# · .NET Framework 4.8 · Inno Setup 6
+
+Run build.ps1 in Windows PowerShell to compile, run the 28 fixture tests and create the unsigned installer in out. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
+
+## Credits
+
+Thanks to **[OrhuunA](https://github.com/OrhuunA/LoLHubReleases)**, creator of LoLHub, for the account-card layout and workflow inspiration. RiftShelf uses its own native Windows implementation. No LoLHub binaries are bundled or downloaded.
