@@ -40,14 +40,14 @@ partial class Shelf {
  void Details(D a){
  {var f=Dialog(a.Title(),878,635);
  var header=L("",103,12,395,36,ink,16,true);
- var info=L("",103,66,735,24,muted,9);var result=L("",103,89,735,24,mint,9,true);
+ var info=L("",103,66,402,23,muted,9);var result=L("",103,90,747,23,mint,9,true);
  var sync=B("Sync LCU",515,39,123,()=>{},true);
  var graphs=B("Graphs ↗",650,39,110,()=>Visit("https://www.leagueofgraphs.com/summoner/"+RegionCode(a.S("server"))+"/"+Uri.EscapeDataString(a.S("riot_id").Replace("#","-"))));
  graphs.Enabled=a.S("riot_id")!=""&&RegionCode(a.S("server"))!="";
  var mode=Pick(new[]{"Solo / Duo","Flex","Champions","Skins"},"Champions",22,126,180);
  var find=Box("",610,130,243);var count=L("",482,124,125,31,muted);
- var area=new Panel{Left=23,Top=170,Width=827,Height=447,BackColor=bg};
- var head=new Panel{BackColor=C("1D2938"),Width=878,Height=118};
+ var area=new Tile{Left=23,Top=170,Width=827,Height=447,BackColor=bg};
+ var head=new Tile{BackColor=C("1D2938"),Width=878,Height=118};
  var avatar=L(a.Title().Length>0?a.Title().Substring(0,1).ToUpper():"?",22,24,64,64,ink,18,true);avatar.TextAlign=ContentAlignment.MiddleCenter;avatar.BackColor=C("7056ED");Round(avatar,32);
  head.Controls.AddRange(new Control[]{avatar,header,L(a.S("server")+"    ·    "+a.S("category"),103,44,380,22,muted),info,result,sync,graphs,B("Close",771,39,82,()=>f.Close())});
  f.Controls.AddRange(new Control[]{head,find,count,area});sync.BackColor=C("5144E8");
@@ -59,6 +59,8 @@ partial class Shelf {
  if(f.IsDisposed)return;
  tabs[2].Text="Champions ("+Owned(a,false).Length+")";tabs[3].Text="Skins ("+Owned(a,true).Length+")";for(int i=0;i<4;i++)tabs[i].BackColor=i==mode.SelectedIndex?blue:edge;header.Text=a.Title();info.Text="Level "+a.N("level")+"      BE "+a.N("blue_essence")+"      RP "+a.N("rp")+"      "+Stats.Badge(a.Obj("penalty"));
  result.Text=a.N("checkedAt")==0?"Awaiting sync":(a.S("missing")==""?"Synced":"Partial · "+a.S("missing"))+"    /    "+Data.When(a.N("checkedAt"));
+ area.SuspendLayout();
+ try{
  while(area.Controls.Count>0)area.Controls[0].Dispose();
  bool inventory=mode.SelectedIndex>=2;find.Visible=inventory;count.Text="";
  if(inventory){
@@ -89,7 +91,7 @@ partial class Shelf {
  rank.Controls.Add(L(key=="solo"?"RANKED SOLO / DUO":"RANKED FLEX",121,12,249,21,muted,8,true));
  rank.Controls.Add(L(division.Trim(),120,31,255,36,Hue(q),17,true));
  rank.Controls.Add(L(q.Tier()>0?q.N("lp")+" LP":"—",121,66,100,26,ink,12,true));
- rank.Controls.Add(L(Stats.Delta(a,key)=="-"?"":Stats.Delta(a,key)+" today",221,67,156,24,mint,9,true));
+ rank.Controls.Add(L(Stats.Delta(a,key).Length<=1?"":Stats.Delta(a,key)+" today",221,67,156,24,mint,9,true));
  rank.Controls.Add(L(q.N("wins",-1)<0?"No season record":q.N("wins")+"W   "+q.N("losses")+"L    ·    "+q.S("winrate")+" WR",121,98,253,23,ink,10));
  plot.Controls.Add(L("LP history",17,10,109,26,ink,11,true));
  var peak=L(best==null?"":"Peak   "+best.Rank(),127,12,241,24,muted,9);peak.TextAlign=ContentAlignment.MiddleRight;plot.Controls.Add(peak);
@@ -140,7 +142,7 @@ partial class Shelf {
  }
  int[] pos={18,182,251,330};int[] widths={159,60,74,65};
  for(int i=0;i<4;i++){var label=L(new[]{"CHAMPION","GAMES","WIN RATE","KDA"}[i],pos[i],86,widths[i],26,muted,8,true);if(i>0)label.TextAlign=ContentAlignment.MiddleCenter;recent.Controls.Add(label);}
- var table=new Panel{Left=0,Top=116,Width=430,Height=321,AutoScroll=true,BackColor=recent.BackColor};recent.Controls.Add(table);
+ var table=new Tile{Left=0,Top=116,Width=430,Height=321,AutoScroll=true,BackColor=recent.BackColor};recent.Controls.Add(table);
  int line=0;
  foreach(var c in games.GroupBy(x=>x.N("champ")).OrderByDescending(x=>x.Count())){
  var row=new Tile{Top=line*49,Left=10,Width=398,Height=46,BackColor=line%2==0?C("19283C"):C("132135")};table.Controls.Add(row);Round(row,7);line++;
@@ -153,6 +155,7 @@ partial class Shelf {
  for(int i=1;i<4;i++){var label=L(values[i],pos[i]-10,0,widths[i],46,i==2?(victories*2>=c.Count()?mint:red):ink,10,true);label.TextAlign=ContentAlignment.MiddleCenter;row.Controls.Add(label);}
  }
 
+ }finally{area.ResumeLayout(true);}
  };
  sync.Click+=async(o,e)=>{sync.Enabled=false;sync.Text="Syncing…";long before=a.N("checkedAt");Sync(a,true);
  while(syncing&&!f.IsDisposed)await Task.Delay(150);

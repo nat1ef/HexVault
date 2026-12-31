@@ -1,8 +1,8 @@
-# RiftShelf 1.0.1
+# RiftShelf 1.0.2
 
 A Windows desktop manager for League of Legends profiles, ranked progress and decay reminders.
 
-**[Download RiftShelf for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.1/RiftShelf-1.0.1-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
+**[Download RiftShelf for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.2/RiftShelf-1.0.2-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
 
 ![RiftShelf showing Solo ranks, LP, win rates and decay estimates for three fictional profiles](docs/profiles.png)
 
@@ -10,15 +10,15 @@ A Windows desktop manager for League of Legends profiles, ranked progress and de
 
 ## Install in one step
 
-Run **RiftShelf-1.0.1-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. Setup works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
+Run **RiftShelf-1.0.2-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. Setup works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
 Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 
 ## 1. Add a profile
 
-Choose **+ Add Account**, enter your Riot login username and server, then save. Leave the password blank for manual sign-in. You can group accounts and add private notes.
+Choose **+ Add Account**, enter your Riot login username and server, then save. Leave the password blank for manual sign-in. The small form stays over your profile cards. Use **Edit List → Edit → More options** for groups, notes and fallback artwork. **View** reveals the password for up to 10 seconds. **Copy** puts it on the clipboard, which RiftShelf tries to clear after 20 seconds if unchanged. Clipboard history and other apps may retain copies.
 
-![Add Account dialog showing the optional password, region and group fields](docs/add-account.png)
+![Add Account dialog showing the username, password controls and server](docs/add-account.png)
 
 ## 2. Sign in and sync
 

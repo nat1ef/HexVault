@@ -64,7 +64,7 @@ $compiler=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setu
 if(!(Test-Path $compiler)){throw 'Install Inno Setup 6'}
 & $compiler /Q "/DVersion=$version" setup.iss
 if($LASTEXITCODE){throw 'Installer failed'}
-$name="RiftShelf-1.0.1-Setup.exe"
+$name="RiftShelf-1.0.2-Setup.exe"
 "$((Get-FileHash "out\$name").Hash.ToLowerInvariant())  $name" | Set-Content out\SHA256SUMS.txt -Encoding ascii
 Get-Content out\SHA256SUMS.txt
 

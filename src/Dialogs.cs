@@ -10,27 +10,71 @@ namespace RiftShelf {
 partial class Shelf {
  static TextBox Field(Form f,string title,string val,int y,bool pw=false){
  var input=Box(val,191,y,341,pw);f.Controls.Add(L(title,20,y-2,168,30,muted));f.Controls.Add(input);return input;}
+ [System.Runtime.InteropServices.DllImport("user32.dll")]static extern uint GetClipboardSequenceNumber();
+ static void ExpireClipboard(){
+ uint seq=GetClipboardSequenceNumber();
+ var expiry=new System.Windows.Forms.Timer{Interval=20000};
+ expiry.Tick+=(o,e)=>{expiry.Stop();expiry.Dispose();try{if(seq!=0&&GetClipboardSequenceNumber()==seq)Clipboard.Clear();}catch{}};
+ expiry.Start();
+ }
  void Edit(D existing){
  bool fresh=existing==null;
  var a=existing??new D{{"id",Guid.NewGuid().ToString("N")},{"server","EUW1"}};
- {var d=Dialog(fresh?"New account":"Edit account",560,545);
- d.Controls.Add(L(fresh?"Add account":"Edit  /  "+a.Title(),20,9,518,43,ink,16,true));
- var user=Field(d,"Riot username",a.S("login_id"),60);
- var pass=Field(d,fresh?"Password (optional)":"Replace password","",102,true);
- var forget=Check("Remove saved password",false,191,136,337);d.Controls.Add(forget);
- var region=Pick(new[]{"EUW1","EUN1","NA1","KR","TR1","BR1","JP1","LA1","LA2","OC1","RU","ME1","SG2","TW2","VN2","OTHER"},a.S("server"),191,173,341,true);
- d.Controls.Add(L("Server",20,170,165,30,muted));d.Controls.Add(region);
- TextBox identity=null;
- if(!fresh)identity=Field(d,"Riot ID",a.S("riot_id"),214);else d.Controls.Add(L("Riot ID is detected after your first League login.",20,209,512,35,mint));
- var groups=Pick(new[]{"Main","Smurf","Practice","Competitive","Other"},a.S("category"),191,253,341,true);d.Controls.Add(groups);d.Controls.Add(L("Group",20,250,165,30,muted));
- var note=Field(d,"Notes",a.S("note"),295);note.Multiline=true;note.Height=56;
- var favoriteChamp=Field(d,"Fallback champion",a.S("champion_name"),366);
- var skin=Field(d,"Fallback skin number",a.N("skin_num").ToString(),405);
- d.Controls.Add(L("Leave password blank for manual sign-in. An existing password stays unless removed.",20,439,510,45,muted,9));
- if(!fresh)d.Controls.Add(B("Delete",20,492,110,()=>{if(Confirm("Remove "+a.Title()+" from this PC?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();d.Close();RefreshGroups();}}));
- var save=B("Save account",370,492,160,()=>{},true);d.Controls.Add(save);
+ {var d=Dialog(fresh?"Add account":"Edit account",464,fresh?324:430);
+ d.Controls.Add(L(fresh?"Add account":"Edit account",22,12,322,37,ink,16,true));
+ var cancel=B("Cancel",22,0,94,()=>d.Close());
+ var save=B("Save account",287,0,154,()=>{},true);
+ var user=Box(a.S("login_id"),23,79,337);
+ var pass=Box("",23,145,250,true);
+ var region=Pick(new[]{"EUW1","EUN1","NA1","KR","TR1","BR1","JP1","LA1","LA2","OC1","RU","ME1","SG2","TW2","VN2","OTHER"},a.S("server"),23,212,150);
+ var forget=Check("Remove saved password",false,202,210,239);
+ bool stored=!fresh&&a.S("protected")!="";
+ var note=Box(a.S("note"),155,0,286);var groups=Pick(new[]{"Main","Smurf","Practice","Competitive","Other"},a.S("category"),155,0,286,true);
+ var favoriteChamp=Box(a.S("champion_name"),155,0,286);
+ var skin=Box(a.N("skin_num").ToString(),155,0,286);
+ TextBox identity=fresh?null:Box(a.S("riot_id"),155,257,286);
+ var notice=L("",22,0,418,21,red,9);
+ Action<string,bool> copy=(value,secret)=>{
+ if(String.IsNullOrEmpty(value)){notice.Text="Nothing to copy.";return;}
+ try{Clipboard.SetText(value);notice.ForeColor=mint;notice.Text=secret?"Password copied. Clipboard clears in 20 seconds.":"Username copied.";
+ if(secret)ExpireClipboard();}catch{notice.ForeColor=red;notice.Text="Clipboard busy. Try again.";}
+ };
+ Func<string> secretValue=()=>{if(pass.Text!=""||!stored||forget.Checked)return pass.Text;
+ try{return Data.Open(a.S("protected"));}catch{notice.Text="Re-enter the saved password.";return "";}};
+ var show=B("View",281,140,75,()=>{});
+ var copyPass=B("Copy",364,140,77,()=>copy(secretValue(),true));
+ var copyUser=B("Copy",364,74,77,()=>copy(user.Text,false));
+ var revealTimer=new System.Windows.Forms.Timer{Interval=10000};
+ bool showingStored=false;
+ Action hide=()=>{revealTimer.Stop();pass.UseSystemPasswordChar=true;show.Text="View";if(showingStored){pass.Clear();showingStored=false;pass.ReadOnly=false;}};
+ show.Click+=(o,e)=>{
+ if(!pass.UseSystemPasswordChar){hide();return;}
+ if(pass.Text==""&&stored&&!forget.Checked){var val=secretValue();if(val=="")return;showingStored=true;pass.ReadOnly=true;pass.Text=val;}
+ pass.UseSystemPasswordChar=false;show.Text="Hide";revealTimer.Start();
+ };
+ revealTimer.Tick+=(o,e)=>hide();EventHandler conceal=(o,e)=>hide();Deactivate+=conceal;
+ d.FormClosed+=(o,e)=>{Deactivate-=conceal;revealTimer.Dispose();pass.Clear();};
+ forget.CheckedChanged+=(o,e)=>{hide();pass.Enabled=show.Enabled=copyPass.Enabled=!forget.Checked;};
+ d.Controls.AddRange(new Control[]{L("Riot username",23,51,290,24,muted,9,true),user,copyUser,
+ L(stored?"Password   ·   saved":"Password   ·   optional",23,116,350,24,muted,9,true),pass,show,copyPass,
+ L("Server",23,184,122,24,muted,9,true),region,cancel,save,notice});
+ if(stored){Hint(pass,"Leave blank to keep saved password");d.Controls.Add(forget);}
+ if(!fresh){
+ d.Controls.AddRange(new Control[]{L("Riot ID",23,254,125,28,muted,9),identity});
+ var extra=new Panel{Left=0,Top=322,Width=462,Height=151,Visible=false};
+ int idx=0;foreach(var field in new Control[]{groups,note,favoriteChamp,skin}){
+ field.Top=idx*37;extra.Controls.Add(field);extra.Controls.Add(L(new[]{"Group","Notes","Champion","Skin number"}[idx],22,field.Top,126,25,muted,9));idx++;}
+ d.Controls.Add(extra);
+ Button toggle=null;toggle=B("More options",22,291,138,()=>{extra.Visible=!extra.Visible;toggle.Text=extra.Visible?"Less options":"More options";d.ClientSize=new Size(464,extra.Visible?555:402);Round(d,15);cancel.Top=save.Top=d.Height-54;notice.Top=save.Top-23;});
+ d.Controls.Add(toggle);
+ d.Controls.Add(B("Delete",351,291,90,()=>{if(Confirm("Remove "+a.Title()+" from this PC?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();d.Close();}}));
+ d.ClientSize=new Size(464,402);
+ }
+ cancel.Top=save.Top=d.ClientSize.Height-53;notice.Top=save.Top-22;
+ d.CancelButton=cancel;
+ 
  save.Click+=async(o,e)=>{
- string uid=user.Text.Trim(),rid=identity==null?"":identity.Text.Trim();int num;
+ hide();string uid=user.Text.Trim(),rid=identity==null?"":identity.Text.Trim();int num;
  if(uid==""||region.Text.Trim()==""||!int.TryParse(skin.Text,out num)||num<0||num>999||rid!=""&&(!rid.Contains("#")||rid.EndsWith("#"))){MessageBox.Show("Check username, region, tag and skin number.");return;}
  if(Data.Accounts.Any(x=>x!=a&&(League.Same(x.S("login_id"),uid)||League.Same(x.S("riot_id"),rid)))){MessageBox.Show("This username or Riot ID already has a card.");return;}
  if(!fresh&&a.S("riot_id")!=""&&!League.Same(rid,a.S("riot_id"))){
@@ -44,13 +88,13 @@ partial class Shelf {
  a["champion_name"]=champion;a["skin_num"]=num;
  if(fresh)Data.Accounts.Add(a);
  if(champion=="")a.Remove("fallbackImage");
- Data.Save();d.Close();RefreshGroups();
+ Data.Save();RefreshGroups();d.Close();
  if(champion!=""){
  try{var pic=await Task.Run(()=>{using(var wc=new WebClient())return League.ImageData(wc.DownloadData("https://ddragon.leagueoflegends.com/cdn/img/champion/splash/"+champion+"_"+num+".jpg"),840);});
  if(pic!=""&&a.S("champion_name")==champion){a["fallbackImage"]=pic;Data.Save();DrawCards();}}catch{Say("Fallback image unavailable. The account was saved.");}
  }
  };
- d.AcceptButton=save;Present(d);}
+ d.AcceptButton=save;Present(d,true);user.Focus();}
  }
  void GameTools(){
  {var d=Dialog("Game Automation",870,609);

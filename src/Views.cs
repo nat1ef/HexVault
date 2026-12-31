@@ -15,28 +15,36 @@ partial class Shelf {
  void Present(Form page,bool overlay=false){
  Bitmap shade=null;
  if(overlay&&ClientSize.Width>0&&ClientSize.Height>0){
- shade=new Bitmap(Width,Height);
- DrawToBitmap(shade,new Rectangle(0,0,Width,Height));
- using(var g=Graphics.FromImage(shade))using(var wash=new SolidBrush(Color.FromArgb(187,3,7,16)))g.FillRectangle(wash,0,0,Width,Height);
+ shade=new Bitmap(ClientSize.Width,ClientSize.Height);
+ using(var snap=new Bitmap(Width,Height)){
+ DrawToBitmap(snap,new Rectangle(0,0,Width,Height));
+ var inset=PointToScreen(Point.Empty);
+ using(var buf=Graphics.FromImage(shade))buf.DrawImageUnscaled(snap,Left-inset.X,Top-inset.Y);
+ }
+ using(var g=Graphics.FromImage(shade))using(var wash=new SolidBrush(Color.FromArgb(127,3,7,16)))g.FillRectangle(wash,0,0,shade.Width,shade.Height);
  }
  var old=Controls.Cast<Control>().Where(c=>c.Visible).ToArray();
- foreach(var c in old)c.Visible=false;
+ SuspendLayout();
  var host=new Tile{Bounds=ClientRectangle,Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right,BackColor=C("090F1B")};
- var nav=new Panel{Height=57,Dock=DockStyle.Top,BackColor=C("121D2E")};
- var body=new Panel{Dock=DockStyle.Fill,AutoScroll=true,BackColor=host.BackColor};
+ var nav=new Tile{Height=57,Dock=DockStyle.Top,BackColor=C("121D2E")};
+ var body=new Tile{Dock=DockStyle.Fill,AutoScroll=true,BackColor=host.BackColor};
  if(shade!=null){body.BackgroundImage=shade;body.BackgroundImageLayout=ImageLayout.Stretch;body.Disposed+=(o,e)=>shade.Dispose();}
  var back=B("‹   Back",20,11,96,()=>page.Close());
  nav.Controls.Add(back);nav.Controls.Add(L(page.Text,136,9,694,37,ink,13,true));
- host.Controls.Add(body);host.Controls.Add(nav);
+ host.Controls.Add(body);
+ if(!overlay)host.Controls.Add(nav);else nav.Dispose();
  var wanted=page.ClientSize;page.TopLevel=false;page.FormBorderStyle=FormBorderStyle.None;page.ClientSize=wanted;page.Dock=DockStyle.None;
  body.Controls.Add(page);Round(page,15);
  Action center=()=>{page.Location=new Point(Math.Max(0,(body.ClientSize.Width-page.Width)/2),Math.Max(0,(body.ClientSize.Height-page.Height)/2));};
- body.Resize+=(o,e)=>center();
+ body.Resize+=(o,e)=>center();page.SizeChanged+=(o,e)=>center();
  Controls.Add(host);host.BringToFront();pages.Push(page);
- page.FormClosed+=(o,e)=>{if(pages.Count>0&&pages.Peek()==page)pages.Pop();Controls.Remove(host);if(!Disposing&&!IsDisposed)foreach(var c in old)if(!c.IsDisposed)c.Visible=true;if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>host.Dispose()));};
+ page.FormClosed+=(o,e)=>{if(pages.Count>0&&pages.Peek()==page)pages.Pop();if(!Disposing&&!IsDisposed){SuspendLayout();foreach(var c in old)if(!c.IsDisposed)c.Visible=true;Controls.Remove(host);ResumeLayout(true);}if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>host.Dispose()));};
  page.Show();center();page.Select();page.BringToFront();
+ if(overlay){body.Click+=(o,e)=>page.Close();if(page.Width>800&&page.Height<500)page.Controls.Add(B("Back",723,448,91,()=>page.Close()));}
+ foreach(var c in old)c.Visible=false;ResumeLayout(true);center();
  }
  protected override bool ProcessCmdKey(ref Message msg,Keys keys){
+ if(pages.Count==0&&(keys==Keys.PageDown||keys==Keys.PageUp)){ScrollCards(-cards.Top+(keys==Keys.PageDown?1:-1)*viewport.Height);return true;}
  if(keys==Keys.Escape&&pages.Count>0&&!(ContainsFocus&&ActiveControl is ComboBox&&((ComboBox)ActiveControl).DroppedDown)){pages.Peek().Close();return true;}
  return base.ProcessCmdKey(ref msg,keys);
  }
@@ -50,7 +58,9 @@ partial class Shelf {
  int x1=160,y1=160,x2=0,y2=0;
  for(int y=0;y<160;y++)for(int x=0;x<160;x++)if(small.GetPixel(x,y).A>18){x1=Math.Min(x1,x);x2=Math.Max(x2,x);y1=Math.Min(y1,y);y2=Math.Max(y2,y);}
  if(x2<=x1||y2<=y1)return null;
- bmp=small.Clone(Rectangle.FromLTRB(x1,y1,x2+1,y2+1),small.PixelFormat);badges[tier]=bmp;return bmp;
+ int left=Math.Max(0,(x1-1)*original.Width/160),top=Math.Max(0,(y1-1)*original.Height/160);
+ int right=Math.Min(original.Width,(x2+2)*original.Width/160),bottom=Math.Min(original.Height,(y2+2)*original.Height/160);
+ bmp=original.Clone(Rectangle.FromLTRB(left,top,right,bottom),System.Drawing.Imaging.PixelFormat.Format32bppArgb);badges[tier]=bmp;return bmp;
  }}
  }catch{return null;}
  }

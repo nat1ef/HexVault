@@ -9,11 +9,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("1.0.1.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.2.0")]
 [assembly:System.Reflection.AssemblyProduct("RiftShelf")]
 namespace RiftShelf {
 partial class Shelf:Form {
- const string Version="1.0.1";
+ const string Version="1.0.2";
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool SetProcessDPIAware();
  [System.Runtime.InteropServices.DllImport("shell32.dll")]static extern int SetCurrentProcessExplicitAppUserModelID(string app);
  static NotifyIcon tray; static Shelf window;
@@ -41,7 +41,7 @@ partial class Shelf:Form {
  Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
  logo=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Data.Load();
- tray=new NotifyIcon{Icon=logo,Text="RiftShelf 1.0.1",Visible=true};
+ tray=new NotifyIcon{Icon=logo,Text="RiftShelf 1.0.2",Visible=true};
  if(silent){CheckDays();Thread.Sleep(4000);return 0;}
  if(!File.Exists(Data.FileName)&&Data.Legacy()!=null){
  var input=Data.Legacy();
@@ -57,7 +57,7 @@ partial class Shelf:Form {
  }}
  static Color C(string hex){return ColorTranslator.FromHtml("#"+hex);}
  static readonly Color bg=C("0A0C10"),panel=C("141D2B"),edge=C("253750"),ink=C("EDF4FF"),muted=C("A3B4CF"),mint=C("61E4C4"),blue=C("1067EA"),red=C("FF9299"),gold=C("FAC77A");
- static Font Face(float size,bool bold=false){return new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Point);}
+ static Font Face(float size,bool bold=false){return new Font("Segoe UI",size*96f/72f,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);}
  static Label L(string text,int x,int y,int w,int h,Color color,float size=10,bool bold=false){
  return new Label{Text=text,Left=x,Top=y,Width=w,Height=h,ForeColor=color,BackColor=Color.Transparent,Font=Face(size,bold),AutoEllipsis=true,TextAlign=ContentAlignment.MiddleLeft,UseMnemonic=false};}
  static Button B(string text,int x,int y,int w,Action run,bool primary=false){
@@ -74,7 +74,43 @@ partial class Shelf:Form {
  return new Form{Text="RiftShelf   /   "+title,ClientSize=new Size(w,h),BackColor=panel,ForeColor=ink,Font=Face(10),Icon=logo,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.None,AutoScroll=true};}
  static bool Confirm(string msg){return MessageBox.Show(msg,"RiftShelf",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;}
  static void Visit(string url){Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}
- FlowLayoutPanel cards=new FlowLayoutPanel{AutoScroll=true,BackColor=bg,Padding=new Padding(17,8,2,18)};
+ [System.Runtime.InteropServices.DllImport("uxtheme.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]static extern int SetWindowTheme(IntPtr hwnd,string app,string id);
+ sealed class CardGrid:FlowLayoutPanel{
+ public CardGrid(){DoubleBuffered=true;ResizeRedraw=true;}
+ protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);SetWindowTheme(Handle,"DarkMode_Explorer",null);}
+ }
+ CardGrid cards=new CardGrid{AutoScroll=false,BackColor=bg,Padding=new Padding(17,8,2,8)};
+ readonly Tile viewport=new Tile{BackColor=bg};
+ readonly Tile rail=new Tile{Width=12,BackColor=bg,Cursor=Cursors.Hand};
+ int dragStart,dragTop;
+ int Limit{get{return Math.Max(0,cards.Height-viewport.Height);}}
+ int Thumb{get{return Math.Max(30,rail.Height*viewport.Height/Math.Max(1,cards.Height));}}
+ int ThumbTop{get{return -cards.Top*Math.Max(0,rail.Height-Thumb)/Math.Max(1,Limit);}}
+ void ScrollCards(int offset){
+ cards.Top=-Math.Min(Limit,Math.Max(0,offset));rail.Visible=Limit>0;rail.Invalidate();
+ }
+ void SetupViewport(){
+ viewport.SetBounds(0,136,ClientSize.Width,ClientSize.Height-173);viewport.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
+ Controls.Add(viewport);viewport.Controls.Add(cards);viewport.Controls.Add(rail);rail.BringToFront();
+ Action fit=()=>{rail.SetBounds(viewport.Width-14,4,12,Math.Max(1,viewport.Height-8));cards.Width=Math.Max(1,viewport.Width-14);ScrollCards(-cards.Top);};
+ viewport.Resize+=(o,e)=>fit();fit();
+ rail.Paint+=(o,e)=>{if(Limit==0)return;var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;g.TranslateTransform(3,ThumbTop);
+ using(var brush=new SolidBrush(rail.Capture?mint:C("41536C")))using(var path=Curve(6,Thumb,3))g.FillPath(brush,path);};
+ rail.MouseDown+=(o,e)=>{if(e.Y<ThumbTop||e.Y>ThumbTop+Thumb)ScrollCards((e.Y-Thumb/2)*Limit/Math.Max(1,rail.Height-Thumb));dragStart=e.Y;dragTop=-cards.Top;rail.Capture=true;};
+ rail.MouseMove+=(o,e)=>{if(rail.Capture)ScrollCards(dragTop+(e.Y-dragStart)*Limit/Math.Max(1,rail.Height-Thumb));};
+ rail.MouseUp+=(o,e)=>{rail.Capture=false;rail.Invalidate();};
+ var wheel=new WheelFilter(this);Application.AddMessageFilter(wheel);Disposed+=(o,e)=>Application.RemoveMessageFilter(wheel);
+ }
+ sealed class WheelFilter:IMessageFilter{
+ readonly Shelf owner;
+ internal WheelFilter(Shelf view){owner=view;}
+ public bool PreFilterMessage(ref Message msg){
+ if(msg.Msg!=0x020A||!owner.Visible||owner.pages.Count>0||owner.Limit==0)return false;
+ var hit=Control.FromHandle(msg.HWnd);
+ if(hit==null||!(hit==owner.viewport||owner.viewport.Contains(hit)))return false;
+ owner.ScrollCards(-owner.cards.Top-(short)(msg.WParam.ToInt64()>>16));return true;
+ }
+ }
  Label status,connection,summary;
  TextBox search; ComboBox sort,group,queue; CheckBox favorite,compact;
  bool exiting,manual,checking,syncing,namesBusy;
@@ -87,13 +123,18 @@ partial class Shelf:Form {
  bool editing;
  [System.Runtime.InteropServices.DllImport("user32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]static extern IntPtr SendMessage(IntPtr h,int m,IntPtr w,string t);
  static void Hint(TextBox b,string hint){SendMessage(b.Handle,0x1501,(IntPtr)1,hint);}
+ bool refreshing;
+ readonly System.Windows.Forms.Timer resizeDelay=new System.Windows.Forms.Timer{Interval=130};
+ protected override CreateParams CreateParams{
+ get{var cp=base.CreateParams;cp.ExStyle|=0x02000000;return cp;}}
  Shelf(){
- Text="RiftShelf 1.0.1   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
+ DoubleBuffered=true;
+ Text="RiftShelf 1.0.2   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
  ClientSize=new Size(1060,790);MinimumSize=new Size(910,560);StartPosition=FormStartPosition.CenterScreen;
  var top=new Panel{BackColor=C("111927"),Dock=DockStyle.Top,Height=136};Controls.Add(top);
  var emblem=new PictureBox{Image=(logo??SystemIcons.Application).ToBitmap(),Left=25,Top=17,Width=32,Height=32,SizeMode=PictureBoxSizeMode.Zoom};top.Controls.Add(emblem);
  top.Controls.Add(L("RiftShelf",66,9,116,45,ink,17,true));
- var ver=L("1.0.1",181,19,58,24,mint,9,true);ver.BackColor=C("193B42");ver.TextAlign=ContentAlignment.MiddleCenter;Round(ver,9);top.Controls.Add(ver);
+ var ver=L("1.0.2",181,19,58,24,mint,9,true);ver.BackColor=C("193B42");ver.TextAlign=ContentAlignment.MiddleCenter;Round(ver,9);top.Controls.Add(ver);
  var tools=new FlowLayoutPanel{Height=48,Width=612,Top=12,Left=ClientSize.Width-632,Anchor=AnchorStyles.Top|AnchorStyles.Right,WrapContents=false};
  tools.Controls.AddRange(new Control[]{B("Dashboard",0,0,100,Dashboard),B("Game Automation",0,0,144,GameTools),B("Settings",0,0,85,Settings),B("Sync LCU",0,0,93,()=>Sync(null,true)),B("+  Add Account",0,0,154,()=>Edit(null),true)});top.Controls.Add(tools);
  connection=L("",25,ClientSize.Height-31,390,25,muted,9);connection.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;Controls.Add(connection);
@@ -109,12 +150,14 @@ partial class Shelf:Form {
  favorite=Check("★ Favorites",false,17,139,145);compact=Check("Compact",Data.Pref.B("compact"),217,139,141);
  summary.Location=new Point(16,12);
  filters.Controls.AddRange(new Control[]{summary,group,queue,sort,favorite,compact,B("Done",296,168,102,()=>filters.Hide(),true)});
- cards.SetBounds(0,136,ClientSize.Width,ClientSize.Height-173);cards.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;Controls.Add(cards);
+ SetupViewport();
  status=L("Click a profile for inventory and stats.",425,ClientSize.Height-32,ClientSize.Width-445,26,mint,9);status.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;Controls.Add(status);
  cards.Click+=(o,e)=>filters.Hide();search.Enter+=(o,e)=>filters.Hide();filters.BringToFront();
  search.TextChanged+=(o,e)=>DrawCards();foreach(var c in new[]{group,sort,queue})c.SelectedIndexChanged+=(o,e)=>DrawCards();
  favorite.CheckedChanged+=(o,e)=>DrawCards();compact.CheckedChanged+=(o,e)=>{Data.Pref["compact"]=compact.Checked;Data.Save();DrawCards();};
- ResizeEnd+=(o,e)=>DrawCards();SizeChanged+=(o,e)=>{if(WindowState!=FormWindowState.Minimized)DrawCards();};
+ resizeDelay.Tick+=(o,e)=>{resizeDelay.Stop();DrawCards();};
+ SizeChanged+=(o,e)=>{resizeDelay.Stop();if(WindowState!=FormWindowState.Minimized)resizeDelay.Start();};
+ Disposed+=(o,e)=>resizeDelay.Dispose();
  tray.DoubleClick+=(o,e)=>Restore();tray.BalloonTipClicked+=(o,e)=>Restore();
  var menu=new ContextMenuStrip();menu.Items.Add("Open RiftShelf",null,(o,e)=>Restore());menu.Items.Add("Sync active account",null,(o,e)=>Sync(null,true));menu.Items.Add("Exit",null,(o,e)=>{exiting=true;Close();});tray.ContextMenuStrip=menu;
  FormClosing+=(o,e)=>{if(!exiting&&e.CloseReason==CloseReason.UserClosing&&Data.Pref.B("tray")){e.Cancel=true;Hide();}else{attempt++;timer.Stop();}};
@@ -125,15 +168,15 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
 };
  }
  void RefreshGroups(){
- string old=group.Text;group.Items.Clear();group.Items.Add("All groups");
+ refreshing=true;string old=group.Text;group.Items.Clear();group.Items.Add("All groups");
  group.Items.AddRange(Data.Accounts.Select(a=>a.S("category")).Where(x=>x!="").Distinct().OrderBy(x=>x).ToArray());
- group.SelectedIndex=Math.Max(0,group.Items.IndexOf(old));DrawCards();
+ group.SelectedIndex=Math.Max(0,group.Items.IndexOf(old));refreshing=false;DrawCards();
  }
  string Key{get{return queue.SelectedIndex==1?"flex":"solo";}}
  static Color Hue(D q){return C(new[]{"667890","B88D80","CF8D58","C8D6EA","F4CC77","5BD6C7","46E199","83BAFF","D399FF","FF7186","FFDE93"}[Math.Max(0,q.Tier())]);}
  void DrawCards(){
- if(cards.Width<200||status==null||IsDisposed)return;
- string k=Key;int scroll=-cards.AutoScrollPosition.Y;
+ if(refreshing||cards.Width<200||status==null||IsDisposed)return;
+ string k=Key;int scroll=-cards.Top;
  var list=Data.Accounts.Where(a=>(!favorite.Checked||a.B("favorite"))&&(group.SelectedIndex<1||a.S("category")==group.Text)&&(a.Title()+" "+a.S("category")+" "+a.S("login_id")).IndexOf(search.Text,StringComparison.OrdinalIgnoreCase)>=0);
  Func<D,double> value=a=>a.Obj(k).Score();
  switch(sort.SelectedIndex){
@@ -148,12 +191,14 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  }
  var rows=list.ToArray();long w=rows.Sum(a=>Math.Max(0,a.Obj(k).N("wins"))),l=rows.Sum(a=>Math.Max(0,a.Obj(k).N("losses")));
  summary.Text=rows.Length+" profiles     /     "+queue.Text+"      "+w+"W  "+l+"L     "+Stats.Rate(w,w+l)+" WR";
- cards.SuspendLayout();cards.AutoScrollPosition=Point.Empty;
- while(cards.Controls.Count>0)cards.Controls[0].Dispose();
- int room=cards.ClientSize.Width-49,cols=Math.Max(1,room/(compact.Checked?250:278)),width=room/cols-14;
- foreach(var a in rows)cards.Controls.Add(Card(a,width,k));
- if(rows.Length==0)cards.Controls.Add(L(Data.Accounts.Count==0?"Add an account or import your previous profiles from Settings.":"No profiles match these filters.",0,0,720,92,muted,13));
- cards.ResumeLayout(true);cards.AutoScrollPosition=new Point(0,scroll);
+ var next=new List<Control>();
+ int room=cards.Width-32,cols=Math.Max(1,room/(compact.Checked?250:278)),width=room/cols-14;
+ foreach(var a in rows)next.Add(Card(a,width,k));
+ if(rows.Length==0)next.Add(L(Data.Accounts.Count==0?"Add an account or import your previous profiles from Settings.":"No profiles match these filters.",0,0,720,92,muted,13));
+ var old=cards.Controls.Cast<Control>().ToArray();
+ cards.SuspendLayout();cards.Height=Math.Max(130,16+((rows.Length+cols-1)/cols)*(compact.Checked?216:296));cards.Controls.Clear();cards.Controls.AddRange(next.ToArray());
+ cards.ResumeLayout(true);ScrollCards(scroll);
+ foreach(var view in old)view.Dispose();
  }
  static Image Art(D a,int w,int h){
  var source=a.Obj("profileArt").S("image");if(source=="")source=a.S("fallbackImage");
@@ -169,7 +214,8 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  var path=new System.Drawing.Drawing2D.GraphicsPath();int d=radius*2;
  path.AddArc(0,0,d,d,180,90);path.AddArc(w-d,0,d,d,270,90);path.AddArc(w-d,h-d,d,d,0,90);path.AddArc(0,h-d,d,d,90,90);path.CloseFigure();return path;}
  static void Round(Control c,int radius){using(var shape=Curve(c.Width,c.Height,radius))c.Region=new Region(shape);}
- sealed class Tile:Panel{public Tile(){DoubleBuffered=true;}}
+ sealed class Tile:Panel{public Tile(){DoubleBuffered=true;}
+ protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);SetWindowTheme(Handle,"DarkMode_Explorer",null);}}
  static Image Landscape(int w,int h,Color tone,int seed){
  var image=new Bitmap(w,h);
  using(var g=Graphics.FromImage(image)){
@@ -198,7 +244,7 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  if(emblem!=null){g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
  float zoom=Math.Min(59f/emblem.Width,54f/emblem.Height);
  float bw=emblem.Width*zoom,bh=emblem.Height*zoom;
- g.DrawImage(emblem,36-bw/2,33-bh/2,bw,bh);}
+ g.PixelOffsetMode=System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;g.DrawImage(emblem,36-bw/2,33-bh/2,bw,bh);}
   };
  p.Controls.Add(L(a.Title(),69,10,w-112,25,ink,12,true));
  p.Controls.Add(L("Lvl "+a.N("level"),70,35,69,20,gold,9,true));
@@ -214,13 +260,13 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
 
  var tip=new ToolTip();tip.SetToolTip(p,a.S("category")+"  "+a.S("note"));p.Disposed+=(o,e)=>tip.Dispose();
  if(!small){
- p.Controls.Add(L(Stats.Delta(a,key)=="-"?"":Stats.Delta(a,key)+" today",15,112,w-25,20,muted,9));
+ p.Controls.Add(L(Stats.Delta(a,key).Length<=1?"":Stats.Delta(a,key)+" today",15,112,w-25,20,muted,9));
  int y=133;
  foreach(string k in new[]{"solo","flex"}){var v=a.Obj(k);int days=Stats.Days(v,Data.Now);
  if(days>=0){p.Controls.Add(L((k=="solo"?"Solo":"Flex")+" decay · ~"+days+"d · "+Data.When(v.N("at")),15,y,w-32,20,days<=1?red:days<=7?gold:mint,9,true));y+=20;}}
  p.Controls.Add(L((key=="solo"?"Flex   ":"Solo   ")+a.Obj(key=="solo"?"flex":"solo").Rank(),15,y,w-32,20,ink,9));
  p.Controls.Add(L(warning!=""?warning:"Last game · "+Data.When(a.A("recent").FirstOrDefault().N("time")),15,y+20,w-32,21,warning!=""?red:ink,9,true));
- }else p.Controls.Add(L(warning!=""?warning:Stats.Delta(a,key)=="-"?"":Stats.Delta(a,key)+" today",15,115,w-80,20,warning!=""?red:ink,9));
+ }else p.Controls.Add(L(warning!=""?warning:Stats.Delta(a,key).Length<=1?"":Stats.Delta(a,key)+" today",15,115,w-80,20,warning!=""?red:ink,9));
  EventHandler show=(o,e)=>{if(editing)Edit(a);else Details(a);};p.Click+=show;foreach(var lab in p.Controls.OfType<Label>()){lab.Click+=show;tip.SetToolTip(lab,(lab.Text+"  "+a.S("category")+"  "+a.S("note")).Trim());}
  if(editing){p.Controls.Add(B("EDIT",15,h-56,w/2-20,()=>Edit(a),true));var del=B("DELETE",w/2+5,h-56,w/2-20,()=>{if(Confirm("Remove "+a.Title()+" from RiftShelf?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();}});del.BackColor=C("93364A");p.Controls.Add(del);return p;}
  var login=B(live?"Sync LCU":"LOGIN",16,h-58,w-32,()=>{if(live)Sync(a,true);else Login(a);},true);
