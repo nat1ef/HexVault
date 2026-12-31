@@ -1,0 +1,24 @@
+name: Check upstream Windows package
+on:
+  push:
+    paths: ['.github/workflows/check-package.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    steps:
+      - name: Check release metadata and archived file paths
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $releases=gh api repos/OrhuunA/LoLHubReleases/releases | ConvertFrom-Json
+          $releases | ForEach-Object { $_.assets | ForEach-Object { Write-Host "ASSET $($_.browser_download_url) $($_.digest)" } }
+          $asset=$releases.assets | Where-Object name -match '1\.0\.1.*exe$' | Select-Object -First 1
+          if(!$asset){throw 'Missing asset'}
+          Invoke-WebRequest $asset.browser_download_url -OutFile app.exe
+          Write-Host "HASH $((Get-FileHash app.exe).Hash)"
+          7z l app.exe | Select-String '7z|app.asar|LoLHub.exe'
+          7z x app.exe '-oextracted' | Out-Null
+          Get-ChildItem extracted -Recurse -Filter *.7z | ForEach-Object { Write-Host "ARCHIVE $($_.Name)"; 7z l $_.FullName | Select-String 'app.asar|LoLHub.exe' }
