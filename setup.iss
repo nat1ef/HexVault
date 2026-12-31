@@ -1,14 +1,14 @@
 [Setup]
 AppId=RiftShelfDesktop
 AppName=RiftShelf
-AppVersion=1.0
-VersionInfoVersion=1.0.0.0
+AppVersion=1.0.1
+VersionInfoVersion=1.0.1.0
 AppPublisher=nat1ef
 DefaultDirName={localappdata}\Programs\RiftShelf
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 OutputDir=out
-OutputBaseFilename=RiftShelf-1.0-Setup
+OutputBaseFilename=RiftShelf-1.0.1-Setup
 SetupIconFile=assets\RiftShelf.ico
 UninstallDisplayIcon={app}\RiftShelf.exe
 WizardStyle=modern
@@ -17,6 +17,7 @@ RestartApplications=no
 Name: "alerts"; Description: "Check saved decay estimates hourly while signed in"
 Name: "desktop"; Description: "Create desktop shortcut"
 [Files]
+Source: "out\ranks\*.png"; DestDir: "{app}\ranks"; Flags: ignoreversion
 Source: "out\RiftShelf.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Reminders.ps1"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]

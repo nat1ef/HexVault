@@ -1,0 +1,131 @@
+using System;
+using System.IO;
+using System.Drawing;
+using System.Linq;
+using System.Drawing.Drawing2D;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Net;
+using D=System.Collections.Generic.Dictionary<string,object>;
+namespace RiftShelf {
+partial class Shelf {
+ readonly Stack<Form> pages=new Stack<Form>();
+ void Present(Form page,bool overlay=false){
+ Bitmap shade=null;
+ if(overlay&&ClientSize.Width>0&&ClientSize.Height>0){
+ shade=new Bitmap(Width,Height);
+ DrawToBitmap(shade,new Rectangle(0,0,Width,Height));
+ using(var g=Graphics.FromImage(shade))using(var wash=new SolidBrush(Color.FromArgb(187,3,7,16)))g.FillRectangle(wash,0,0,Width,Height);
+ }
+ var old=Controls.Cast<Control>().Where(c=>c.Visible).ToArray();
+ foreach(var c in old)c.Visible=false;
+ var host=new Tile{Bounds=ClientRectangle,Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right,BackColor=C("090F1B")};
+ var nav=new Panel{Height=57,Dock=DockStyle.Top,BackColor=C("121D2E")};
+ var body=new Panel{Dock=DockStyle.Fill,AutoScroll=true,BackColor=host.BackColor};
+ if(shade!=null){body.BackgroundImage=shade;body.BackgroundImageLayout=ImageLayout.Stretch;body.Disposed+=(o,e)=>shade.Dispose();}
+ var back=B("‹   Back",20,11,96,()=>page.Close());
+ nav.Controls.Add(back);nav.Controls.Add(L(page.Text,136,9,694,37,ink,13,true));
+ host.Controls.Add(body);host.Controls.Add(nav);
+ var wanted=page.ClientSize;page.TopLevel=false;page.FormBorderStyle=FormBorderStyle.None;page.ClientSize=wanted;page.Dock=DockStyle.None;
+ body.Controls.Add(page);Round(page,15);
+ Action center=()=>{page.Location=new Point(Math.Max(0,(body.ClientSize.Width-page.Width)/2),Math.Max(0,(body.ClientSize.Height-page.Height)/2));};
+ body.Resize+=(o,e)=>center();
+ Controls.Add(host);host.BringToFront();pages.Push(page);
+ page.FormClosed+=(o,e)=>{if(pages.Count>0&&pages.Peek()==page)pages.Pop();Controls.Remove(host);if(!Disposing&&!IsDisposed)foreach(var c in old)if(!c.IsDisposed)c.Visible=true;if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>host.Dispose()));};
+ page.Show();center();page.Select();page.BringToFront();
+ }
+ protected override bool ProcessCmdKey(ref Message msg,Keys keys){
+ if(keys==Keys.Escape&&pages.Count>0&&!(ContainsFocus&&ActiveControl is ComboBox&&((ComboBox)ActiveControl).DroppedDown)){pages.Peek().Close();return true;}
+ return base.ProcessCmdKey(ref msg,keys);
+ }
+ static readonly Dictionary<int,Bitmap> badges=new Dictionary<int,Bitmap>();
+ internal static Bitmap Badge(int tier){
+ if(tier<1||tier>=Stats.Tiers.Length)return null;
+ Bitmap bmp;if(badges.TryGetValue(tier,out bmp))return bmp;
+ try{
+ using(var original=new Bitmap(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ranks",Stats.Tiers[tier].ToLowerInvariant()+".png"))){
+ using(var small=new Bitmap(original,160,160)){
+ int x1=160,y1=160,x2=0,y2=0;
+ for(int y=0;y<160;y++)for(int x=0;x<160;x++)if(small.GetPixel(x,y).A>18){x1=Math.Min(x1,x);x2=Math.Max(x2,x);y1=Math.Min(y1,y);y2=Math.Max(y2,y);}
+ if(x2<=x1||y2<=y1)return null;
+ bmp=small.Clone(Rectangle.FromLTRB(x1,y1,x2+1,y2+1),small.PixelFormat);badges[tier]=bmp;return bmp;
+ }}
+ }catch{return null;}
+ }
+ internal static D[] Owned(D a,bool skins){
+ return a.A(skins?"skins":"champions").Where(x=>x.N("id")>0&&(skins?x.N("id")/1000>0&&x.N("id")/1000<10000&&x.N("id")%1000!=0:x.N("id")<10000)&&!x.S("alias").StartsWith("Jade_",StringComparison.OrdinalIgnoreCase))
+ .GroupBy(x=>x.N("id")).Select(g=>g.First()).OrderBy(x=>x.S("name"),StringComparer.OrdinalIgnoreCase).ToArray();
+ }
+ static readonly SemaphoreSlim slots=new SemaphoreSlim(4);
+ static byte[] Artwork(long id,bool skin,bool large){
+ long c=skin?id/1000:id;
+ string folder=Path.Combine(Data.Dir,"Artwork"),file=Path.Combine(folder,(skin?"s":"c")+id+(large?"-big":"-tile")+".jpg");
+ try{if(File.Exists(file)&&File.GetLastWriteTimeUtc(file)>DateTime.UtcNow.AddDays(-30))return File.ReadAllBytes(file);}catch{}
+ byte[] raw=null;
+ try{
+ var client=League.Connect();
+ if(client!=null){
+ if(!skin&&!large)raw=client.Call("/lol-game-data/assets/v1/champion-icons/"+c+".png");
+ else{
+ var champ=client.Read("/lol-game-data/assets/v1/champions/"+c+".json");
+ var entry=champ.A("skins").FirstOrDefault(x=>x.N("id")== (skin?id:c*1000));
+ string asset=entry.S(large?"splashPath":"tilePath");
+ if(asset.StartsWith("/lol-game-data/assets/",StringComparison.OrdinalIgnoreCase))raw=client.Call(asset);
+ }}
+ if(raw==null||raw.Length<100){
+ var req=(HttpWebRequest)WebRequest.Create("https://cdn.communitydragon.org/latest/champion/"+c+"/"+(large?"splash-art":skin?"tile":"square")+(skin?"/skin/"+(id%1000):""));
+ req.Timeout=6500;req.ReadWriteTimeout=6500;
+ using(var response=req.GetResponse())using(var stream=response.GetResponseStream())using(var data=new MemoryStream()){
+ byte[] buf=new byte[16384];int n;while((n=stream.Read(buf,0,buf.Length))>0){if(data.Length>8000000)return null;data.Write(buf,0,n);}raw=data.ToArray();}
+ }
+ using(var mem=new MemoryStream(raw))using(var img=Image.FromStream(mem))using(var result=new MemoryStream()){
+ img.Save(result,System.Drawing.Imaging.ImageFormat.Jpeg);raw=result.ToArray();}
+ try{Directory.CreateDirectory(folder);File.WriteAllBytes(file,raw);}catch{}return raw;
+ }catch{return null;}
+ }
+ static async void FillArt(PictureBox box,long id,bool skin,bool large){
+ await slots.WaitAsync();
+ try{
+ if(box.IsDisposed||box.Parent==null)return;
+ var bytes=await Task.Run(()=>Artwork(id,skin,large));
+ if(box.IsDisposed)return;
+ if(bytes==null){if(large)box.Controls.Add(L("Artwork unavailable. Open League or reconnect and try again.",90,185,660,52,muted,12,true));return;}
+ using(var stream=new MemoryStream(bytes))using(var pic=Image.FromStream(stream))box.Image=new Bitmap(pic);
+ }catch{}finally{slots.Release();}
+ }
+ static PictureBox Pic(int w,int h){
+ var pic=new PictureBox{Width=w,Height=h,BackColor=C("17263B"),SizeMode=PictureBoxSizeMode.Zoom};
+ pic.Disposed+=(o,e)=>{if(pic.Image!=null)pic.Image.Dispose();};
+ return pic;
+ }
+ void Gallery(Panel area,D[] rows,bool skin,Label count,TextBox find){
+ int page=0,cols=skin?5:7,size=cols*(skin?2:3);
+ int total=Math.Max(1,(rows.Length+size-1)/size);
+ count.Text=rows.Length+" owned";
+ Action draw=null;draw=()=>{
+ area.SuspendLayout();
+ while(area.Controls.Count>0)area.Controls[0].Dispose();
+ if(rows.Length==0)area.Controls.Add(L(find.Text!=""?"No matching items.":"Sync LCU to load your inventory.",240,168,470,60,muted,12,true));
+ int index=0;
+ foreach(var entry in rows.Skip(page*size).Take(size)){
+ var item=entry;int w=skin?153:108,h=skin?190:124;
+ var tile=new Tile{Left=10+(index%cols)*(skin?161:115),Top=8+index/cols*(skin?197:131),Width=w,Height=h,BackColor=panel,Cursor=Cursors.Hand};
+ area.Controls.Add(tile);Round(tile,10);index++;
+ var pic=Pic(w,skin?153:96);tile.Controls.Add(pic);
+ var name=L(item.S("name"),2,pic.Height,w-4,h-pic.Height,ink,skin?8.5f:9,true);name.TextAlign=ContentAlignment.MiddleCenter;tile.Controls.Add(name);
+ pic.Paint+=(o,e)=>{if(pic.Image==null)using(var initial=Face(18,true))TextRenderer.DrawText(e.Graphics,item.S("name").Substring(0,Math.Min(1,item.S("name").Length)),initial,pic.ClientRectangle,muted,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);};
+ EventHandler preview=(o,e)=>{
+ var detail=Dialog(item.S("name"),826,484);var wide=Pic(826,445);detail.Controls.Add(wide);detail.Controls.Add(L(item.S("name"),15,446,800,33,ink,12,true));Present(detail,true);FillArt(wide,item.N("id"),skin,true);};
+ name.Click+=preview;pic.Click+=preview;tile.Click+=preview;
+ FillArt(pic,item.N("id"),skin,false);
+ }
+ var prev=B("‹  Prev",10,406,98,()=>{page--;draw();});prev.Enabled=page>0;
+ var next=B("Next  ›",719,406,98,()=>{page++;draw();});next.Enabled=page+1<total;
+ var pos=L((page+1)+"  /  "+total,315,404,198,36,muted,10,true);pos.TextAlign=ContentAlignment.MiddleCenter;
+ area.Controls.AddRange(new Control[]{prev,pos,next});area.ResumeLayout(true);
+ };draw();
+ }
+}
+}

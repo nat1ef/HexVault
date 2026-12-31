@@ -9,11 +9,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.1.0")]
 [assembly:System.Reflection.AssemblyProduct("RiftShelf")]
 namespace RiftShelf {
 partial class Shelf:Form {
- const string Version="1.0.0";
+ const string Version="1.0.1";
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool SetProcessDPIAware();
  [System.Runtime.InteropServices.DllImport("shell32.dll")]static extern int SetCurrentProcessExplicitAppUserModelID(string app);
  static NotifyIcon tray; static Shelf window;
@@ -30,6 +30,7 @@ partial class Shelf:Form {
  }
  [STAThread] static int Main(string[] args){
  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
+ 
  if(args.Contains("--self-test"))return Tests.Run();
  bool silent=args.Contains("--decay-check");
  bool first;
@@ -40,7 +41,7 @@ partial class Shelf:Form {
  Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
  logo=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Data.Load();
- tray=new NotifyIcon{Icon=logo,Text="RiftShelf 1.0",Visible=true};
+ tray=new NotifyIcon{Icon=logo,Text="RiftShelf 1.0.1",Visible=true};
  if(silent){CheckDays();Thread.Sleep(4000);return 0;}
  if(!File.Exists(Data.FileName)&&Data.Legacy()!=null){
  var input=Data.Legacy();
@@ -87,12 +88,12 @@ partial class Shelf:Form {
  [System.Runtime.InteropServices.DllImport("user32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]static extern IntPtr SendMessage(IntPtr h,int m,IntPtr w,string t);
  static void Hint(TextBox b,string hint){SendMessage(b.Handle,0x1501,(IntPtr)1,hint);}
  Shelf(){
- Text="RiftShelf 1.0   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
+ Text="RiftShelf 1.0.1   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
  ClientSize=new Size(1060,790);MinimumSize=new Size(910,560);StartPosition=FormStartPosition.CenterScreen;
  var top=new Panel{BackColor=C("111927"),Dock=DockStyle.Top,Height=136};Controls.Add(top);
  var emblem=new PictureBox{Image=(logo??SystemIcons.Application).ToBitmap(),Left=25,Top=17,Width=32,Height=32,SizeMode=PictureBoxSizeMode.Zoom};top.Controls.Add(emblem);
  top.Controls.Add(L("RiftShelf",66,9,116,45,ink,17,true));
- var ver=L("1.0",181,19,45,24,mint,9,true);ver.BackColor=C("193B42");ver.TextAlign=ContentAlignment.MiddleCenter;Round(ver,9);top.Controls.Add(ver);
+ var ver=L("1.0.1",181,19,58,24,mint,9,true);ver.BackColor=C("193B42");ver.TextAlign=ContentAlignment.MiddleCenter;Round(ver,9);top.Controls.Add(ver);
  var tools=new FlowLayoutPanel{Height=48,Width=612,Top=12,Left=ClientSize.Width-632,Anchor=AnchorStyles.Top|AnchorStyles.Right,WrapContents=false};
  tools.Controls.AddRange(new Control[]{B("Dashboard",0,0,100,Dashboard),B("Game Automation",0,0,144,GameTools),B("Settings",0,0,85,Settings),B("Sync LCU",0,0,93,()=>Sync(null,true)),B("+  Add Account",0,0,154,()=>Edit(null),true)});top.Controls.Add(tools);
  connection=L("",25,ClientSize.Height-31,390,25,muted,9);connection.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;Controls.Add(connection);
@@ -117,7 +118,11 @@ partial class Shelf:Form {
  tray.DoubleClick+=(o,e)=>Restore();tray.BalloonTipClicked+=(o,e)=>Restore();
  var menu=new ContextMenuStrip();menu.Items.Add("Open RiftShelf",null,(o,e)=>Restore());menu.Items.Add("Sync active account",null,(o,e)=>Sync(null,true));menu.Items.Add("Exit",null,(o,e)=>{exiting=true;Close();});tray.ContextMenuStrip=menu;
  FormClosing+=(o,e)=>{if(!exiting&&e.CloseReason==CloseReason.UserClosing&&Data.Pref.B("tray")){e.Cancel=true;Hide();}else{attempt++;timer.Stop();}};
- timer.Tick+=(o,e)=>Poll();Shown+=(o,e)=>{RefreshGroups();timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);};
+ timer.Tick+=(o,e)=>Poll();Shown+=(o,e)=>{RefreshGroups();
+#if !DEMO
+timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
+#endif
+};
  }
  void RefreshGroups(){
  string old=group.Text;group.Items.Clear();group.Items.Add("All groups");
@@ -189,11 +194,12 @@ partial class Shelf:Form {
  p.Paint+=(o,e)=>{
  var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
  using(var pen=new Pen(live?mint:C("3B475B"),2))using(var border=Curve(w-1,h-1,12))g.DrawPath(pen,border);
- using(var brush=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(15,17,47,38),accent,C("242742"),90f)){
- g.FillPolygon(brush,new Point[]{new Point(15,19),new Point(31,27),new Point(38,17),new Point(45,27),new Point(61,19),new Point(54,39),new Point(38,53),new Point(22,39)});
- using(var line=new Pen(bg,2))g.DrawLines(line,new Point[]{new Point(20,25),new Point(38,44),new Point(56,25)});
- g.FillPolygon(Brushes.White,new Point[]{new Point(38,25),new Point(43,31),new Point(38,38),new Point(33,31)});}
- };
+ var emblem=Badge(q.Tier());
+ if(emblem!=null){g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+ float zoom=Math.Min(59f/emblem.Width,54f/emblem.Height);
+ float bw=emblem.Width*zoom,bh=emblem.Height*zoom;
+ g.DrawImage(emblem,36-bw/2,33-bh/2,bw,bh);}
+  };
  p.Controls.Add(L(a.Title(),69,10,w-112,25,ink,12,true));
  p.Controls.Add(L("Lvl "+a.N("level"),70,35,69,20,gold,9,true));
  p.Controls.Add(L(a.S("server")+(live?"   LIVE":""),138,35,w-145,20,live?mint:muted,9));
@@ -226,5 +232,6 @@ partial class Shelf:Form {
  }
 }
 }
+
 
 

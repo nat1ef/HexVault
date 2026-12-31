@@ -52,6 +52,7 @@ try{
  }
  foreach($png in $images){$writer.Write([byte[]]$png)}
 }finally{$writer.Dispose()}
+& "$PSScriptRoot\ranks.ps1"
 $refs=@('System','System.Core','System.Windows.Forms','System.Drawing','System.Web.Extensions','System.Security','WPF\UIAutomationClient','WPF\UIAutomationTypes','WPF\WindowsBase')|ForEach-Object {"/r:$framework\$_.dll"}
 $source=Get-ChildItem src -Filter '*.cs' | ForEach-Object {$_.FullName}
 & "$framework\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /out:out\RiftShelf.exe /win32icon:assets\RiftShelf.ico @refs @source
@@ -63,8 +64,17 @@ $compiler=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setu
 if(!(Test-Path $compiler)){throw 'Install Inno Setup 6'}
 & $compiler /Q "/DVersion=$version" setup.iss
 if($LASTEXITCODE){throw 'Installer failed'}
-$name="RiftShelf-1.0-Setup.exe"
+$name="RiftShelf-1.0.1-Setup.exe"
 "$((Get-FileHash "out\$name").Hash.ToLowerInvariant())  $name" | Set-Content out\SHA256SUMS.txt -Encoding ascii
 Get-Content out\SHA256SUMS.txt
 
 
+if($env:RENDER_GUIDE -eq 'yes'){
+ & "$framework\csc.exe" /nologo /target:exe /define:DEMO /main:RiftShelf.Demo /platform:x64 /codepage:65001 /out:out\demoUI.exe /win32icon:assets\RiftShelf.ico @refs @source Preview.cs
+ if($LASTEXITCODE){throw 'Preview compile failed'}
+ & .\out\demoUI.exe
+ if($LASTEXITCODE){throw 'Preview failed'}
+ $n=@(Get-ChildItem out/demo-cache/Artwork -Filter '*.jpg').Count
+ Write-Host "Gallery images ready: $n"
+ if($n -lt 28){throw 'Gallery images unavailable'}
+}

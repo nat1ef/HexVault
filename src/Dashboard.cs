@@ -9,11 +9,11 @@ using D=System.Collections.Generic.Dictionary<string,object>;
 namespace RiftShelf {
 partial class Shelf {
  void Dashboard(){
- using(var f=Dialog("Compare accounts",895,540)){
+ {var f=Dialog("Compare accounts",895,540);
  var queueBox=Pick(new[]{"Solo / Duo","Flex"},queue.Text,20,20,162);
  var grid=new ListView{Left=20,Top=80,Width=855,Height=375,BackColor=bg,ForeColor=ink,BorderStyle=BorderStyle.None,FullRowSelect=true,View=View.Details,MultiSelect=false,HideSelection=false};
  string[] heads={"Profile","Rank","WR","Today","Peak observed","Last match"};
- int[] widths={175,160,63,82,160,180};for(int i=0;i<heads.Length;i++)grid.Columns.Add(heads[i],widths[i]);
+ int[] widths={175,160,63,82,160,214};for(int i=0;i<heads.Length;i++)grid.Columns.Add(heads[i],widths[i]);
  var totals=L("",208,14,663,40,mint,11,true);
  Action update=null;update=()=>{
  string k=queueBox.SelectedIndex==0?"solo":"flex";
@@ -27,15 +27,18 @@ partial class Shelf {
  totals.Text=grid.Items.Count+" profiles    ·    "+w+"W  "+l+"L    ·    "+Stats.Rate(w,w+l)+" WR";
  };
  Action open=()=>{if(grid.SelectedItems.Count>0)Details((D)grid.SelectedItems[0].Tag);};
+ grid.OwnerDraw=true;
+ grid.DrawColumnHeader+=(s,e)=>{using(var b=new SolidBrush(edge))e.Graphics.FillRectangle(b,e.Bounds);TextRenderer.DrawText(e.Graphics,e.Header.Text,grid.Font,e.Bounds,ink,TextFormatFlags.VerticalCenter|TextFormatFlags.Left);};
+ grid.DrawItem+=(s,e)=>e.DrawDefault=true;grid.DrawSubItem+=(s,e)=>e.DrawDefault=true;
  grid.DoubleClick+=(o,e)=>open();queueBox.SelectedIndexChanged+=(o,e)=>update();update();
  f.Controls.AddRange(new Control[]{grid,queueBox,totals,L("Today uses the last known rank before midnight or the first observation today.",20,468,641,49,muted,9),B("View profile",703,476,171,open,true)});
- f.ShowDialog(this);}
+ Present(f);}
  }
  static string RegionCode(string server){
  var keys="EUW1 EUN1 KR NA1 JP1 TR1 BR1 OC1 LA1 LA2 RU ME1 SG2 TW2 VN2".Split(' ');
  int i=Array.IndexOf(keys,server);return i<0?"":"euw eune kr na jp tr br oce lan las ru me sg tw vn".Split(' ')[i];}
  void Details(D a){
- using(var f=Dialog(a.Title(),878,635)){
+ {var f=Dialog(a.Title(),878,635);
  var header=L("",103,12,395,36,ink,16,true);
  var info=L("",103,66,735,24,muted,9);var result=L("",103,89,735,24,mint,9,true);
  var sync=B("Sync LCU",515,39,123,()=>{},true);
@@ -49,36 +52,20 @@ partial class Shelf {
  head.Controls.AddRange(new Control[]{avatar,header,L(a.S("login_id"),103,44,380,22,muted),info,result,sync,graphs,B("Close",771,39,82,()=>f.Close())});
  f.Controls.AddRange(new Control[]{head,find,count,area});sync.BackColor=C("5144E8");
  var tabs=new Button[4];int left=22;
- foreach(int n in new[]{2,3,0,1}){int i=n;string title=new[]{"Solo / Duo","Flex","Champions ("+a.A("champions").Count()+")","Skins ("+a.A("skins").Count()+")"}[i];
+ foreach(int n in new[]{2,3,0,1}){int i=n;string title=new[]{"Solo / Duo","Flex","Champions ("+Owned(a,false).Length+")","Skins ("+Owned(a,true).Length+")"}[i];
  int width=new[]{105,65,155,113}[i];tabs[i]=B(title,left,125,width,()=>{find.Clear();mode.SelectedIndex=i;});left+=width+4;f.Controls.Add(tabs[i]);}
  f.Disposed+=(o,e)=>mode.Dispose();
  Action update=null;update=()=>{
  if(f.IsDisposed)return;
- tabs[2].Text="Champions ("+a.A("champions").Count()+")";tabs[3].Text="Skins ("+a.A("skins").Count()+")";for(int i=0;i<4;i++)tabs[i].BackColor=i==mode.SelectedIndex?blue:edge;header.Text=a.Title();info.Text="Level "+a.N("level")+"      BE "+a.N("blue_essence")+"      RP "+a.N("rp")+"      "+Stats.Badge(a.Obj("penalty"));
+ tabs[2].Text="Champions ("+Owned(a,false).Length+")";tabs[3].Text="Skins ("+Owned(a,true).Length+")";for(int i=0;i<4;i++)tabs[i].BackColor=i==mode.SelectedIndex?blue:edge;header.Text=a.Title();info.Text="Level "+a.N("level")+"      BE "+a.N("blue_essence")+"      RP "+a.N("rp")+"      "+Stats.Badge(a.Obj("penalty"));
  result.Text=a.N("checkedAt")==0?"Awaiting sync":(a.S("missing")==""?"Synced":"Partial · "+a.S("missing"))+"    /    "+Data.When(a.N("checkedAt"));
  while(area.Controls.Count>0)area.Controls[0].Dispose();
  bool inventory=mode.SelectedIndex>=2;find.Visible=inventory;count.Text="";
  if(inventory){
- var list=new ListBox{Left=8,Top=8,Width=342,Height=430,BackColor=panel,ForeColor=ink,BorderStyle=BorderStyle.None,Font=Face(11)};
- var picture=new PictureBox{Left=364,Top=9,Width=451,Height=423,SizeMode=PictureBoxSizeMode.Zoom};
- picture.Disposed+=(o,e)=>{if(picture.Image!=null)picture.Image.Dispose();};
  bool skins=mode.SelectedIndex==3;Hint(find,skins?"Search skins...":"Search champions...");
- var rows=a.A(skins?"skins":"champions").Where(x=>x.S("name").IndexOf(find.Text,StringComparison.OrdinalIgnoreCase)>=0).OrderBy(x=>x.S("name")).ToList();
- if(rows.Count==0)area.Controls.Add(L(find.Text!=""?"No matching items.":"Sync LCU to load your inventory.",378,170,410,58,muted,12,true));list.Items.AddRange(rows.Select(x=>x.S("name")).ToArray());count.Text=rows.Count+" owned";
- list.SelectedIndexChanged+=async(o,e)=>{
- int i=list.SelectedIndex;if(i<0)return;
- var row=rows[i];long id=row.N("id"),c=skins?id/1000:id;
- var bytes=await Task.Run(()=>{var client=League.Connect();if(client==null)return null;
- var champ=client.Read("/lol-game-data/assets/v1/champions/"+c+".json");
- var skin=champ.A("skins").FirstOrDefault(x=>x.N("id")== (skins?id:c*1000));
- string asset=skin.S("splashPath");return asset.StartsWith("/lol-game-data/assets/",StringComparison.OrdinalIgnoreCase)?client.Call(asset):null;});
- if(picture.IsDisposed||list.SelectedIndex!=i)return;
- if(picture.Image!=null){picture.Image.Dispose();picture.Image=null;}
- try{using(var stream=new MemoryStream(bytes))using(var img=Image.FromStream(stream))picture.Image=new Bitmap(img);count.Text=rows.Count+" owned";}
- catch{count.Text="Preview unavailable · open League";}
- };
- area.Controls.AddRange(new Control[]{list,picture});return;
- }
+ var rows=Owned(a,skins).Where(x=>x.S("name").IndexOf(find.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0).ToArray();
+ Gallery(area,rows,skins,count,find);return;
+  }
  string key=mode.SelectedIndex==0?"solo":"flex";var q=a.Obj(key);
  var hist=a.A(key+"History").Where(x=>x.Score()>=0).ToArray();
  var best=hist.OrderByDescending(x=>x.Score()).FirstOrDefault();
@@ -115,9 +102,10 @@ partial class Shelf {
  if(f.IsDisposed)return;
  update();bool retry=a.N("checkedAt")==before;
  sync.Text=retry?"Retry":a.S("missing")==""?"Synced":"Partial";sync.BackColor=retry?C("A23B55"):a.S("missing")==""?C("0F7965"):C("995C18");sync.Enabled=true;if(retry)result.Text=status.Text;};
- mode.SelectedIndexChanged+=(o,e)=>update();find.TextChanged+=(o,e)=>update();update();f.ShowDialog(this);}
+ mode.SelectedIndexChanged+=(o,e)=>update();find.TextChanged+=(o,e)=>update();update();Present(f,true);}
  }
 }
 }
+
 
 

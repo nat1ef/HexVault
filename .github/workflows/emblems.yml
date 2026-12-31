@@ -1,7 +1,7 @@
-name: Check League emblems
+name: Verify preview data
 on:
   push:
-    paths: ['ranks.ps1']
+    paths: ['Preview.cs']
 permissions:
   contents: read
 jobs:
@@ -9,5 +9,7 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-      - run: .\ranks.ps1
+      - run: .\build.ps1
         shell: powershell
+        env:
+          RENDER_GUIDE: yes

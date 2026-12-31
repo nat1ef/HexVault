@@ -1,0 +1,43 @@
+using System;
+using System.IO;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using System.Threading;
+using D=System.Collections.Generic.Dictionary<string,object>;
+namespace RiftShelf {partial class Shelf {
+ static void Snapshot(Shelf s,string name){
+ Application.DoEvents();
+ using(var b=new Bitmap(s.Width,s.Height)){
+ s.DrawToBitmap(b,new Rectangle(Point.Empty,s.Size));b.Save("docs/"+name+".png",System.Drawing.Imaging.ImageFormat.Png);}
+ }
+ static void WaitForArt(Shelf s){
+ var stop=DateTime.UtcNow.AddSeconds(50);
+ while(slots.CurrentCount!=4&&DateTime.UtcNow<stop){Application.DoEvents();Thread.Sleep(30);}
+ Application.DoEvents();
+ }
+ [STAThread] public static int RunPreview(){
+ Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+ Directory.CreateDirectory("docs");Data.Dir=Path.GetFullPath("out/demo-cache");tray=new NotifyIcon();logo=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+ int i=0;
+ var champs="1 Annie,2 Olaf,3 Galio,4 Twisted Fate,5 Xin Zhao,6 Urgot,7 LeBlanc,8 Vladimir,9 Fiddlesticks,10 Kayle,11 Master Yi,12 Alistar,13 Ryze,14 Sion,15 Sivir,16 Soraka,17 Teemo,18 Tristana,19 Warwick,20 Nunu & Willump,21 Miss Fortune".Split(',');
+ var skins="103001 Dynasty Ahri,103002 Midnight Ahri,103003 Foxfire Ahri,103004 Popstar Ahri,103005 Challenger Ahri,103006 Academy Ahri,103007 Arcade Ahri,103014 Star Guardian Ahri,103016 K/DA Ahri,103015 K/DA Ahri Prestige".Split(',');
+ Func<string,D> row=v=>new D{{"id",int.Parse(v.Split(' ')[0])},{"name",v.Substring(v.IndexOf(' ')+1)}};
+ foreach(string n in new[]{"Sunrise#SKY","Riverbank#RVR","Bluejay#WING"}){
+ Data.Accounts.Add(new D{{"id",n},{"riot_id",n},{"server","EUW1"},{"level",170-i*30},{"category",new[]{"Main","Practice","Competitive"}[i]},{"favorite",i==0},{"solo",new D{{"rank_tier",new[]{"MASTER","DIAMOND","EMERALD"}[i]},{"rank_div",i==0?"":"II"},{"lp",142-i*60},{"wins",65},{"losses",45},{"winrate","59%"},{"decay_days",10-i*7},{"at",Data.Now}}},{"flex",new D{{"rank_tier","PLATINUM"},{"rank_div","I"},{"lp",47}}},{"champions",champs.Select(row).ToArray()},{"skins",skins.Select(row).ToArray()}});i++;}
+ Data.Pref["noUpdates"]=true;Data.Pref["roleBans"]=new D{{Stats.Roles[0],"Jax"},{Stats.Roles[3],"Twitch"},{Stats.Roles[1],"Off"}};Data.Pref["banChamp"]="Yasuo";
+ using(var s=new Shelf()){
+ s.Opacity=0;s.ShowInTaskbar=false;s.FormBorderStyle=FormBorderStyle.None;s.MinimumSize=Size.Empty;s.ClientSize=new Size(1060,500);s.active="Sunrise#SKY";s.Show();s.timer.Stop();s.RefreshGroups();s.connection.Text="League connected";s.status.Text="Select a profile to view your inventory and match history.";Snapshot(s,"profiles");
+ s.ClientSize=new Size(1060,735);
+ Action<string> shot=key=>{if(s.pages.Count!=1||s.pages.Peek().TopLevel)throw new Exception("Navigation failed");Snapshot(s,key);s.pages.Peek().Close();Application.DoEvents();if(s.pages.Count!=0)throw new Exception("Back failed");};
+ s.ClientSize=new Size(914,564);s.Settings();if(!((Panel)s.pages.Peek().Parent).AutoScroll)throw new Exception("Invalid scroll");s.pages.Peek().Close();Application.DoEvents();
+ s.ClientSize=new Size(1060,735);s.Edit(null);shot("add-account");s.GameTools();shot("game-tools");s.Dashboard();shot("dashboard");s.Settings();shot("settings");
+ s.Details(Data.Accounts[0]);WaitForArt(s);Snapshot(s,"champions");
+ s.pages.Peek().Controls.OfType<Button>().First(b=>b.Text.StartsWith("Skins")).PerformClick();WaitForArt(s);shot("skins");
+ }
+ tray.Dispose();return 0;
+ }
+ }
+ class Demo{[STAThread]public static int Main(){try{return Shelf.RunPreview();}catch(Exception e){Console.WriteLine(e);return 1;}}}
+}
+

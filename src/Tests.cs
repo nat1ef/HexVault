@@ -56,6 +56,10 @@ static class Tests{
  Data.Accounts.Clear();Data.Transfer(file,false,"backup test only");Test(Data.Accounts.Count==1,"backup round trip");
  Data.Transfer(file,false,"backup test only");Test(Data.Accounts.Count==1,"duplicate import");
  bool bad=false;try{Data.Transfer(file,false,"wrong password");}catch(InvalidDataException){bad=true;}Test(bad,"wrong password rejected");
+ var inv=new D{{"champions",new[]{new D{{"id",103}},new D{{"id",60103}},new D{{"id",103}}}},{"skins",new[]{new D{{"id",103000}},new D{{"id",103001}},new D{{"id",60103301}}}}};
+ Test(Shelf.Owned(inv,false).Length==1,"unique League champions");
+ Test(Shelf.Owned(inv,true).Length==1,"only non-base League skins");
+ if(Directory.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ranks")))Test(Enumerable.Range(1,10).All(i=>Shelf.Badge(i)!=null),"all ten League rank emblems");
  File.WriteAllLines(report,log);return 0;
  }catch(Exception e){log.Add("FAIL "+e.GetType().Name+" "+e.Message);File.WriteAllLines(report,log);return 1;}
  finally{if(Directory.Exists(root)&&Path.GetDirectoryName(root)==Path.GetTempPath().TrimEnd('\\')&&Path.GetFileName(root).StartsWith("RiftShelfQA-"))try{Directory.Delete(root,true);}catch{}}

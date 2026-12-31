@@ -13,7 +13,7 @@ partial class Shelf {
  void Edit(D existing){
  bool fresh=existing==null;
  var a=existing??new D{{"id",Guid.NewGuid().ToString("N")},{"server","EUW1"}};
- using(var d=Dialog(fresh?"New account":"Edit account",560,545)){
+ {var d=Dialog(fresh?"New account":"Edit account",560,545);
  d.Controls.Add(L(fresh?"Add account":"Edit  /  "+a.Title(),20,9,518,43,ink,16,true));
  var user=Field(d,"Riot username",a.S("login_id"),60);
  var pass=Field(d,fresh?"Password (optional)":"Replace password","",102,true);
@@ -50,10 +50,10 @@ partial class Shelf {
  if(pic!=""&&a.S("champion_name")==champion){a["fallbackImage"]=pic;Data.Save();DrawCards();}}catch{Say("Fallback image unavailable. The account was saved.");}
  }
  };
- d.AcceptButton=save;d.ShowDialog(this);}
+ d.AcceptButton=save;Present(d);}
  }
  void GameTools(){
- using(var d=Dialog("Game Automation",870,609)){
+ {var d=Dialog("Game Automation",870,609);
  var p=Data.Pref;
  d.BackColor=bg;d.Controls.Add(L("Game Automation",22,12,550,40,ink,18,true));
  d.Controls.Add(L("Optional actions run in the League client. Check Riot rules before use.",23,52,800,28,gold,9));
@@ -80,7 +80,7 @@ partial class Shelf {
  boxes[i]=Pick(options,val,17,y+21,232,true);holder.Controls.Add(boxes[i]);
  }
  d.Controls.Add(L("Default follows the global ban. Off skips the role. Teammate hovers are skipped.",22,541,637,48,muted,9));
- d.Controls.Add(B("Save game tools",677,550,171,()=>{
+ d.Controls.Add(B("Save preferences",677,550,171,()=>{
  var roles=new D();
  for(int i=0;i<8;i++){
  string val=boxes[i].Text.Trim();
@@ -88,10 +88,10 @@ partial class Shelf {
  if(i>=3)roles[Stats.Roles[i-3]]=val=="Default"?"":val=="Off"?"__off__":val;}
  p["autoAccept"]=accept.Checked;p["autoPick"]=pick.Checked;p["autoBan"]=ban.Checked;p["roleBans"]=roles;
  p["pickChamp"]=boxes[0].Text.Trim();p["pickChamp2"]=boxes[1].Text.Trim();p["banChamp"]=boxes[2].Text.Trim();Data.Save();d.Close();},true));
- d.ShowDialog(this);}
+ Present(d);}
  }
  void Backup(bool export){
- using(var prompt=Dialog(export?"Export":"Import",560,205)){
+ {var prompt=Dialog(export?"Export":"Import",560,205);
  var pass=Field(prompt,"Backup password","",32,true);
  prompt.Controls.Add(L(export?"This encrypted file contains your saved logins. Use a unique password of at least ten characters.":"Existing profiles are kept. Duplicate usernames and IDs are skipped.",20,73,513,50,muted));
  prompt.Controls.Add(B("Choose file",369,145,160,()=>{
@@ -99,7 +99,7 @@ partial class Shelf {
  f.Filter="RiftShelf backup|*.rift";if(f.ShowDialog()!=DialogResult.OK)return;
  try{Data.Transfer(f.FileName,export,pass.Text);Say(export?"Encrypted backup created.":"Backup imported.");RefreshGroups();prompt.Close();}
  catch{MessageBox.Show("Check file permissions, format and password (10+ characters).");}
- }},true));prompt.ShowDialog(this);}
+ }},true));Present(prompt);}
  }
  void GameConfig(bool restore){
  if(League.Game==""){MessageBox.Show("Set LeagueClient.exe first.");return;}
@@ -109,7 +109,7 @@ partial class Shelf {
  try{if(restore&&File.Exists(dest))File.Copy(dest,copy+".previous",true);File.Copy(restore?copy:dest,restore?dest:copy,true);MessageBox.Show("Settings "+(restore?"restored":"backed up")+".");}catch{MessageBox.Show("Could not copy settings. Check the game path and file permissions.");}
  }
  void Settings(){
- using(var d=Dialog("Settings",570,563)){
+ {var d=Dialog("Settings",570,563);
  d.Controls.Add(L("RiftShelf   "+Version,20,10,480,38,mint,16,true));
  var riot=Field(d,"RiotClientServices.exe",League.Riot,60);
  var game=Field(d,"LeagueClient.exe",League.Game,102);
@@ -121,12 +121,12 @@ partial class Shelf {
  d.Controls.Add(B("Backup LoL settings",20,242,242,()=>GameConfig(false)));d.Controls.Add(B("Restore LoL settings",276,242,255,()=>GameConfig(true)));
  d.Controls.Add(B("Check updates",20,291,162,()=>Updates(true)));
  d.Controls.Add(B("Test alert",195,291,148,()=>Alert("Test notification only.")));
- d.Controls.Add(B("Import v1 profiles",356,291,175,()=>{
+ d.Controls.Add(B("Import old profiles",356,291,175,()=>{
  var dir=Data.Legacy();if(dir==null||Data.Accounts.Count!=0){MessageBox.Show("Requires an empty desktop profile and a previous installation.");return;}
  if(Confirm("Copy profiles from "+dir+"?")){Data.Migrate(dir);foreach(var k in new[]{"autoAccept","autoPick","autoBan"})Data.Pref[k]=false;Data.Save();League.Locate();RefreshGroups();d.Close();}}));
  d.Controls.Add(L("Local storage   %APPDATA%\\RiftShelf\\Desktop\nHourly reminders can be changed by rerunning Setup. Keep the Desktop folder and any exported files private.",20,344,515,74,muted,9));
  d.Controls.Add(L("RiftShelf is independent and is not endorsed by Riot Games. League of Legends is a trademark of Riot Games, Inc.",20,424,515,52,muted,9));
- d.Controls.Add(B("Save settings",358,502,174,()=>{Data.Pref["tray"]=minimize.Checked;Data.Pref["noUpdates"]=!updates.Checked;Data.Pref["riotPath"]=riot.Text.Trim();Data.Pref["lolPath"]=game.Text.Trim();Data.Save();League.Locate();d.Close();},true));d.ShowDialog(this);}
+ d.Controls.Add(B("Save settings",358,502,174,()=>{Data.Pref["tray"]=minimize.Checked;Data.Pref["noUpdates"]=!updates.Checked;Data.Pref["riotPath"]=riot.Text.Trim();Data.Pref["lolPath"]=game.Text.Trim();Data.Save();League.Locate();d.Close();},true));Present(d);}
  }
 }
 }
