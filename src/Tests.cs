@@ -18,7 +18,8 @@ static class Tests{
  Test(Dpm.Url("private-login")==""&&Dpm.Url("a#b#c")=="","DPM requires public ID");
  var html="<title>A B#EUW - DPM.LOL</title><b>Ranked Solo</b>DIAMOND II - 75 LP 448W - 371L (55%) Peak Master 500 LP <div>Ranked Flex</div> MASTER - 235 LP";
  var ext=Dpm.Parse(html,"A B#EUW");
- Test(ext.Obj("solo").N("lp")==75&&ext.Obj("solo").N("wins")==448&&ext.Obj("flex").N("lp")==235,"DPM split queues");
+ var icon=Dpm.Parse("<title>A B#EUW - DPM.LOL</title>Ranked Flex <img alt='DIAMOND'>IV - 3 LP Peak Challenger 90 LP","A B#EUW").Obj("flex");
+ Test(icon.Tier()==7&&icon.N("lp")==3&&icon.N("wins")==-1&&ext.Obj("solo").N("lp")==75&&ext.Obj("solo").N("wins")==448&&ext.Obj("flex").N("lp")==235,"DPM split queues");
  Test(Dpm.Parse(html,"Other#EUW").Count==0,"DPM reject wrong account");
  Test(Dpm.Parse("<title>A B#EUW - DPM.LOL</title>Ranked Solo Unranked Peak GOLD II - 25 LP","A B#EUW").Count==0,"DPM ignore peak");
  var saved=new D{{"solo",new D{{"rank_tier","UNRANKED"}}}};

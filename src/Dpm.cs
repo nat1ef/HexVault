@@ -22,12 +22,13 @@ static class Dpm {
  var timeout=TimeSpan.FromMilliseconds(500);
  var flags=RegexOptions.IgnoreCase|RegexOptions.CultureInvariant;
  var body=Regex.Replace(html,@"(?s)<(script|style)\b[^>]*>.*?</\1\s*>"," ",flags,timeout);
+ body=Regex.Replace(body,@"<img\b[^>]*?\balt\s*=\s*[""'](IRON|BRONZE|SILVER|GOLD|PLATINUM|EMERALD|DIAMOND|MASTER|GRANDMASTER|CHALLENGER)[""'][^>]*>"," $1 ",flags,timeout);
  body=WebUtility.HtmlDecode(Regex.Replace(body,"<[^>]+>"," ",flags,timeout));
  body=Regex.Replace(body,@"\s+"," ").Trim();
  if(Url(id)==""||!Regex.IsMatch(body,@"(?:^|\s)"+Regex.Escape(id).Replace(@"\#",@"\s*#\s*")+@"\s*[-–|]\s*DPM\.LOL\b",flags,timeout))return ranks;
  foreach(string key in Keys){
  var label="Ranked "+(key=="solo"?"Solo":"Flex");
- var m=Regex.Match(body,Regex.Escape(label)+@"\s+(IRON|BRONZE|SILVER|GOLD|PLATINUM|EMERALD|DIAMOND|MASTER|GRANDMASTER|CHALLENGER)\s*(IV|III|II|I)?\s*[-–·]?\s*([0-9,]{1,6})\s*LP\b(?:\s*([\d,]{1,7})\s*W\s*[-–]?\s*([\d,]{1,7})\s*L)?",flags,timeout);
+ var m=Regex.Match(body,Regex.Escape(label)+@"\s+(IRON|BRONZE|SILVER|GOLD|PLATINUM|EMERALD|DIAMOND|MASTER|GRANDMASTER|CHALLENGER)\s*(?:\1\s+)?(IV|III|II|I)?\s*[-–·]?\s*([0-9,]{1,6})\s*LP\b(?:\s*([\d,]{1,7})\s*W\s*[-–]?\s*([\d,]{1,7})\s*L)?",flags,timeout);
  if(!m.Success)continue;
  string tier=m.Groups[1].Value.ToUpperInvariant(),div=m.Groups[2].Value.ToUpperInvariant();
  int lp,w=-1,l=-1;
@@ -53,7 +54,7 @@ static class Dpm {
  }
  internal static bool Merge(D a,D ranks){
  bool changed=false;
- foreach(var key in Keys)if(Need(a,key)&&ranks.Obj(key)!=null){a[key]=ranks[key];changed=true;}
+ foreach(var key in Keys)if(Need(a,key)&&ranks.Obj(key)!=null&&(a.Obj(key).N("wins",-1)<0||ranks.Obj(key).N("wins",-1)>=0)){a[key]=ranks[key];changed=true;}
  return changed;
  }
  internal static string Note(D a){

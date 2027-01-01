@@ -1,4 +1,6 @@
-# HexVault 1.0.20
+# HexVault
+
+**Stable release: 1.0.19.** The 1.0.20 preview below is in testing. DPM.LOL may require browser verification, so automatic rank lookup is not verified.
 
 Developed by [nat1ef](https://github.com/nat1ef) · **Discord** `nat1ef` · [Support & Bug Reports](#support--bug-reports)
 
@@ -10,7 +12,7 @@ Developed by [nat1ef](https://github.com/nat1ef) · **Discord** `nat1ef` · [Sup
 - **Browse your collection** across profiles. Sync the active account to refresh champions, skins, Blue Essence and RP.
 - **Set up optional game actions** including Auto Accept, Auto Pick and a different ban for each role.
 
-**[Download HexVault for Windows x64](https://github.com/nat1ef/HexVault/releases/download/v1.0.20/HexVault-1.0.20-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/HexVault/releases/latest)
+**[Download HexVault for Windows x64](https://github.com/nat1ef/HexVault/releases/download/v1.0.19/HexVault-1.0.19-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/HexVault/releases/latest)
 
 Use the pencil to edit a profile. Solo and Flex each show a decay estimate when available. **Last sync** shows the local time of the latest sync, including partial results.
 
@@ -22,7 +24,7 @@ Use the left sidebar for **Accounts**, **Dashboard**, **Game Automation** and **
 
 ## Install in one step
 
-Run **HexVault-1.0.20-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
+Run **HexVault-1.0.19-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
 Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 
