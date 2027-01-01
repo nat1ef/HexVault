@@ -55,16 +55,15 @@ partial class Shelf {
  };
  draw();Present(f);
  }
- static string RegionCode(string server){
- var keys="EUW1 EUN1 KR NA1 JP1 TR1 BR1 OC1 LA1 LA2 RU ME1 SG2 TW2 VN2".Split(' ');
- int i=Array.IndexOf(keys,server);return i<0?"":"euw eune kr na jp tr br oce lan las ru me sg tw vn".Split(' ')[i];}
  void Details(D a){
  {var f=Dialog(a.Title(),878,635);
  var header=L("",103,12,395,36,ink,16,true);
  var info=L("",103,66,402,23,muted,9);var result=L("",103,90,747,23,mint,9,true);
+ var graphs=B("DPM.LOL ↗",650,39,110,()=>{});
+ graphs.Enabled=Dpm.Url(a.S("riot_id"))!="";
+ var tip=new ToolTip();f.Disposed+=(o,e)=>tip.Dispose();
+ tip.SetToolTip(graphs,"Open DPM.LOL and check missing ranks using your public Riot ID");
  var sync=B("Sync Data",515,39,123,()=>{},true);
- var graphs=B("Graphs ↗",650,39,110,()=>Visit("https://www.leagueofgraphs.com/summoner/"+RegionCode(a.S("server"))+"/"+Uri.EscapeDataString(a.S("riot_id").Replace("#","-"))));
- graphs.Enabled=a.S("riot_id")!=""&&RegionCode(a.S("server"))!="";
  var mode=Pick(new[]{"Solo / Duo","Flex","Champions","Skins"},"Champions",22,126,180);
  var find=Box("",610,130,243);var count=L("",482,124,125,31,muted);
  var area=new Tile{Left=23,Top=170,Width=827,Height=447,BackColor=bg};
@@ -81,6 +80,7 @@ partial class Shelf {
  tabs[2].Text="Champions ("+Owned(a,false).Length+")";tabs[3].Text="Skins ("+Owned(a,true).Length+")";for(int i=0;i<4;i++)tabs[i].BackColor=i==mode.SelectedIndex?blue:edge;header.Text=a.Title();info.Text="Level "+a.N("level")+"      BE "+a.N("blue_essence")+"      RP "+a.N("rp")+"      "+Stats.Badge(a.Obj("penalty"));
  result.ForeColor=a.S("missing")==""?mint:gold;
  result.Text=a.N("checkedAt")==0?"Awaiting sync":(a.S("missing")==""?"Synced":"Partial · "+a.S("missing"))+"    /    "+Data.When(a.N("checkedAt"));
+ result.Text+=Dpm.Note(a);
  area.SuspendLayout();
  try{
  while(area.Controls.Count>0)area.Controls[0].Dispose();
@@ -114,7 +114,7 @@ partial class Shelf {
  rank.Controls.Add(L(division.Trim(),120,31,255,36,Hue(q),17,true));
  rank.Controls.Add(L(q.Tier()>0?q.N("lp")+" LP":"—",121,66,100,26,ink,12,true));
  rank.Controls.Add(L(Stats.Delta(a,key).Length<=1?"":Stats.Delta(a,key)+" today",221,67,156,24,mint,9,true));
- rank.Controls.Add(L(q.N("wins",-1)<0?"No season record":q.N("wins")+"W   "+q.N("losses")+"L    ·    "+q.S("winrate")+" WR",121,98,253,23,ink,10));
+ rank.Controls.Add(L(q.N("wins",-1)<0?"No season record":(q.N("wins")+q.N("losses"))+" games · "+q.N("wins")+"W "+q.N("losses")+"L · "+q.S("winrate")+" WR",121,98,253,23,ink,9));
  plot.Controls.Add(L("LP history",17,10,109,26,ink,11,true));
  var peak=L(best==null?"":"Peak   "+best.Rank(),127,12,241,24,muted,9);peak.TextAlign=ContentAlignment.MiddleRight;plot.Controls.Add(peak);
  var samples=hist.Skip(Math.Max(0,hist.Length-60)).ToArray();
@@ -178,6 +178,20 @@ partial class Shelf {
  }
 
  }finally{area.ResumeLayout(true);}
+ };
+ graphs.Click+=async(o,e)=>{
+ string id=a.S("riot_id");string url=Dpm.Url(id);if(url=="")return;
+ Visit(url);
+ if(!Dpm.Keys.Any(k=>Dpm.Need(a,k)))return;
+ graphs.Enabled=false;result.Text="Checking DPM.LOL…";
+ try{
+ var ranks=await Task.Run(()=>Dpm.Fetch(id));
+ if(!Data.Accounts.Contains(a)||!League.Same(id,a.S("riot_id")))return;
+ bool changed=Dpm.Merge(a,ranks);
+ if(changed){Data.Save();DrawCards();}
+ if(!f.IsDisposed){update();if(!changed&&Dpm.Keys.Any(k=>Dpm.Need(a,k)))result.Text="No new rank available from DPM.LOL. Saved data kept.";}
+ }catch{if(!f.IsDisposed)result.Text="Could not save DPM.LOL data.";}
+ finally{if(!f.IsDisposed)graphs.Enabled=true;}
  };
  sync.Click+=async(o,e)=>{sync.Enabled=false;sync.Text="Syncing…";long before=a.N("checkedAt");Sync(a,true);
  while(syncing&&!f.IsDisposed)await Task.Delay(150);

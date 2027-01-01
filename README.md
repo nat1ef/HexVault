@@ -1,15 +1,16 @@
-# HexVault 1.0.19
+# HexVault 1.0.20
 
 Developed by [nat1ef](https://github.com/nat1ef) · **Discord** `nat1ef` · [Support & Bug Reports](#support--bug-reports)
 
 **HexVault is a Windows account manager for League of Legends.** Switch between Riot accounts, compare Solo/Duo and Flex ranks, and see which accounts may lose LP to inactivity.
 
 - **Switch accounts** from a profile card or the tray menu. Sign out in League, then let HexVault sign in to the selected account or enter your credentials yourself.
+- **DPM.LOL** opens your public profile. If Solo or Flex is missing, initial and manual sync can send your public Riot ID to dpm.lol to look up that rank. DPM results are labeled, may be delayed and never replace client ranks (including Unranked), LP history or decay data. Click DPM.LOL to retry without signing in.
 - **Track ranked progress** with LP history, win rates, season goals and estimated decay reminders.
 - **Browse your collection** across profiles. Sync the active account to refresh champions, skins, Blue Essence and RP.
 - **Set up optional game actions** including Auto Accept, Auto Pick and a different ban for each role.
 
-**[Download HexVault for Windows x64](https://github.com/nat1ef/HexVault/releases/download/v1.0.19/HexVault-1.0.19-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/HexVault/releases/latest)
+**[Download HexVault for Windows x64](https://github.com/nat1ef/HexVault/releases/download/v1.0.20/HexVault-1.0.20-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/HexVault/releases/latest)
 
 Use the pencil to edit a profile. Solo and Flex each show a decay estimate when available. **Last sync** shows the local time of the latest sync, including partial results.
 
@@ -21,7 +22,7 @@ Use the left sidebar for **Accounts**, **Dashboard**, **Game Automation** and **
 
 ## Install in one step
 
-Run **HexVault-1.0.19-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
+Run **HexVault-1.0.20-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
 Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 
@@ -121,7 +122,7 @@ The C# app uses the local League client interface and Windows UI Automation. It 
 
 Windows Forms · C# · .NET Framework 4.8 · Inno Setup 6
 
-Run `build.ps1` in Windows PowerShell to compile, run the 51 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
+Run `build.ps1` in Windows PowerShell to compile, run the 57 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
 
 ## Credits
 

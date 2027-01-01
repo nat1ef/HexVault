@@ -21,28 +21,58 @@ jobs:
         run: |
           $dest = "$env:RUNNER_TEMP\HexVaultSmoke"
           if ((Test-Path $dest) -or (Test-Path "$env:LOCALAPPDATA\Programs\LoLHub")) {throw 'Expected clean machine'}
-          $setup = Start-Process out/HexVault-1.0.19-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dest`" /TASKS=`"!`" /LOG=`"$env:RUNNER_TEMP\setup.log`"" -Wait -PassThru
+          $setup = Start-Process out/HexVault-1.0.20-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dest`" /TASKS=`"!`" /LOG=`"$env:RUNNER_TEMP\setup.log`"" -Wait -PassThru
           if ($setup.ExitCode) {Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 18; throw 'Install failed'}
           if ((Get-FileHash "$dest\HexVault.exe").Hash -ne (Get-FileHash out/HexVault.exe).Hash) {throw 'Binary mismatch'}
           if (Test-Path "$dest\resources\app.asar") {throw 'Unexpected Electron archive'}
           $test = Start-Process "$dest\HexVault.exe" -ArgumentList '--self-test' -Wait -PassThru
-          if ($test.ExitCode -or @(Select-String '^PASS ' "$dest\tests.txt").Count -ne 51) {throw 'Installed tests failed'}
-          Write-Host 'PASS clean install and all 51 installed checks'
+          if ($test.ExitCode -or @(Select-String '^PASS ' "$dest\tests.txt").Count -ne 57) {throw 'Installed tests failed'}
+          Write-Host 'PASS clean install and all 57 installed checks'
+      - name: Verify live public DPM ranks and season records before publishing
+        shell: powershell
+        run: |
+          $type=[Reflection.Assembly]::LoadFrom((Resolve-Path out/HexVault.exe).Path).GetType('HexVault.Dpm')
+          $fetch=$type.GetMethod('Fetch',[Reflection.BindingFlags]'Static,NonPublic')
+          $seen=@{}
+          foreach($id in 'KeMoOoO#EUW','7656#EUW','Chromablaze#EUW','Bentonic#EUW','Hide on bush#KR1'){
+            $url=$type.GetMethod('Url',[Reflection.BindingFlags]'Static,NonPublic').Invoke($null,@($id))
+            $actual=$fetch.Invoke($null,@($id))
+            $html=(Invoke-WebRequest -UseBasicParsing -Uri $url -UserAgent 'HexVault/1.0.20' -TimeoutSec 15).Content
+            $plain=[Net.WebUtility]::HtmlDecode(($html -replace '(?is)<(script|style)\b[^>]*>.*?</\1>',' ' -replace '<[^>]*>',' ')) -replace '\s+',' '
+            Write-Host "Profile $id - $($plain.Substring(0,[Math]::Min(130,$plain.Length)))"
+            foreach($key in 'solo','flex'){
+              $pos=$plain.IndexOf("Ranked $key",[StringComparison]::OrdinalIgnoreCase)
+              if($pos -lt 0){continue}
+              $sample=$plain.Substring($pos,[Math]::Min(165,$plain.Length))
+              Write-Host "DPM $sample"
+              $q=$actual[$key]
+              if(!$q -or $q.wins -lt 0){continue}
+              $games=$q.wins+$q.losses
+              $rank=($q.rank_tier+' '+$q.rank_div).Trim()
+              Write-Host "HexVault $key $rank $($q.lp) LP $games games $($q.winrate) WR"
+              $normalized=$sample -replace '[,\s\-\u2013]',''
+              if(!$normalized.StartsWith("Ranked$key$rank$($q.lp)LP$($q.wins)W$($q.losses)L($($q.winrate))".Replace(' ',''),[StringComparison]::OrdinalIgnoreCase)){throw "DPM mismatch $key"}
+              if($games -gt 0){$seen[$key]=$true}
+            }
+            if($seen.Count -eq 2){break}
+            Start-Sleep 2
+          }
+          if($seen.Count -ne 2){throw 'Live comparison incomplete'}
       - name: Publish installer and verify download
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $name='HexVault-1.0.19-Setup.exe'
-          gh release create v1.0.19 "out/$name" out/SHA256SUMS.txt --latest --target "$env:GITHUB_SHA" --title "HexVault 1.0.19" --notes-file RELEASE.md
+          $name='HexVault-1.0.20-Setup.exe'
+          gh release create v1.0.20 "out/$name" out/SHA256SUMS.txt --latest --target "$env:GITHUB_SHA" --title "HexVault 1.0.20" --notes-file RELEASE.md
           if ($LASTEXITCODE) {throw 'Release failed'}
-          gh release download v1.0.19 -p $name -p SHA256SUMS.txt -D verify
+          gh release download v1.0.20 -p $name -p SHA256SUMS.txt -D verify
           if ($LASTEXITCODE -or (Get-FileHash "verify/$name").Hash -ne (Get-FileHash "out/$name").Hash) {throw 'Download verification failed'}
-          gh release view v1.0.19 --json assets,url
+          gh release view v1.0.20 --json assets,url
           if ($LASTEXITCODE -or (Get-FileHash verify/SHA256SUMS.txt).Hash -ne (Get-FileHash out/SHA256SUMS.txt).Hash) {throw 'Checksum file verification failed'}
           Write-Host "Verified installer SHA-256 $((Get-FileHash "verify/$name").Hash)"
           foreach ($repo in @("nat1ef/HexVault","nat1ef/RiftShelf")) {
             $latest = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{"User-Agent"="HexVault-release-check"}
-            if ($latest.tag_name -ne "v1.0.19" -or $name -notin $latest.assets.name -or "SHA256SUMS.txt" -notin $latest.assets.name) {throw "Latest release unavailable via $repo"}
+            if ($latest.tag_name -ne "v1.0.20" -or $name -notin $latest.assets.name -or "SHA256SUMS.txt" -notin $latest.assets.name) {throw "Latest release unavailable via $repo"}
             Write-Host "Verified latest release via $repo"
           }

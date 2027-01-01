@@ -14,6 +14,15 @@ static class Tests{
  string report=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"tests.txt");
  try{
  Data.Home=root;Data.Dir=Path.Combine(root,"Desktop");Data.Load();
+ Test(Dpm.Url("A B#EUW")=="https://dpm.lol/A%20B-EUW","DPM profile URL");
+ Test(Dpm.Url("private-login")==""&&Dpm.Url("a#b#c")=="","DPM requires public ID");
+ var html="<title>A B#EUW - DPM.LOL</title><b>Ranked Solo</b>DIAMOND II - 75 LP 448W - 371L (55%) Peak Master 500 LP <div>Ranked Flex</div> MASTER - 235 LP";
+ var ext=Dpm.Parse(html,"A B#EUW");
+ Test(ext.Obj("solo").N("lp")==75&&ext.Obj("solo").N("wins")==448&&ext.Obj("flex").N("lp")==235,"DPM split queues");
+ Test(Dpm.Parse(html,"Other#EUW").Count==0,"DPM reject wrong account");
+ Test(Dpm.Parse("<title>A B#EUW - DPM.LOL</title>Ranked Solo Unranked Peak GOLD II - 25 LP","A B#EUW").Count==0,"DPM ignore peak");
+ var saved=new D{{"solo",new D{{"rank_tier","UNRANKED"}}}};
+ Test(Dpm.Merge(saved,ext)&&saved.Obj("solo").Tier()==0&&saved.Obj("flex").S("source")=="DPM"&&!saved.ContainsKey("flexHistory"),"DPM preserve client and history");
  Test(League.Balance(0,"RP")==0,"zero wallet");
  Test(League.Balance(new D{{"lol_blue_essence",540}},"LOL_BLUE_ESSENCE")==540,"BE currency key");
  Test(League.Balance(new D{{"balance",111}},"RP")==111,"single currency balance");
