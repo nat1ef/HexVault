@@ -24,7 +24,7 @@ namespace HexVault {partial class Shelf {
  var skins="104002 Jailbreak Graves,120005 Elderwood Hecarim,122015 God-King Darius,131011 Diana • 011,131012 Diana • 012,164002 Coven Camille,23004 Demonblade Tryndamere,38001 Festival Kassadin,62003 Jade Dragon Wukong,75054 Nasus • 054".Split(',');
  Func<string,D> row=v=>new D{{"id",int.Parse(v.Split(' ')[0])},{"name",v.Substring(v.IndexOf(' ')+1)}};
  foreach(string n in new[]{"Sunrise#SKY","Riverbank#RVR","Bluejay#WING"}){
- Data.Accounts.Add(new D{{"id",n},{"riot_id",n},{"server","EUW1"},{"level",170-i*30},{"category",new[]{"Main","Practice","Competitive"}[i]},{"favorite",i==0},{"solo",new D{{"rank_tier",new[]{"MASTER","DIAMOND","EMERALD"}[i]},{"rank_div",i==0?"":"II"},{"lp",142-i*60},{"wins",65},{"losses",45},{"winrate","59%"},{"decay_days",10-i*7},{"at",Data.Now}}},{"flex",new D{{"rank_tier","PLATINUM"},{"rank_div","I"},{"lp",47}}},{"champions",champs.Select(row).ToArray()},{"skins",skins.Select(row).ToArray()}});i++;}
+ Data.Accounts.Add(new D{{"id",n},{"riot_id",n},{"server","EUW1"},{"level",170-i*30},{"category",new[]{"Main","Practice","Competitive"}[i]},{"favorite",i==0},{"solo",new D{{"rank_tier",new[]{"MASTER","DIAMOND","EMERALD"}[i]},{"rank_div",i==0?"":"II"},{"lp",142-i*60},{"wins",65},{"losses",45},{"winrate","59%"},{"decay_days",10-i*7},{"at",Data.Now}}},{"checkedAt",Data.Now-i*3600000},{"flex",new D{{"at",Data.Now},{"decay_days",19},{"rank_tier",i==0?"DIAMOND":"PLATINUM"},{"rank_div","I"},{"lp",47}}},{"champions",champs.Select(row).ToArray()},{"skins",skins.Select(row).ToArray()}});i++;}
  Data.Pref["noUpdates"]=true;Data.Pref["roleBans"]=new D{{Stats.Roles[0],"Jax"},{Stats.Roles[3],"Twitch"},{Stats.Roles[1],"Off"}};Data.Pref["banChamp"]="Yasuo";
  using(var s=new Shelf()){
  System.Threading.Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.InvariantCulture;s.Opacity=0;s.ShowInTaskbar=false;s.FormBorderStyle=FormBorderStyle.None;s.MinimumSize=Size.Empty;s.ClientSize=new Size(1210,500);s.active="Sunrise#SKY";s.Show();s.timer.Stop();s.RefreshGroups();s.connection.Text=ClientStatus(true,s.active,"None");s.status.Text="Select a profile to view your inventory and match history.";Snapshot(s,"profiles");
@@ -33,7 +33,11 @@ namespace HexVault {partial class Shelf {
  s.ClientSize=new Size(914,564);s.Settings();if(!((Panel)s.pages.Peek().Parent).AutoScroll)throw new Exception("Invalid scroll");s.pages.Peek().Close();Application.DoEvents();
  s.ClientSize=new Size(1210,735);s.DrawCards();s.Edit(null);shot("add-account");
  Data.Accounts[0]["protected"]=Data.Seal("fixture-only");
- s.Edit(Data.Accounts[0]);
+ s.refreshTray();s.refreshTray();
+ var items=tray.ContextMenuStrip.Items;
+ var choices=((ToolStripMenuItem)items[1]).DropDownItems;
+ if(choices.Count!=Data.Accounts.Count||choices.Cast<ToolStripMenuItem>().Count(x=>x.Checked&&!x.Enabled)!=1||((ToolStripMenuItem)items[2]).DropDownItems.Count!=5)throw new Exception("Tray menu failed");
+ s.cards.Controls.Cast<Control>().SelectMany(c=>c.Controls.OfType<Button>()).First(b=>b.AccessibleName=="Edit Sunrise#SKY").PerformClick();
  var edit=s.pages.Peek();
  var view=edit.Controls.OfType<Button>().First(b=>b.Text=="View");
  view.PerformClick();

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Linq;
@@ -9,11 +9,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("1.0.18.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.19.0")]
 [assembly:System.Reflection.AssemblyProduct("HexVault")]
 namespace HexVault {
 partial class Shelf:Form {
- const string Version="1.0.18";
+ const string Version="1.0.19";
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool SetProcessDPIAware();
  [System.Runtime.InteropServices.DllImport("shell32.dll")]static extern int SetCurrentProcessExplicitAppUserModelID(string app);
  static NotifyIcon tray; static Shelf window;
@@ -41,7 +41,7 @@ partial class Shelf:Form {
  Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
  logo=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Data.Load();
- tray=new NotifyIcon{Icon=logo,Text="HexVault 1.0.18",Visible=true};
+ tray=new NotifyIcon{Icon=logo,Text="HexVault 1.0.19",Visible=true};
  if(silent){CheckDays();Thread.Sleep(4000);return 0;}
  if(!File.Exists(Data.FileName)&&Data.Legacy()!=null){
  var input=Data.Legacy();
@@ -128,7 +128,7 @@ partial class Shelf:Form {
  owner.WheelCards(delta);return true;
  }
  }
- Label status,connection,summary;
+ Label status,summary; ClientPanel connection;
  Button syncNow,playNow;
  string syncCaption="Sync Data";
  Color syncColor;
@@ -169,7 +169,7 @@ partial class Shelf:Form {
  get{var cp=base.CreateParams;cp.ExStyle|=0x02000000;return cp;}}
  Shelf(){
  DoubleBuffered=true;
- Text="HexVault 1.0.18   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
+ Text="HexVault 1.0.19   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
  ClientSize=new Size(1210,790);MinimumSize=new Size(910,560);StartPosition=FormStartPosition.CenterScreen;
  Navigation();
  var top=new Tile{Left=184,Width=ClientSize.Width-184,Height=136,Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top,BackColor=bg};Controls.Add(top);
@@ -211,7 +211,7 @@ partial class Shelf:Form {
  SizeChanged+=(o,e)=>{resizeDelay.Stop();if(WindowState!=FormWindowState.Minimized)resizeDelay.Start();};
  Disposed+=(o,e)=>resizeDelay.Dispose();
  tray.DoubleClick+=(o,e)=>Restore();tray.BalloonTipClicked+=(o,e)=>Restore();
- var menu=new ContextMenuStrip();menu.Items.Add("Open HexVault",null,(o,e)=>Restore());menu.Items.Add("Sync active account",null,(o,e)=>Sync(null,true));menu.Items.Add("Exit",null,(o,e)=>{exiting=true;Close();});tray.ContextMenuStrip=menu;
+ SetupTrayMenu();
  FormClosing+=(o,e)=>{if(!exiting&&e.CloseReason==CloseReason.UserClosing&&Data.Pref.B("tray")){e.Cancel=true;Hide();}else{attempt++;timer.Stop();}};
  timer.Tick+=(o,e)=>Poll();Shown+=(o,e)=>{RefreshGroups();
 #if !DEMO
@@ -262,7 +262,7 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  foreach(var a in rows)next.Add(Card(a,width,k));
  if(rows.Length==0)next.Add(L(Data.Accounts.Count==0?"Add an account or import your previous profiles from Settings.":"No profiles match these filters.",0,0,720,92,muted,13));
  var old=cards.Controls.Cast<Control>().ToArray();
- cards.SuspendLayout();cards.Height=Math.Max(130,16+((rows.Length+cols-1)/cols)*(compact.Checked?216:296));cards.Controls.Clear();cards.Controls.AddRange(next.ToArray());
+ cards.SuspendLayout();cards.Height=Math.Max(130,16+((rows.Length+cols-1)/cols)*(compact.Checked?252:296));cards.Controls.Clear();cards.Controls.AddRange(next.ToArray());
  cards.ResumeLayout(true);ScrollCards(scroll);
  foreach(var view in old)view.Dispose();
  }
@@ -316,7 +316,7 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  using(var shade=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0,0,w,h),Color.FromArgb(175,11,20,34),Color.Transparent,0f))g.FillRectangle(shade,0,0,w,h);
  }return image;}
  Panel Card(D a,int w,string key){
- var q=a.Obj(key);bool small=compact.Checked,live=League.Same(active,a.S("riot_id"));int h=small?202:282;
+ var q=a.Obj(key);bool small=compact.Checked,live=League.Same(active,a.S("riot_id"));int h=small?238:282;
  var p=new Tile{Width=w,Height=h,BackColor=panel,Margin=new Padding(7),Cursor=Cursors.Hand};
  Round(p,CardRadius);
  var art=Art(a,w,h)??Landscape(w,h,Hue(q),a.Title().Length);p.BackgroundImage=art;p.Disposed+=(o,e)=>{if(art!=null)art.Dispose();};
@@ -330,48 +330,57 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  float bw=emblem.Width*zoom,bh=emblem.Height*zoom;
  g.PixelOffsetMode=System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;g.DrawImage(emblem,36-bw/2,33-bh/2,bw,bh);}
   };
- p.Controls.Add(L(a.Title(),69,10,w-112,25,ink,12,true));
- p.Controls.Add(L("Lvl "+a.N("level"),70,35,69,20,gold,9,true));
- p.Controls.Add(L(a.S("server")+(live?"   LIVE":""),138,35,w-145,20,live?mint:muted,9));
- var star=B(a.B("favorite")?"★":"☆",w-38,10,28,()=>{a["favorite"]=!a.B("favorite");Data.Save();DrawCards();});star.ForeColor=gold;star.BackColor=Color.Transparent;p.Controls.Add(star);
  string tier=q.Tier()<1?(q==null?"Awaiting sync":"UNRANKED"):(q.S("rank_tier")+" "+q.S("rank_div")).Trim();
- p.Controls.Add(L(tier,15,58,w-28,28,accent,14,true));
- var lp=L(q.N("lp")+" LP",17,89,61,21,ink,9,true);lp.BackColor=C("263244");lp.TextAlign=ContentAlignment.MiddleCenter;Round(lp,5);p.Controls.Add(lp);
- string record=q.N("wins",-1)<0?"":q.S("winrate")+" WR · "+q.N("wins")+"W "+q.N("losses")+"L";
- p.Controls.Add(L(record,85,87,w-94,24,mint,9,true));
  string warning=Stats.Badge(a.Obj("penalty"));
-
-
- var tip=new ToolTip();var hint=(a.S("category")+"  "+a.S("note")).Trim();if(hint.Length>0)tip.SetToolTip(p,hint);p.Disposed+=(o,e)=>tip.Dispose();
+ string other=key=="solo"?"flex":"solo",mode=key=="solo"?"Solo":"Flex",alt=key=="solo"?"Flex":"Solo";
+ var secondary=a.Obj(other);long now=Data.Now;
+ int days=Stats.Days(q,now),days2=Stats.Days(secondary,now);
+ string record=q.N("wins",-1)<0?"":q.S("winrate")+" WR · "+q.N("wins")+"W "+q.N("losses")+"L";
+ string stamp=SyncStamp(a.N("checkedAt"));
+ string delta=Stats.Delta(a,key),lastGame=Data.When(a.A("recent").FirstOrDefault().N("time"));
+ string hint=String.Join("\n",new[]{a.Title(),a.S("category"),a.S("note"),mode+" · "+q.Rank(),record,days<0?"":mode+" decay · ~"+days+" days",alt+" · "+secondary.Rank(),days2<0?"":alt+" decay · ~"+days2+" days","Last game · "+lastGame,"Last sync · "+stamp,a.S("missing")==""?"":"Missing · "+a.S("missing"),warning}.Where(t=>t!=""));
+ var tip=new ToolTip{AutoPopDelay=12000};tip.SetToolTip(p,hint);p.Disposed+=(o,e)=>tip.Dispose();
+ var edit=B("",w-45,13,30,()=>Edit(a));edit.Height=30;edit.AccessibleName="Edit "+a.Title();edit.BackColor=C("192638");
+ ((SoftButton)edit).DrawIcon=g=>{g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+ using(var pen=new Pen(C("D3E1F7"),3.6f)){g.DrawLine(pen,11,19,19,11);g.DrawLine(pen,20,10,21,9);}
+ using(var brush=new SolidBrush(C("D3E1F7")))g.FillPolygon(brush,new[]{new Point(8,22),new Point(9,19),new Point(11,21)});};
+ tip.SetToolTip(edit,"Edit account");p.Controls.Add(edit);
+ var star=B(a.B("favorite")?"★":"☆",w-76,13,28,()=>{a["favorite"]=!a.B("favorite");Data.Save();DrawCards();});star.Height=30;star.Font=Face(12);star.ForeColor=gold;star.BackColor=Color.Transparent;tip.SetToolTip(star,a.B("favorite")?"Remove favorite":"Add favorite");p.Controls.Add(star);
+ using(var g=Graphics.FromImage(art)){
+ g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+ using(var shade=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0,0,w,h),Color.FromArgb(65,7,15,28),Color.FromArgb(201,12,22,38),90f))g.FillRectangle(shade,0,0,w,h);
+ CardText(g,a.Title(),65,9,w-140,25,ink,small?10:11.5f,true);
+ Chip(g,"Lvl "+a.N("level"),66,37,60,20,gold,C("403627"));
+ CardText(g,a.S("server")+(live?"  LIVE":""),130,36,w-145,22,live?mint:muted,8.5f,true);
+ int y=small?61:65;
+ CardText(g,tier,14,y,w-86,28,q.Tier()<1?muted:accent,small?12:14,true);
+ CardText(g,mode.ToUpperInvariant(),w-77,y,60,28,muted,8.5f,true,TextFormatFlags.Right);
+ y+=small?29:34;
+ int badgeW=Math.Min(76,(w-41)/3);
+ Chip(g,q.Tier()<1?"— LP":q.N("lp")+" LP",16,y,badgeW,25,ink,C("27364B"));
+ Chip(g,record==""?"— WR":q.S("winrate")+" WR",22+badgeW,y,badgeW,25,record==""?muted:mint,C("15393C"));
+ int dx=28+badgeW*2;
+ if(days>=0)DecayChip(g,days,dx,y,w-dx-16);
+ else if(record!="")CardText(g,q.N("wins")+"W "+q.N("losses")+"L",dx-2,y,w-dx-11,25,muted,8.5f,true,TextFormatFlags.Right);
+ y+=small?31:38;
+ if(!small)using(var line=new Pen(Color.FromArgb(46,156,182,213)))g.DrawLine(line,17,y-6,w-17,y-6);
+ int dw=days2<0?0:Math.Min(94,w/3);
+ CardText(g,alt,14,y,37,25,muted,9,true);
+ CardText(g,secondary.Rank(),50,y,w-63-dw,25,secondary.Tier()>0?Hue(secondary):muted,small?8:9,true);
+ if(days2>=0)DecayChip(g,days2,w-dw-16,y,dw);
  if(!small){
- p.Controls.Add(L(Stats.Delta(a,key).Length<=1?"":Stats.Delta(a,key)+" today",15,112,w-25,20,muted,9));
- int y=133;
- foreach(string k in new[]{"solo","flex"}){var v=a.Obj(k);int days=Stats.Days(v,Data.Now);
- if(days>=0){p.Controls.Add(L((k=="solo"?"Solo":"Flex")+" decay · ~"+days+"d · "+Data.When(v.N("at")),15,y,w-32,20,days<=1?red:days<=7?gold:mint,9,true));y+=20;}}
- p.Controls.Add(L((key=="solo"?"Flex   ":"Solo   ")+a.Obj(key=="solo"?"flex":"solo").Rank(),15,y,w-32,20,ink,9));
- p.Controls.Add(L(warning!=""?warning:"Last game · "+Data.When(a.A("recent").FirstOrDefault().N("time")),15,y+20,w-32,21,warning!=""?red:ink,9,true));
- }else p.Controls.Add(L(warning!=""?warning:Stats.Delta(a,key).Length<=1?"":Stats.Delta(a,key)+" today",15,115,w-80,20,warning!=""?red:ink,9));
+ string detail=delta=="—"?"Last game · "+lastGame:delta+" today";
+ CardText(g,warning!=""?warning:detail,14,167,w-28,21,warning!=""?red:muted,9,true);
+ if(warning==""&&delta!="—"&&days>=0&&record!="")CardText(g,q.N("wins")+"W  "+q.N("losses")+"L",w/2,167,w/2-14,21,muted,9,false,TextFormatFlags.Right);
+ }
+ CardText(g,small&&warning!=""?warning:"Last sync · "+stamp,14,h-88,w-28,23,small&&warning!=""?red:a.S("missing")==""?muted:gold,8.5f,false);
+ }
  EventHandler show=(o,e)=>{if(editing)Edit(a);else Details(a);};p.Click+=show;
- // Flatten static text once. Only interactive buttons need window handles.
- p.AccessibleName=a.Title()+" "+tier+" "+record+" "+warning;
- using(var surface=Graphics.FromImage(art)){
- foreach(var lab in p.Controls.OfType<Label>().ToArray()){
- var bounds=lab.Bounds;
- var flags=TextFormatFlags.SingleLine|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPrefix|TextFormatFlags.EndEllipsis;
- if(lab==lp){
- surface.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
- surface.TranslateTransform(bounds.X,bounds.Y);
- using(var badgePath=Curve(bounds.Width,bounds.Height,5))
- using(var fill=new SolidBrush(lab.BackColor))surface.FillPath(fill,badgePath);
- surface.ResetTransform();flags|=TextFormatFlags.HorizontalCenter;
- }
- TextRenderer.DrawText(surface,lab.Text,lab.Font,bounds,lab.ForeColor,flags);
- lab.Dispose();
- }
- }
+ p.AccessibleName=hint.Replace("\n"," ");
  if(editing){p.Controls.Add(B("EDIT",15,h-56,w/2-20,()=>Edit(a),true));var del=B("DELETE",w/2+5,h-56,w/2-20,()=>{if(Confirm("Remove "+a.Title()+" from HexVault?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();}});del.BackColor=C("93364A");p.Controls.Add(del);return p;}
  var login=B(waitingForLogout==a?"Cancel switch":live?"Sync Data":"LOGIN",16,h-58,w-32,()=>{if(waitingForLogout==a)Login(a);else if(live)Sync(a,true);else Login(a);},true);
  if(live){login.Name="liveSync";PaintSync(login,true);}login.Height=42;Round(login,FieldRadius); p.Controls.Add(login);return p;
  }
 }
 }
+

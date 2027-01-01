@@ -1,17 +1,19 @@
-# HexVault 1.0.18
+# HexVault 1.0.19
 
 Developed by [nat1ef](https://github.com/nat1ef) · **Discord** `nat1ef` · [Support & Bug Reports](#support--bug-reports)
 
 **HexVault is a Windows account manager for League of Legends.** Switch between Riot accounts, compare Solo/Duo and Flex ranks, and see which accounts may lose LP to inactivity.
 
-- **Switch accounts** from a profile card. Sign out in League, then let HexVault sign in to the selected account or enter your credentials yourself.
+- **Switch accounts** from a profile card or the tray menu. Sign out in League, then let HexVault sign in to the selected account or enter your credentials yourself.
 - **Track ranked progress** with LP history, win rates, season goals and estimated decay reminders.
 - **Browse your collection** across profiles. Sync the active account to refresh champions, skins, Blue Essence and RP.
 - **Set up optional game actions** including Auto Accept, Auto Pick and a different ban for each role.
 
-**[Download HexVault for Windows x64](https://github.com/nat1ef/RiftShelf/releases/download/v1.0.18/HexVault-1.0.18-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/RiftShelf/releases/latest)
+**[Download HexVault for Windows x64](https://github.com/nat1ef/HexVault/releases/download/v1.0.19/HexVault-1.0.19-Setup.exe)** · [Release notes and SHA-256](https://github.com/nat1ef/HexVault/releases/latest)
 
-![HexVault showing Solo ranks, LP, win rates and decay estimates for three fictional profiles](docs/profiles.png)
+Use the pencil to edit a profile. Solo and Flex each show a decay estimate when available. **Last sync** shows the local time of the latest sync, including partial results.
+
+![HexVault showing Solo and Flex ranks, LP, win rates and decay estimates for three fictional profiles](docs/profiles.png)
 
 Use the left sidebar for **Accounts**, **Dashboard**, **Game Automation** and **Settings**. Press **Esc** to close the current panel and return to the previous view.
 
@@ -19,7 +21,7 @@ Use the left sidebar for **Accounts**, **Dashboard**, **Game Automation** and **
 
 ## Install in one step
 
-Run **HexVault-1.0.18-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
+Run **HexVault-1.0.19-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8. The installer is unsigned and works offline. You do not need LoLHub, a separate patch or any build tools. Riot Client, League of Legends and a connection are required for live sync.
 
 Close previous versions from the tray first. Existing native profiles are loaded automatically. On a fresh installation, accept the optional import prompt if you want to copy detected local profiles. Keep your backups until you have checked all accounts.
 
@@ -84,7 +86,7 @@ Open **Game Automation**. In the example, Top uses Jax, Bot uses Twitch and Jung
 
 Check client paths, backup options and notification delivery without leaving the main window.
 
-**Start HexVault in the tray when I sign in to Windows** is optional. Save Settings to apply it to your Windows user. Double-click the tray icon to open the window. **Close to tray** controls what happens when you close the window.
+**Start HexVault in the tray when I sign in to Windows** is optional. Save Settings to apply it to your Windows user. Right-click the tray icon to switch accounts, toggle Auto Accept, Auto Pick or Auto Ban, or configure roles. Double-click the tray icon to open the window. **Close to tray** controls what happens when you close the window.
 
 ### Update HexVault
 

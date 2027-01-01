@@ -22,7 +22,7 @@ partial class Shelf {
  static string FetchSetup(string tag){
  if(!Newer(tag,Version))throw new InvalidDataException();
  string name="HexVault-"+tag.Substring(1)+"-Setup.exe";
- string url="https://github.com/nat1ef/RiftShelf/releases/download/"+tag+"/";
+ string url="https://github.com/nat1ef/HexVault/releases/download/"+tag+"/";
  var dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"HexVault","Updates",Guid.NewGuid().ToString("N"));
  Directory.CreateDirectory(dir);
  string path=Path.Combine(dir,name);
@@ -42,7 +42,7 @@ partial class Shelf {
  if(updating){if(explicitCheck)UpdateMessage("An update check is already in progress.");return;}
  updating=true;bool approved=false;
  try{
- var tag=await Task.Run(()=>{using(var web=ReleaseClient()){var r=(D)Data.Parse(web.DownloadString("https://api.github.com/repos/nat1ef/RiftShelf/releases/latest"));if(r==null||r.B("draft")||r.B("prerelease")||r.S("tag_name")=="")throw new InvalidDataException();return r.S("tag_name");}});
+ var tag=await Task.Run(()=>{using(var web=ReleaseClient()){var r=(D)Data.Parse(web.DownloadString("https://api.github.com/repos/nat1ef/HexVault/releases/latest"));if(r==null||r.B("draft")||r.B("prerelease")||r.S("tag_name")=="")throw new InvalidDataException();return r.S("tag_name");}});
  if(IsDisposed||exiting)return;
  if(!Newer(tag,Version)){if(explicitCheck)UpdateMessage("Up to date · "+Version);return;}
  if(!explicitCheck&&(!Visible||WindowState==FormWindowState.Minimized||logging||pending!=null||phase=="InProgress"||pages.Count>0)){

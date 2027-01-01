@@ -75,6 +75,7 @@ partial class Shelf {
   }
  }
  sealed class SoftButton:Button {
+  public Action<Graphics> DrawIcon;
   public int Radius=FieldRadius;
   public string Glyph;
   bool over,down;
@@ -109,6 +110,7 @@ partial class Shelf {
     }
    }
    var flags=TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix|TextFormatFlags.EndEllipsis;
+   if(DrawIcon!=null){DrawIcon(g);return;}
    if(Glyph!=null)using(var icon=new Font("Segoe MDL2 Assets",15,GraphicsUnit.Pixel))
     TextRenderer.DrawText(g,Glyph,icon,new Rectangle(8,0,24,Height),ForeColor,flags|TextFormatFlags.HorizontalCenter);
    TextRenderer.DrawText(g,Text.Replace("&&","&"),Font,Glyph==null?ClientRectangle:new Rectangle(35,0,Width-35,Height),Enabled?ForeColor:muted,flags|(Glyph==null?TextFormatFlags.HorizontalCenter:TextFormatFlags.Left));
@@ -145,9 +147,9 @@ partial class Shelf {
    b.Height=41;b.Glyph=icons[i];b.BackColor=i==0?C("193761"):side.BackColor;b.ForeColor=i==0?C("82BCFF"):C("BBC9DF");
    side.Controls.Add(b);
   }
-  connection=L("",18,side.Height-84,154,50,muted,9);connection.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;side.Controls.Add(connection);
+  connection=new ClientPanel{Left=10,Top=side.Height-106,Width=164,Height=66,BackColor=side.BackColor,Anchor=AnchorStyles.Bottom|AnchorStyles.Left};connection.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;side.Controls.Add(connection);
   var version=L("v"+Version,18,side.Height-32,144,22,C("8596AD"),8.5f);
-  version.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;side.Controls.Add(version);
+  version.TextAlign=ContentAlignment.MiddleCenter;version.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;side.Controls.Add(version);
  }
 }
 }
