@@ -103,7 +103,7 @@ partial class Shelf {
  if(!skin&&!large)raw=client.Call("/lol-game-data/assets/v1/champion-icons/"+c+".png");
  else{
  var champ=client.Read("/lol-game-data/assets/v1/champions/"+c+".json");
- var entry=champ.A("skins").FirstOrDefault(x=>x.N("id")== (skin?id:c*1000));
+ var entry=Splash.Find(champ,skin?id:c*1000);
  string asset=entry.S(large?"splashPath":"tilePath");
  if(asset.StartsWith("/lol-game-data/assets/",StringComparison.OrdinalIgnoreCase))raw=client.Call(asset);
  }}

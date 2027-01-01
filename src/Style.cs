@@ -18,7 +18,10 @@ partial class Shelf {
     int r=Math.Min(radius,Math.Min(frame.Width,frame.Height)/2);
     using(var path=Curve(frame.Width-1,frame.Height-1,r)){
      path.AddRectangle(new Rectangle(-1,-1,frame.Width+2,frame.Height+2));
-     if(parent.BackgroundImage==null){
+     if(parent is CardGrid&&parent.Parent!=null&&parent.Parent.BackgroundImage!=null){
+      g.SetClip(path,CombineMode.Intersect);
+      g.DrawImageUnscaled(parent.Parent.BackgroundImage,-frame.Left,-frame.Top-parent.Top);
+     }else if(parent.BackgroundImage==null){
       using(var fill=new SolidBrush(parent.BackColor))g.FillPath(fill,path);
      }else using(var texture=new TextureBrush(parent.BackgroundImage)){
       texture.TranslateTransform(-frame.Left,-frame.Top);

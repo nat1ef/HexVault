@@ -28,6 +28,12 @@ namespace HexVault {partial class Shelf {
  Data.Pref["noUpdates"]=true;Data.Pref["roleBans"]=new D{{Stats.Roles[0],"Jax"},{Stats.Roles[3],"Twitch"},{Stats.Roles[1],"Off"}};Data.Pref["banChamp"]="Yasuo";
  using(var s=new Shelf()){
  System.Threading.Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.InvariantCulture;s.Opacity=0;s.ShowInTaskbar=false;s.FormBorderStyle=FormBorderStyle.None;s.MinimumSize=Size.Empty;s.ClientSize=new Size(1210,500);s.active="Sunrise#SKY";s.Show();s.timer.Stop();s.RefreshGroups();s.connection.Text=ClientStatus(true,s.active,"None");s.status.Text="Select a profile to view your inventory and match history.";Snapshot(s,"profiles");
+ Data.Accounts[1]["server"]="EUN1";s.RefreshGroups();s.serverFilter.SelectedItem="EUN1";
+ if(s.shownRows.Length!=1||s.shownRows[0]!=Data.Accounts[1])throw new Exception("Server filtering");
+ s.search.Text="Sunrise";if(s.shownRows.Length!=0)throw new Exception("Combined search");
+ s.search.Clear();s.serverFilter.SelectedIndex=0;
+ if(s.shownRows.Length!=3)throw new Exception("All servers");
+ Data.Accounts[1]["server"]="EUW1";s.RefreshGroups();
  s.ClientSize=new Size(1210,735);
  Action<string> shot=key=>{if(s.pages.Count!=1||s.pages.Peek().TopLevel)throw new Exception("Navigation failed");Snapshot(s,key);s.pages.Peek().Close();Application.DoEvents();if(s.pages.Count!=0)throw new Exception("Back failed");};
  s.ClientSize=new Size(914,564);s.Settings();if(!((Panel)s.pages.Peek().Parent).AutoScroll)throw new Exception("Invalid scroll");s.pages.Peek().Close();Application.DoEvents();
@@ -48,6 +54,19 @@ namespace HexVault {partial class Shelf {
  var expand=edit.Controls.OfType<Button>().First(b=>b.Text=="More options");expand.PerformClick();
  if(edit.Height<500)throw new Exception("Options failed");expand.PerformClick();
  edit.Close();Application.DoEvents();
+ var folder=Directory.CreateDirectory(Path.Combine(Data.Dir,"Splash")).FullName;
+ File.WriteAllText(Path.Combine(folder,"0.json"),Data.Dump(champs.Select(row).ToArray()));
+ File.WriteAllText(Path.Combine(folder,"12.json"),Data.Dump(new D{{"skins",new[]{new D{{"id",12000},{"name","Alistar"}}}}}));
+ foreach(string size in new[]{"tile","big"})File.Copy(Path.Combine(Data.Dir,"Artwork","c12-"+size+".jpg"),Path.Combine(Data.Dir,"Artwork","s12000-"+size+".jpg"),true);
+ Data.Pref["wallSkin"]=12000;
+ s.Settings();var settings=s.pages.Peek();settings.Controls.OfType<Button>().First(x=>x.AccessibleName=="Splash art").PerformClick();
+ var gallery=s.pages.Peek();var apply=gallery.Controls.OfType<Button>().First(x=>x.Text=="Apply background");
+ var stopGallery=DateTime.UtcNow.AddSeconds(12);while(!apply.Enabled&&DateTime.UtcNow<stopGallery){Application.DoEvents();Thread.Sleep(20);}
+ if(!apply.Enabled)throw new Exception("Gallery load");
+ gallery.Controls.OfType<TextBox>().First().Text="Alistar";WaitForArt(s);Snapshot(s,"gallery");
+ apply.PerformClick();Application.DoEvents();settings.Close();Application.DoEvents();s.LoadWallpaper();
+ if(s.wallpaper==null)throw new Exception("Wallpaper persistence");
+ Snapshot(s,"background");
  s.ClientSize=new Size(914,420);s.DrawCards();
  if(s.Limit<1)throw new Exception("Expected scroll range");
  s.ScrollCards(0);
@@ -62,6 +81,7 @@ namespace HexVault {partial class Shelf {
  for(int flip=0;flip<10;flip++){s.compact.Checked=!s.compact.Checked;Application.DoEvents();if(s.cards.Top!=0)throw new Exception("Compact position");if(flip==0){watch.Stop();Snapshot(s,"compact");watch.Start();}}
  Console.WriteLine("Compact 10 flips ms "+watch.ElapsedMilliseconds);
  s.ScrollCards(10000);if(-s.cards.Top!=s.Limit)throw new Exception("Scroll boundary");
+ s.StoreWall(0,"",100,null);if(s.wallpaper!=null||s.viewport.BackgroundImage!=null)throw new Exception("Reset failed");
  s.ScrollCards(0);s.ClientSize=new Size(1210,735);s.DrawCards();
  for(int t=0;t<4;t++)Data.Accounts.Add(new D{{"id","Test"+t},{"riot_id","Test"+t+"#DEMO"}});
  s.Dashboard();

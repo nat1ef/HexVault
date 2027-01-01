@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Drawing;
@@ -195,7 +195,9 @@ partial class Shelf {
  var game=Field(d,"LeagueClient.exe",League.Game,102);
  var minimize=Check("Close to tray",Data.Pref.B("tray"),20,144,195);
  var updates=Check("Check for updates at launch",!Data.Pref.B("noUpdates"),234,144,314);
- var startup=Check("Start HexVault in the tray when I sign in to Windows",TrayStartup(),20,175,526);
+ var startup=Check("Start in tray with Windows",TrayStartup(),234,175,314);
+ var toTray=Check("Minimize to tray",Splash.Minimize,20,175,206);d.Controls.Add(toTray);
+ var artButton=B(Data.Pref.N("wallSkin")>0?"Change splash art":"Choose splash art",20,502,210,()=>Gallery(d));artButton.AccessibleName="Splash art";d.Controls.Add(artButton);
  d.Controls.AddRange(new Control[]{minimize,updates,startup});
  d.Controls.Add(B("Export accounts",20,217,166,()=>Backup(true)));d.Controls.Add(B("Import backup",197,217,164,()=>Backup(false)));
  d.Controls.Add(B("Open data folder",372,217,159,()=>Visit(Data.Dir)));
@@ -207,7 +209,7 @@ partial class Shelf {
  if(Confirm("Copy profiles from "+dir+"?")){Data.Migrate(dir);foreach(var k in new[]{"autoAccept","autoPick","autoBan"})Data.Pref[k]=false;Data.Save();League.Locate();RefreshGroups();d.Close();}}));
  d.Controls.Add(L("Use Open data folder to find your local profiles.\nHourly reminders can be changed by rerunning Setup. Keep the Desktop folder and any exported files private.",20,365,515,58,muted,9));
  d.Controls.Add(L("HexVault is independent and is not endorsed by Riot Games. League of Legends is a trademark of Riot Games, Inc.",20,434,515,52,muted,9));
- d.Controls.Add(B("Save settings",358,502,174,()=>{if(startup.Checked!=TrayStartup()&&!SetTrayStartup(startup.Checked))return;Data.Pref["tray"]=minimize.Checked;Data.Pref["noUpdates"]=!updates.Checked;Data.Pref["riotPath"]=riot.Text.Trim();Data.Pref["lolPath"]=game.Text.Trim();Data.Save();League.Locate();d.Close();},true));Present(d);}
+ d.Controls.Add(B("Save settings",358,502,174,()=>{if(startup.Checked!=TrayStartup()&&!SetTrayStartup(startup.Checked))return;Data.Pref["minimizeTray"]=toTray.Checked;Data.Pref["tray"]=minimize.Checked;Data.Pref["noUpdates"]=!updates.Checked;Data.Pref["riotPath"]=riot.Text.Trim();Data.Pref["lolPath"]=game.Text.Trim();Data.Save();League.Locate();d.Close();},true));Present(d);}
  }
 }
 }

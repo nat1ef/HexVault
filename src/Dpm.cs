@@ -17,10 +17,23 @@ static class Dpm {
 }
 static class PublicRanks {
  internal static readonly string[] Keys={"solo","flex"};
- internal static string Url(string id,string server){
+ internal static string Region(string server){
  int i=Array.IndexOf("EUW1 EUN1 NA1 KR TR1 BR1 JP1 LA1 LA2 OC1 RU ME1 SG2 TW2 VN2".Split(' '),server.ToUpperInvariant());
- if(i<0||!Regex.IsMatch(id,@"^[^#/?\\\p{C}]{1,32}#[\p{L}\d]{2,5}$")||Dpm.Url(id)=="")return "";
- return "https://op.gg/lol/summoners/"+"euw eune na kr tr br jp lan las oce ru me sg tw vn".Split(' ')[i]+"/"+Uri.EscapeDataString(id.Replace('#','-'));
+ return i<0?"":"euw eune na kr tr br jp lan las oce ru me sg tw vn".Split(' ')[i];
+ }
+ internal static string Url(string id,string server){
+ string region=Region(server);
+ if(region==""||!Regex.IsMatch(id,@"^[^#/?\\\p{C}]{1,32}#[\p{L}\d]{2,5}$")||Dpm.Url(id)=="")return "";
+ return "https://op.gg/lol/summoners/"+region+"/"+Uri.EscapeDataString(id.Replace('#','-'));
+ }
+ internal static string[] Multi(D[] rows){
+ var links=new System.Collections.Generic.List<string>();
+ foreach(var group in rows.Where(a=>Url(a.S("riot_id"),a.S("server"))!="").GroupBy(a=>Region(a.S("server")))){
+ var names=group.Select(a=>a.S("riot_id")).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+ for(int i=0;i<names.Length;i+=5)
+ links.Add("https://op.gg/lol/multisearch/"+group.Key+"?summoners="+Uri.EscapeDataString(String.Join(", ",names.Skip(i).Take(5))));
+ }
+ return links.ToArray();
  }
  internal static bool Need(D a,string key){
  var q=a.Obj(key);
@@ -50,7 +63,7 @@ static class PublicRanks {
  internal static D Fetch(string id,string server){
  string url=Url(id,server);if(url=="")return new D();
  var req=(HttpWebRequest)WebRequest.Create(url);
- req.UserAgent="HexVault/1.0.20";req.Timeout=12000;req.ReadWriteTimeout=8000;
+ req.UserAgent="HexVault/1.0.21";req.Timeout=12000;req.ReadWriteTimeout=8000;
  req.AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate;
  using(var response=req.GetResponse())
  using(var reader=new StreamReader(response.GetResponseStream(),Encoding.UTF8)){

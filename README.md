@@ -7,6 +7,7 @@ Developed by [nat1ef](https://github.com/nat1ef) · **Discord** `nat1ef` · [Sup
 **HexVault is a Windows account manager for League of Legends.** Switch between Riot accounts, compare Solo/Duo and Flex ranks, and see which accounts may lose LP to inactivity.
 
 - **Switch accounts** from a profile card or the tray menu. Sign out in League, then let HexVault sign in to the selected account or enter your credentials yourself.
+- Choose **All servers** or a specific server beside Search. **Multi OP.GG** opens the filtered profiles in your browser, grouped by server in sets of up to five. Only public Riot IDs and regions are included.
 - **Sync Ranks** checks all saved profiles with missing Solo or Flex ranks. Use the pencil to set a public Riot ID (Name#Tag) and server if needed. Confirm once to send those IDs and regions to OP.GG. No account login is needed. Ranks, LP, wins, losses, games and win rate reflect the latest available public snapshot and can be delayed. Unavailable entries stay unchanged. League data takes priority, including Unranked.
 - **DPM.LOL** opens the selected public profile in your browser.
 - **Track ranked progress** with LP history, win rates, season goals and estimated decay reminders.
@@ -90,13 +91,21 @@ Open **Game Automation**. In the example, Top uses Jax, Bot uses Twitch and Jung
 
 Check client paths, backup options and notification delivery without leaving the main window.
 
-**Start HexVault in the tray when I sign in to Windows** is optional. Save Settings to apply it to your Windows user. Right-click the tray icon to switch accounts, toggle Auto Accept, Auto Pick or Auto Ban, or configure roles. Double-click the tray icon to open the window. **Close to tray** controls what happens when you close the window.
+**Minimize to tray** is enabled by default. **Start in tray with Windows** is optional. Save Settings to apply it to your Windows user. Right-click the tray icon to switch accounts, toggle Auto Accept, Auto Pick or Auto Ban, or configure roles. Double-click the tray icon to open the window. **Close to tray** controls what happens when you close the window.
 
 ### Update HexVault
 
 **Check for updates at launch** compares the latest GitHub release with your version and asks before downloading the installer.
 
 On approval, HexVault verifies the file against SHA256SUMS.txt from the same release, closes and opens Setup. Complete Setup to finish updating. The checksum detects corruption, but the installer is unsigned. When hidden in the tray, use **Settings → Check updates** to start the update.
+
+### Account background
+
+Open **Settings → Choose splash art**. Search for a champion, select a skin and choose Bright, Balanced or Dark. **Apply background** saves a local copy. **Reset** restores the plain background. Account cards keep their own League artwork. The gallery reads the League catalog or uses CommunityDragon when League is offline. The first lookup needs the client or an internet connection.
+
+![Champion search and splash preview](docs/gallery.png)
+
+![Accounts with a custom background](docs/background.png)
 
 ![Settings and data management](docs/settings.png)
 
@@ -125,7 +134,7 @@ The C# app uses the local League client interface and Windows UI Automation. It 
 
 Windows Forms · C# · .NET Framework 4.8 · Inno Setup 6
 
-Run `build.ps1` in Windows PowerShell to compile, run the 57 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
+Run `build.ps1` in Windows PowerShell to compile, run the 63 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
 
 ## Credits
 

@@ -102,11 +102,9 @@ class League {
  if(id==0)return new D{{"id",0}};
  if(old.N("id")==id&&old.S("image")!="")return old;
  var info=Read("/lol-game-data/assets/v1/champions/"+(id/1000)+".json");
- var skin=info.A("skins").FirstOrDefault(x=>x.N("id")==id||x.A("chromas").Any(y=>y.N("id")==id));
- string asset=skin.S("splashPath");if(asset=="")asset=skin.S("uncenteredSplashPath");
- if(!asset.StartsWith("/lol-game-data/assets/",StringComparison.OrdinalIgnoreCase)||asset.Contains(".."))return null;
- string img=ImageData(Call(asset),840);
- return img==""?null:new D{{"id",id},{"image",img}};
+ var skin=Splash.Find(info,id);
+ if(skin==null)skin=Splash.Find(Splash.Catalog(null,id/1000) as D,id);
+ string img=ImageData(Splash.Picture(this,skin),840); return img==""?null:new D{{"id",id},{"image",img}};
  }
  // Runs only in the worker that reads the snapshot. The final identity check
  // still applies when a session changes during startup.
