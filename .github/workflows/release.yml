@@ -28,36 +28,39 @@ jobs:
           $test = Start-Process "$dest\HexVault.exe" -ArgumentList '--self-test' -Wait -PassThru
           if ($test.ExitCode -or @(Select-String '^PASS ' "$dest\tests.txt").Count -ne 57) {throw 'Installed tests failed'}
           Write-Host 'PASS clean install and all 57 installed checks'
-      - name: Verify live public DPM ranks and season records before publishing
+      - name: Verify live public OP.GG ranks and records before publishing
         shell: powershell
         run: |
-          $type=[Reflection.Assembly]::LoadFrom((Resolve-Path out/HexVault.exe).Path).GetType('HexVault.Dpm')
+          $type=[Reflection.Assembly]::LoadFrom((Resolve-Path out/HexVault.exe).Path).GetType('HexVault.PublicRanks')
           $fetch=$type.GetMethod('Fetch',[Reflection.BindingFlags]'Static,NonPublic')
           $seen=@{}
-          foreach($id in 'KeMoOoO#EUW','7656#EUW','Chromablaze#EUW','Bentonic#EUW','Hide on bush#KR1'){
-            $url=$type.GetMethod('Url',[Reflection.BindingFlags]'Static,NonPublic').Invoke($null,@($id))
-            $actual=$fetch.Invoke($null,@($id))
-            $html=(Invoke-WebRequest -UseBasicParsing -Uri $url -UserAgent 'HexVault/1.0.20' -TimeoutSec 15).Content
+          $profiles=0
+          foreach($id in 'KeMoOoO#EUW','Bentonic#EUW','Nerois#EUW','Chromablaze#EUW'){
+            $url=$type.GetMethod('Url',[Reflection.BindingFlags]'Static,NonPublic').Invoke($null,@($id,'EUW1'))
+            $actual=$fetch.Invoke($null,@($id,'EUW1'))
+            $html=(Invoke-WebRequest -UseBasicParsing -Uri $url -UserAgent 'HexVault/1.0.20' -TimeoutSec 20).Content
             $plain=[Net.WebUtility]::HtmlDecode(($html -replace '(?is)<(script|style)\b[^>]*>.*?</\1>',' ' -replace '<[^>]*>',' ')) -replace '\s+',' '
             Write-Host "Profile $id - $($plain.Substring(0,[Math]::Min(130,$plain.Length)))"
+            $ok=$false
             foreach($key in 'solo','flex'){
-              $pos=$plain.IndexOf("Ranked $key",[StringComparison]::OrdinalIgnoreCase)
-              if($pos -lt 0){continue}
-              $sample=$plain.Substring($pos,[Math]::Min(165,$plain.Length))
-              Write-Host "DPM $sample"
               $q=$actual[$key]
-              if(!$q -or $q.wins -lt 0){continue}
+              $samples=[regex]::Matches($plain,"(?i)Ranked $key.{0,100}")
+              foreach($sample in $samples){Write-Host "OP.GG $($sample.Value)"}
+              if(!$q){continue}
               $games=$q.wins+$q.losses
               $rank=($q.rank_tier+' '+$q.rank_div).Trim()
               Write-Host "HexVault $key $rank $($q.lp) LP $games games $($q.winrate) WR"
-              $normalized=$sample -replace '[,\s\-\u2013]',''
-              if(!$normalized.StartsWith("Ranked$key$rank$($q.lp)LP$($q.wins)W$($q.losses)L($($q.winrate))".Replace(' ',''),[StringComparison]::OrdinalIgnoreCase)){throw "DPM mismatch $key"}
-              if($games -gt 0){$seen[$key]=$true}
+              $div=@{'I'='1';'II'='2';'III'='3';'IV'='4';''=''}[$q.rank_div]
+              $expected="$($q.rank_tier)$div$($q.lp)LP$($q.wins)W$($q.losses)LWinrate$($q.winrate)"
+              $normalized=$plain -replace '[,\s]',''
+              if($normalized -notmatch ("Ranked"+$key+"(/Duo)?"+[regex]::Escape($expected))){throw "OP.GG mismatch $key"}
+              if($games -gt 0){$seen[$key]=$true;$ok=$true}
             }
-            if($seen.Count -eq 2){break}
+            if($ok){$profiles++}
+            if($seen.Count -eq 2 -and $profiles -ge 2){break}
             Start-Sleep 2
           }
-          if($seen.Count -ne 2){throw 'Live comparison incomplete'}
+          if($seen.Count -ne 2 -or $profiles -lt 2){throw 'Live comparison incomplete'}
       - name: Publish installer and verify download
         shell: pwsh
         env:

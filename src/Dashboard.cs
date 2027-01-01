@@ -60,9 +60,10 @@ partial class Shelf {
  var header=L("",103,12,395,36,ink,16,true);
  var info=L("",103,66,402,23,muted,9);var result=L("",103,90,747,23,mint,9,true);
  var graphs=B("DPM.LOL ↗",650,39,110,()=>{});
+ graphs.Click+=(o,e)=>Visit(Dpm.Url(a.S("riot_id")));
  graphs.Enabled=Dpm.Url(a.S("riot_id"))!="";
  var tip=new ToolTip();f.Disposed+=(o,e)=>tip.Dispose();
- tip.SetToolTip(graphs,"Open DPM.LOL and check missing ranks using your public Riot ID");
+ tip.SetToolTip(graphs,"Open this profile on DPM.LOL");
  var sync=B("Sync Data",515,39,123,()=>{},true);
  var mode=Pick(new[]{"Solo / Duo","Flex","Champions","Skins"},"Champions",22,126,180);
  var find=Box("",610,130,243);var count=L("",482,124,125,31,muted);
@@ -80,7 +81,7 @@ partial class Shelf {
  tabs[2].Text="Champions ("+Owned(a,false).Length+")";tabs[3].Text="Skins ("+Owned(a,true).Length+")";for(int i=0;i<4;i++)tabs[i].BackColor=i==mode.SelectedIndex?blue:edge;header.Text=a.Title();info.Text="Level "+a.N("level")+"      BE "+a.N("blue_essence")+"      RP "+a.N("rp")+"      "+Stats.Badge(a.Obj("penalty"));
  result.ForeColor=a.S("missing")==""?mint:gold;
  result.Text=a.N("checkedAt")==0?"Awaiting sync":(a.S("missing")==""?"Synced":"Partial · "+a.S("missing"))+"    /    "+Data.When(a.N("checkedAt"));
- result.Text+=Dpm.Note(a);
+ result.Text+=PublicRanks.Note(a);
  area.SuspendLayout();
  try{
  while(area.Controls.Count>0)area.Controls[0].Dispose();
@@ -178,20 +179,6 @@ partial class Shelf {
  }
 
  }finally{area.ResumeLayout(true);}
- };
- graphs.Click+=async(o,e)=>{
- string id=a.S("riot_id");string url=Dpm.Url(id);if(url=="")return;
- Visit(url);
- if(!Dpm.Keys.Any(k=>Dpm.Need(a,k)))return;
- graphs.Enabled=false;result.Text="Checking DPM.LOL…";
- try{
- var ranks=await Task.Run(()=>Dpm.Fetch(id));
- if(!Data.Accounts.Contains(a)||!League.Same(id,a.S("riot_id")))return;
- bool changed=Dpm.Merge(a,ranks);
- if(changed){Data.Save();DrawCards();}
- if(!f.IsDisposed){update();if(!changed&&Dpm.Keys.Any(k=>Dpm.Need(a,k)))result.Text="No new rank available from DPM.LOL. Saved data kept.";}
- }catch{if(!f.IsDisposed)result.Text="Could not save DPM.LOL data.";}
- finally{if(!f.IsDisposed)graphs.Enabled=true;}
  };
  sync.Click+=async(o,e)=>{sync.Enabled=false;sync.Text="Syncing…";long before=a.N("checkedAt");Sync(a,true);
  while(syncing&&!f.IsDisposed)await Task.Delay(150);

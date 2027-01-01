@@ -157,19 +157,13 @@ partial class Shelf {
  if(welcome)await Task.WhenAll(snapshot,Task.Delay(1400));
  D diff=await snapshot;
  if(diff==null||!Data.Accounts.Contains(target)||!League.Same(target.S("riot_id"),id)){Say("Retry · profile changed during sync.");return;}
- D fallback=null;
- if((full||cachedID!=id&&target.N("dpmAttempt")+900000<Data.Now)&&Dpm.Keys.Any(k=>diff.Obj(k)==null&&Dpm.Need(target,k))){
- target["dpmAttempt"]=Data.Now;
- fallback=await Task.Run(()=>Dpm.Fetch(id));
- if(!Data.Accounts.Contains(target)||!League.Same(target.S("riot_id"),id))return;
- }
  League.Apply(target,diff);
- if(fallback!=null)Dpm.Merge(target,fallback);
+
  Data.Save();
  string missing=diff.S("missing");bool ok=missing=="";
  if(inventory)cachedID=ok?id:"";
  nextSync=Data.Now+(ok?90000:35000);
- if(full||!ok||inventory)Announce((ok?"Synced":missing=="flex"?"Client missing Flex":missing=="wallet"?"Partial sync · balance unavailable":"Partial sync · missing "+missing)+Dpm.Note(target)+"  ·  "+id);
+ if(full||!ok||inventory)Announce((ok?"Synced":missing=="flex"?"Client missing Flex":missing=="wallet"?"Partial sync · balance unavailable":"Partial sync · missing "+missing)+PublicRanks.Note(target)+"  ·  "+id);
  SyncFeedback(ok?"Synced":"Partial",ok?C("0F7965"):C("995C18"));
  status.ForeColor=ok?mint:gold;CheckDays();DrawCards();
  }catch(Exception e){Say("Retry · sync failed ("+e.GetType().Name+")");}

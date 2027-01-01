@@ -2,4 +2,5 @@
 
 Exit the previous version from the tray, then run Setup. Existing profiles stay in their original location. No LoLHub installation required. This installer is unsigned.
 
-- Open DPM.LOL from a profile and fill missing Solo or Flex ranks when publicly available. Client results take priority.
+- Sync Ranks checks OP.GG for missing Solo and Flex stats across accounts with a public Riot ID and region. League client results take priority.
+- DPM.LOL opens the selected profile in your browser.

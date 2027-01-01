@@ -173,12 +173,15 @@ partial class Shelf:Form {
  ClientSize=new Size(1210,790);MinimumSize=new Size(910,560);StartPosition=FormStartPosition.CenterScreen;
  Navigation();
  var top=new Tile{Left=184,Width=ClientSize.Width-184,Height=136,Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top,BackColor=bg};Controls.Add(top);
- top.Controls.Add(L("Accounts",22,11,245,46,ink,19,true));
+ top.Controls.Add(L("Accounts",22,11,150,46,ink,19,true));
  var add=B("+  Add Account",top.Width-178,18,154,()=>Edit(null),true);
  syncNow=B("Sync Data",top.Width-289,18,101,()=>Sync(null,true));
  add.Height=syncNow.Height=39;add.Anchor=syncNow.Anchor=AnchorStyles.Right|AnchorStyles.Top;
  playNow=B("Play League",top.Width-414,18,114,TryPlay);playNow.Anchor=syncNow.Anchor;playNow.Height=39;playNow.Visible=false;
- top.Controls.AddRange(new Control[]{add,syncNow,playNow});
+ var batch=B("Sync Ranks",top.Width-414,18,114,()=>{});
+ batch.Anchor=syncNow.Anchor;batch.Height=39;batch.Click+=(o,e)=>BatchRanks(batch);
+ playNow.VisibleChanged+=(o,e)=>batch.Left=top.Width-(playNow.Visible?538:414);
+ top.Controls.AddRange(new Control[]{add,syncNow,playNow,batch});
 
  summary=L("",0,0,400,28,ink,10,true);
  var bar=new Panel{Left=25,Top=78,Width=376,Height=38,BackColor=C("202C38")};Round(bar,FieldRadius);top.Controls.Add(bar);
@@ -336,7 +339,7 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  var secondary=a.Obj(other);long now=Data.Now;
  int days=Stats.Days(q,now),days2=Stats.Days(secondary,now);
  string record=q.N("wins",-1)<0?"":q.S("winrate")+" WR · "+q.N("wins")+"W "+q.N("losses")+"L";
- string stamp=SyncStamp(a.N("checkedAt"))+(Dpm.Note(a)==""?"":"   · DPM");
+ string stamp=SyncStamp(a.N("checkedAt"))+(PublicRanks.Note(a)==""?"":"   · OP.GG");
  string delta=Stats.Delta(a,key),lastGame=Data.When(a.A("recent").FirstOrDefault().N("time"));
  string hint=String.Join("\n",new[]{a.Title(),a.S("category"),a.S("note"),mode+" · "+q.Rank(),record,days<0?"":mode+" decay · ~"+days+" days",alt+" · "+secondary.Rank(),days2<0?"":alt+" decay · ~"+days2+" days","Last game · "+lastGame,"Last sync · "+stamp,a.S("missing")==""?"":"Missing · "+a.S("missing"),warning}.Where(t=>t!=""));
  var tip=new ToolTip{AutoPopDelay=12000};tip.SetToolTip(p,hint);p.Disposed+=(o,e)=>tip.Dispose();
