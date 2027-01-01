@@ -9,11 +9,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("1.0.21.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.22.0")]
 [assembly:System.Reflection.AssemblyProduct("HexVault")]
 namespace HexVault {
 partial class Shelf:Form {
- const string Version="1.0.21";
+ const string Version="1.0.22";
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool SetProcessDPIAware();
  [System.Runtime.InteropServices.DllImport("shell32.dll")]static extern int SetCurrentProcessExplicitAppUserModelID(string app);
  static NotifyIcon tray; static Shelf window;
@@ -41,7 +41,7 @@ partial class Shelf:Form {
  Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
  logo=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Data.Load();
- tray=new NotifyIcon{Icon=logo,Text="HexVault 1.0.21",Visible=true};
+ tray=new NotifyIcon{Icon=logo,Text="HexVault 1.0.22",Visible=true};
  if(silent){CheckDays();Thread.Sleep(4000);return 0;}
  if(!File.Exists(Data.FileName)&&Data.Legacy()!=null){
  var input=Data.Legacy();
@@ -113,7 +113,7 @@ partial class Shelf:Form {
  Controls.Add(viewport);viewport.Controls.Add(cards);viewport.Controls.Add(rail);rail.BringToFront();
  Action fit=()=>{rail.SetBounds(viewport.Width-14,4,12,Math.Max(1,viewport.Height-8));cards.Width=Math.Max(1,viewport.Width-14);ScrollCards(-cards.Top);};
  viewport.Resize+=(o,e)=>fit();fit();
- rail.Paint+=(o,e)=>{if(Limit==0)return;var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;g.TranslateTransform(3,ThumbTop);
+ rail.Paint+=(o,e)=>{if(viewport.BackgroundImage!=null)e.Graphics.DrawImageUnscaled(viewport.BackgroundImage,-rail.Left,-rail.Top);if(Limit==0)return;var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;g.TranslateTransform(3,ThumbTop);
  using(var brush=new SolidBrush(rail.Capture?mint:C("41536C")))using(var path=Curve(6,Thumb,3))g.FillPath(brush,path);};
  rail.MouseDown+=(o,e)=>{if(e.Y<ThumbTop||e.Y>ThumbTop+Thumb)ScrollCards((e.Y-Thumb/2)*Limit/Math.Max(1,rail.Height-Thumb));dragStart=e.Y;dragTop=-cards.Top;rail.Capture=true;};
  rail.MouseMove+=(o,e)=>{if(rail.Capture)ScrollCards(dragTop+(e.Y-dragStart)*Limit/Math.Max(1,rail.Height-Thumb));};
@@ -174,10 +174,10 @@ partial class Shelf:Form {
  get{var cp=base.CreateParams;cp.ExStyle|=0x02000000;return cp;}}
  Shelf(){
  DoubleBuffered=true;
- Text="HexVault 1.0.21   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
+ Text="HexVault 1.0.22   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
  ClientSize=new Size(1210,790);MinimumSize=new Size(910,560);StartPosition=FormStartPosition.CenterScreen;
  Navigation();
- var top=new Tile{Left=184,Width=ClientSize.Width-184,Height=136,Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top,BackColor=bg};Controls.Add(top);
+ var top=new Tile{Left=184,Width=ClientSize.Width-184,Height=136,Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top,BackColor=bg};Controls.Add(top);accountHeader=top;
  top.Controls.Add(L("Accounts",22,11,150,46,ink,19,true));
  var add=B("+  Add Account",top.Width-178,18,154,()=>Edit(null),true);
  syncNow=B("Sync Data",top.Width-289,18,101,()=>Sync(null,true));
@@ -215,7 +215,7 @@ partial class Shelf:Form {
  summary.Location=new Point(16,12);
  filters.Controls.AddRange(new Control[]{summary,group,queue,sort,favorite,compact,B("Done",296,176,102,()=>filters.Hide(),true)});
  SetupViewport();LoadWallpaper();
- Disposed+=(o,e)=>{if(wallpaper!=null)wallpaper.Dispose();if(viewport.BackgroundImage!=null)viewport.BackgroundImage.Dispose();};
+ Disposed+=(o,e)=>{if(wallpaper!=null)wallpaper.Dispose();if(accountHeader.BackgroundImage!=null)accountHeader.BackgroundImage.Dispose();if(viewport.BackgroundImage!=null)viewport.BackgroundImage.Dispose();};
  Resize+=(o,e)=>{if(WindowState==FormWindowState.Minimized&&Splash.Minimize&&Visible)Hide();};
  notice=new Tile{Width=410,Height=54,Left=ClientSize.Width-438,Top=ClientSize.Height-72,Anchor=AnchorStyles.Bottom|AnchorStyles.Right,BackColor=C("103B35"),Visible=false};
  using(var shape=Curve(notice.Width,notice.Height,12))notice.Region=new Region(shape);

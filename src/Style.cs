@@ -69,7 +69,7 @@ partial class Shelf {
     using(var pen=new Pen(ContainsFocus?C("478CFF"):C("415572")))
     using(var path=Curve(Width-1,Height-1,FieldRadius)){
      using(var outside=new SolidBrush(Parent==null?panel:Parent.BackColor)){
-      using(var mask=(GraphicsPath)path.Clone()){mask.AddRectangle(new Rectangle(-2,-2,Width+4,Height+4));g.FillPath(outside,mask);}}
+      using(var mask=(GraphicsPath)path.Clone()){mask.AddRectangle(new Rectangle(-2,-2,Width+4,Height+4));if(Parent!=null&&Parent.BackgroundImage!=null){using(var pattern=new TextureBrush(Parent.BackgroundImage)){pattern.TranslateTransform(-Left,-Top);g.FillPath(pattern,mask);}}else g.FillPath(outside,mask);}}
      g.DrawPath(pen,path);
     }
     using(var line=new Pen(muted,1.6f))g.DrawLines(line,new[]{new Point(Width-15,Height/2-2),new Point(Width-11,Height/2+2),new Point(Width-7,Height/2-2)});

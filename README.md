@@ -101,7 +101,7 @@ On approval, HexVault verifies the file against SHA256SUMS.txt from the same rel
 
 ### Account background
 
-Open **Settings → Choose splash art**. Search for a champion, select a skin and choose Bright, Balanced or Dark. **Apply background** saves a local copy. **Reset** restores the plain background. Account cards keep their own League artwork. The gallery reads the League catalog or uses CommunityDragon when League is offline. The first lookup needs the client or an internet connection.
+Open **Settings → Choose splash art**. Search for a champion, select a skin and choose Bright, Balanced or Dark. **Apply background** saves a local copy. **Reset** restores the plain background. The splash extends behind the header and scrollbar. Account cards keep their own League artwork. The gallery reads the League catalog or uses CommunityDragon when League is offline. The first lookup needs the client or an internet connection.
 
 ![Champion search and splash preview](docs/gallery.png)
 

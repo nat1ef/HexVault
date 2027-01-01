@@ -66,19 +66,28 @@ partial class Shelf {
  g.DrawImage(pic,r,(pic.Width-w)*.5f,(pic.Height-h)*.35f,w,h,GraphicsUnit.Pixel);
  using(var veil=new SolidBrush(Color.FromArgb(shade,5,11,21)))g.FillRectangle(veil,r);
  }
+ Tile accountHeader;
  void PaintWallpaper(){
- if(viewport.Width<=0||viewport.Height<=0)return;
- var old=viewport.BackgroundImage;
- Bitmap frame=null;
+ int w=viewport.Width,h=viewport.Height,top=accountHeader.Height;
+ if(w<=0||h<=0)return;
+ var old=viewport.BackgroundImage;var oldTop=accountHeader.BackgroundImage;
+ Bitmap frame=null,header=null;
  if(wallpaper!=null){
- frame=new Bitmap(viewport.Width,viewport.Height);
- using(var g=Graphics.FromImage(frame)){g.InterpolationMode=InterpolationMode.HighQualityBicubic;Cover(g,wallpaper,viewport.ClientRectangle,(int)Math.Max(30,Math.Min(210,Data.Pref.N("wallShade",100))));}
+ using(var full=new Bitmap(w,h+top)){
+ using(var g=Graphics.FromImage(full)){
+ g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+ Cover(g,wallpaper,new Rectangle(0,0,w,h+top),(int)Math.Max(30,Math.Min(210,Data.Pref.N("wallShade",100))));
+ using(var tint=new LinearGradientBrush(new Rectangle(0,0,w,top+1),Color.FromArgb(95,5,11,21),Color.FromArgb(0,5,11,21),90f))g.FillRectangle(tint,0,0,w,top);
  }
- viewport.BackgroundImageLayout=ImageLayout.None;viewport.BackgroundImage=frame;
- if(old!=null)old.Dispose();
- cards.Invalidate(true);if(alternate!=null)alternate.Invalidate(true);
+ header=full.Clone(new Rectangle(0,0,w,top),full.PixelFormat);
+ frame=full.Clone(new Rectangle(0,top,w,h),full.PixelFormat);
  }
- string WallPath(long id){return Path.Combine(Data.Dir,"Splash","wall-"+id+".jpg");}
+ }
+ accountHeader.BackgroundImageLayout=viewport.BackgroundImageLayout=ImageLayout.None;
+ accountHeader.BackgroundImage=header;viewport.BackgroundImage=frame;
+ if(old!=null)old.Dispose();if(oldTop!=null)oldTop.Dispose();
+ accountHeader.Invalidate(true);rail.Invalidate();cards.Invalidate(true);if(alternate!=null)alternate.Invalidate(true);
+ } string WallPath(long id){return Path.Combine(Data.Dir,"Splash","wall-"+id+".jpg");}
  void LoadWallpaper(){
  var old=wallpaper;wallpaper=null;
  long id=Data.Pref.N("wallSkin");

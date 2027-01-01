@@ -65,7 +65,7 @@ namespace HexVault {partial class Shelf {
  if(!apply.Enabled)throw new Exception("Gallery load");
  gallery.Controls.OfType<TextBox>().First().Text="Alistar";WaitForArt(s);Snapshot(s,"gallery");
  apply.PerformClick();Application.DoEvents();settings.Close();Application.DoEvents();s.LoadWallpaper();
- if(s.wallpaper==null)throw new Exception("Wallpaper persistence");
+ if(s.wallpaper==null||s.accountHeader.BackgroundImage==null)throw new Exception("Wallpaper persistence");
  Snapshot(s,"background");
  s.ClientSize=new Size(914,420);s.DrawCards();
  if(s.Limit<1)throw new Exception("Expected scroll range");
@@ -77,11 +77,11 @@ namespace HexVault {partial class Shelf {
  }
  for(int tick=0;tick<120;tick++)s.WheelCards(-1);
  if(s.cards.Top!=-72)throw new Exception("Precision wheel");
- s.ScrollCards(72);var watch=System.Diagnostics.Stopwatch.StartNew();
+ s.ScrollCards(72);s.PaintWallpaper();Snapshot(s,"scroll-wall");var watch=System.Diagnostics.Stopwatch.StartNew();
  for(int flip=0;flip<10;flip++){s.compact.Checked=!s.compact.Checked;Application.DoEvents();if(s.cards.Top!=0)throw new Exception("Compact position");if(flip==0){watch.Stop();Snapshot(s,"compact");watch.Start();}}
  Console.WriteLine("Compact 10 flips ms "+watch.ElapsedMilliseconds);
  s.ScrollCards(10000);if(-s.cards.Top!=s.Limit)throw new Exception("Scroll boundary");
- s.StoreWall(0,"",100,null);if(s.wallpaper!=null||s.viewport.BackgroundImage!=null)throw new Exception("Reset failed");
+ s.StoreWall(0,"",100,null);if(s.wallpaper!=null||s.accountHeader.BackgroundImage!=null||s.viewport.BackgroundImage!=null)throw new Exception("Reset failed");
  s.ScrollCards(0);s.ClientSize=new Size(1210,735);s.DrawCards();
  for(int t=0;t<4;t++)Data.Accounts.Add(new D{{"id","Test"+t},{"riot_id","Test"+t+"#DEMO"}});
  s.Dashboard();
