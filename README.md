@@ -152,6 +152,16 @@ Windows Forms · C# · .NET Framework 4.8 · Inno Setup 6
 
 Run `build.ps1` in Windows PowerShell to compile, run the 65 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
 
+## License
+
+The [MIT License](LICENSE) covers HexVault's original code, build scripts and documentation. It does not license third-party content, including Riot Games rank emblems bundled with Setup, champion and skin artwork, images in screenshots or trademarks. These remain subject to their owners' terms. See [Riot's fan content policy](https://www.riotgames.com/en/legal).
+
+## Code signing policy
+
+**Windows Authenticode signing is not active.** No certificate has been issued to this project by SignPath Foundation. GitHub build attestations let you [verify the origin of Setup and HexVault.exe](SECURITY.md). They do not provide a Windows publisher signature.
+
+[**nat1ef**](https://github.com/nat1ef) maintains the project, reviews outside contributions and is responsible for release approval. If signing is enabled, only builds from the [public release workflow](.github/workflows/release.yml) reviewed and approved by the maintainer will be eligible. Third-party binaries are excluded from signing. See the [privacy policy](PRIVACY.md) for network services and data handling.
+
 ## Credits
 
 League of Legends rank emblems and champion artwork belong to Riot Games. Emblems are supplied through [CommunityDragon](https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/) and included in the installer. Collection images use local client assets or the CommunityDragon CDN and are cached locally.
