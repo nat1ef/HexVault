@@ -63,7 +63,7 @@ static class PublicRanks {
  internal static D Fetch(string id,string server){
  string url=Url(id,server);if(url=="")return new D();
  var req=(HttpWebRequest)WebRequest.Create(url);
- req.UserAgent="HexVault/1.0.22";req.Timeout=12000;req.ReadWriteTimeout=8000;
+ req.UserAgent="HexVault/1.0.23";req.Timeout=12000;req.ReadWriteTimeout=8000;
  req.AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate;
  using(var response=req.GetResponse())
  using(var reader=new StreamReader(response.GetResponseStream(),Encoding.UTF8)){

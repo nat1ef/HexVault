@@ -104,6 +104,10 @@ static class Tests{
  Data.Accounts.Clear();Data.Transfer(file,false,"backup test only");Test(Data.Accounts.Count==1,"backup round trip");
  Data.Transfer(file,false,"backup test only");Test(Data.Accounts.Count==1,"duplicate import");
  bool bad=false;try{Data.Transfer(file,false,"wrong password");}catch(InvalidDataException){bad=true;}Test(bad,"wrong password rejected");
+ Data.Accounts.Add(new D{{"id","fixture-manual"},{"login_id","fixture-manual"}});
+ Data.Transfer(file,true,"backup test only");Data.Accounts.Clear();Data.Transfer(file,false,"backup test only");
+ Test(!Data.Accounts.Single(x=>x.S("id")=="fixture-manual").ContainsKey("protected"),"manual login stays manual after backup");
+ Test(Data.Open(Data.Accounts.First().S("protected"))=="test only"&&!File.ReadAllText(Data.FileName).Contains("test only"),"password restored with DPAPI");
  var inv=new D{{"champions",new[]{new D{{"id",103}},new D{{"id",60103}},new D{{"id",103}}}},{"skins",new[]{new D{{"id",103000}},new D{{"id",103001}},new D{{"id",60103301}}}}};
  Test(Shelf.Owned(inv,false).Length==1,"unique League champions");
  Test(Shelf.Owned(inv,true).Length==1,"only non-base League skins");

@@ -91,7 +91,7 @@ namespace HexVault {partial class Shelf {
  if(pager("Next").Enabled||!pager("Previous").Enabled)throw new Exception("Pagination failed");
  pager("Previous").PerformClick();table.Close();Application.DoEvents();
  while(Data.Accounts.Count>3)Data.Accounts.RemoveAt(3);
- s.DrawCards();s.GameTools();shot("game-tools");s.Settings();shot("settings");
+ s.DrawCards();s.GameTools();shot("game-tools");s.Settings();shot("settings");s.PrivacyPanel();shot("privacy");
  var main=Data.Accounts[0];
  main["checkedAt"]=Data.Now;main["blue_essence"]=4280;main["rp"]=350;main["soloHistory"]=new[]{41,62,47,63,82,69,85,105,90,110,128,112,127,142}.Select((lp,k)=>new D{{"rank_tier","MASTER"},{"lp",lp},{"at",Data.Now-(14-k)*3500000L}}).ToArray();
  main["recent"]=new[]{1,103,1,104,105,103,1,114,104,1,122,1}.Select((c,k)=>new D{{"time",Data.Now-(k+1)*3600000L},{"queue",420},{"champ",c},{"win",k%3!=1},{"k",4+k%6},{"a",5+k%5},{"d",2+k%4}}).ToArray();

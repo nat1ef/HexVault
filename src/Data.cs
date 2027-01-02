@@ -97,7 +97,11 @@ static class Data {
  if(diff!=0)throw new InvalidDataException("Incorrect password or damaged backup.");
  List<D> profiles;
  using(var dec=aes.CreateDecryptor())profiles=Rows(Parse(Encoding.UTF8.GetString(dec.TransformFinalBlock(payload,32,payload.Length-64)))).ToList();
- foreach(var a in profiles){a["protected"]=Seal(a.S("login_pw"));a.Remove("login_pw");}
+ foreach(var a in profiles){
+ string password=a.S("login_pw");
+ a.Remove("protected");a.Remove("login_pw");
+ if(password.Length>0)a["protected"]=Seal(password);
+ }
  foreach(var a in profiles)if(!Accounts.Any(x=>x.S("id")==a.S("id")||x.S("login_id")==a.S("login_id")))Accounts.Add(a);
  Save();
  }

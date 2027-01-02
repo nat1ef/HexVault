@@ -36,7 +36,7 @@ partial class Shelf {
  var notice=L("",22,0,418,21,red,9);
  Action<string,bool> copy=(value,secret)=>{
  if(String.IsNullOrEmpty(value)){notice.Text="Nothing to copy.";return;}
- try{Clipboard.SetText(value);notice.ForeColor=mint;notice.Text=secret?"Password copied. Clipboard clears in 20 seconds.":"Username copied.";
+ try{Clipboard.SetText(value);notice.ForeColor=mint;notice.Text=secret?"Copied. Clipboard history may retain this password.":"Username copied.";
  if(secret)ExpireClipboard();}catch{notice.ForeColor=red;notice.Text="Clipboard busy. Try again.";}
  };
  Func<string> secretValue=()=>{if(pass.Text!=""||!stored||forget.Checked)return pass.Text;
@@ -62,7 +62,7 @@ partial class Shelf {
  foreach(Control item in d.Controls)if(item.Top>48)item.Top+=38;
  d.Controls.Add(L("League detects your Riot ID and server after login.",23,49,417,24,muted,10));
  
- d.Controls.Add(L("Required for automatic login. Stored locally using Windows encryption.",23,217,420,24,muted,9));
+ d.Controls.Add(L("Leave blank for manual login. Saved passwords use Windows DPAPI.",23,217,420,24,muted,9));
  save.Left=205;save.Width=236;cancel.Width=164;cancel.Height=save.Height=39;
  }
  if(stored){Hint(pass,"Leave blank to keep saved password");d.Controls.Add(forget);}
@@ -188,6 +188,23 @@ partial class Shelf {
  return true;
  }catch(Exception){MessageBox.Show("Windows could not change startup for this user.");return false;}
  }
+ void PrivacyPanel(){
+ var d=Dialog("Security & Privacy",610,496);
+ d.Controls.Add(L("Security & Privacy",22,13,515,35,ink,16,true));
+ var sections=new[]{
+ new[]{"Sign in manually","Leave Password blank for a new account and sign in through Riot Client. To switch an existing profile, select Remove saved password and save."},
+ new[]{"Saved passwords","Windows DPAPI protects saved passwords. Apps running as you may decrypt them. View, Copy and auto-login use the password in memory."},
+ new[]{"Your local files","Usernames, Riot IDs and notes are readable in profile files. Older backups can retain saved passwords. Keep exports and clipboard history private."},
+ new[]{"Network access","Sync Ranks sends public IDs and regions to OP.GG. Profile links open in your browser. Artwork uses Riot or CommunityDragon. Updates use GitHub."}};
+ int y=61;
+ foreach(var section in sections){
+ d.Controls.Add(L(section[0],24,y,550,25,mint,11,true));
+ d.Controls.Add(L(section[1],24,y+25,558,47,ink,10));y+=86;
+ }
+ d.Controls.Add(B("Privacy details ↗",24,433,167,()=>Visit("https://github.com/nat1ef/HexVault/blob/main/PRIVACY.md")));
+ d.Controls.Add(B("Verify installer ↗",203,433,171,()=>Visit("https://github.com/nat1ef/HexVault/blob/main/SECURITY.md")));
+ d.Controls.Add(B("Done",456,433,128,()=>d.Close(),true));Present(d);
+ }
  void Settings(){
  {var d=Dialog("Settings",570,563);
  d.Controls.Add(L("Settings",20,10,480,38,ink,16,true));
@@ -209,6 +226,7 @@ partial class Shelf {
  if(Confirm("Copy profiles from "+dir+"?")){Data.Migrate(dir);foreach(var k in new[]{"autoAccept","autoPick","autoBan"})Data.Pref[k]=false;Data.Save();League.Locate();RefreshGroups();d.Close();}}));
  d.Controls.Add(L("Use Open data folder to find your local profiles.\nHourly reminders can be changed by rerunning Setup. Keep the Desktop folder and any exported files private.",20,365,515,58,muted,9));
  d.Controls.Add(L("HexVault is independent and is not endorsed by Riot Games. League of Legends is a trademark of Riot Games, Inc.",20,434,515,52,muted,9));
+ artButton.Width=154;d.Controls.Add(B("Security && Privacy",185,502,162,PrivacyPanel));
  d.Controls.Add(B("Save settings",358,502,174,()=>{if(startup.Checked!=TrayStartup()&&!SetTrayStartup(startup.Checked))return;Data.Pref["minimizeTray"]=toTray.Checked;Data.Pref["tray"]=minimize.Checked;Data.Pref["noUpdates"]=!updates.Checked;Data.Pref["riotPath"]=riot.Text.Trim();Data.Pref["lolPath"]=game.Text.Trim();Data.Save();League.Locate();d.Close();},true));Present(d);}
  }
 }

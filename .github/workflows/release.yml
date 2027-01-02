@@ -6,13 +6,16 @@ on:
     paths: ['VERSION', '.github/workflows/release.yml']
 permissions:
   contents: write
+  attestations: write
+  id-token: write
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
-          persist-credentials: true
+          persist-credentials: false
       - name: Compile C# and run tests
         shell: powershell
         run: .\build.ps1
@@ -21,13 +24,13 @@ jobs:
         run: |
           $dest = "$env:RUNNER_TEMP\HexVaultSmoke"
           if ((Test-Path $dest) -or (Test-Path "$env:LOCALAPPDATA\Programs\LoLHub")) {throw 'Expected clean machine'}
-          $setup = Start-Process out/HexVault-1.0.22-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dest`" /TASKS=`"!`" /LOG=`"$env:RUNNER_TEMP\setup.log`"" -Wait -PassThru
+          $setup = Start-Process out/HexVault-1.0.23-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dest`" /TASKS=`"!`" /LOG=`"$env:RUNNER_TEMP\setup.log`"" -Wait -PassThru
           if ($setup.ExitCode) {Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 18; throw 'Install failed'}
           if ((Get-FileHash "$dest\HexVault.exe").Hash -ne (Get-FileHash out/HexVault.exe).Hash) {throw 'Binary mismatch'}
           if (Test-Path "$dest\resources\app.asar") {throw 'Unexpected Electron archive'}
           $test = Start-Process "$dest\HexVault.exe" -ArgumentList '--self-test' -Wait -PassThru
-          if ($test.ExitCode -or @(Select-String '^PASS ' "$dest\tests.txt").Count -ne 63) {throw 'Installed tests failed'}
-          Write-Host 'PASS clean install and all 63 installed checks'
+          if ($test.ExitCode -or @(Select-String '^PASS ' "$dest\tests.txt").Count -ne 65) {throw 'Installed tests failed'}
+          Write-Host 'PASS clean install and all 65 installed checks'
       - name: Verify live splash catalog and Immortalized Legend Ahri
         shell: powershell
         run: |
@@ -61,7 +64,7 @@ jobs:
           foreach($id in 'KeMoOoO#EUW','Bentonic#EUW','Nerois#EUW','Chromablaze#EUW'){
             $url=$type.GetMethod('Url',[Reflection.BindingFlags]'Static,NonPublic').Invoke($null,@($id,'EUW1'))
             $actual=$fetch.Invoke($null,@($id,'EUW1'))
-            $html=(Invoke-WebRequest -UseBasicParsing -Uri $url -UserAgent 'HexVault/1.0.22' -TimeoutSec 20).Content
+            $html=(Invoke-WebRequest -UseBasicParsing -Uri $url -UserAgent 'HexVault/1.0.23' -TimeoutSec 20).Content
             $plain=[Net.WebUtility]::HtmlDecode(($html -replace '(?is)<(script|style)\b[^>]*>.*?</\1>',' ' -replace '<[^>]*>',' ')) -replace '\s+',' '
             Write-Host "Profile $id - $($plain.Substring(0,[Math]::Min(130,$plain.Length)))"
             $ok=$false
@@ -84,21 +87,54 @@ jobs:
             Start-Sleep 2
           }
           if($seen.Count -ne 2 -or $profiles -lt 2){throw 'Live comparison incomplete'}
+      - name: Attest installer and application
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            out/HexVault-1.0.23-Setup.exe
+            out/HexVault.exe
+      - name: Verify build provenance and prepare release evidence
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $setup = "out/HexVault-1.0.23-Setup.exe"
+          foreach ($binary in $setup,"out/HexVault.exe") {
+            for ($n=1; $n -le 5; $n++) {
+              gh attestation verify $binary --repo nat1ef/HexVault --signer-workflow nat1ef/HexVault/.github/workflows/release.yml --source-digest "$env:GITHUB_SHA"
+              if (!$LASTEXITCODE) { break }
+              if ($n -eq 5) { throw 'Attestation verification failed' }
+              Start-Sleep 8
+            }
+          }
+          $hash=(Get-FileHash $setup).Hash.ToLowerInvariant()
+          Add-Content RELEASE.md @"
+
+          ### Verify this release
+
+          [Source commit](https://github.com/nat1ef/HexVault/commit/$env:GITHUB_SHA) · [Build log](https://github.com/nat1ef/HexVault/actions/runs/$env:GITHUB_RUN_ID) · [Verification guide](https://github.com/nat1ef/HexVault/blob/$env:GITHUB_SHA/SECURITY.md)
+
+          Installer SHA-256
+
+              $hash
+
+          [Look up this hash on VirusTotal](https://www.virustotal.com/gui/file/$hash) — a report may be unavailable. A lookup is not a scan result.
+          "@
       - name: Publish installer and verify download
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $name='HexVault-1.0.22-Setup.exe'
-          gh release create v1.0.22 "out/$name" out/SHA256SUMS.txt --latest --target "$env:GITHUB_SHA" --title "HexVault 1.0.22" --notes-file RELEASE.md
+          $name='HexVault-1.0.23-Setup.exe'
+          gh release create v1.0.23 "out/$name" out/SHA256SUMS.txt --latest --target "$env:GITHUB_SHA" --title "HexVault 1.0.23" --notes-file RELEASE.md
           if ($LASTEXITCODE) {throw 'Release failed'}
-          gh release download v1.0.22 -p $name -p SHA256SUMS.txt -D verify
+          gh release download v1.0.23 -p $name -p SHA256SUMS.txt -D verify
           if ($LASTEXITCODE -or (Get-FileHash "verify/$name").Hash -ne (Get-FileHash "out/$name").Hash) {throw 'Download verification failed'}
-          gh release view v1.0.22 --json assets,url
+          gh release view v1.0.23 --json assets,url
           if ($LASTEXITCODE -or (Get-FileHash verify/SHA256SUMS.txt).Hash -ne (Get-FileHash out/SHA256SUMS.txt).Hash) {throw 'Checksum file verification failed'}
           Write-Host "Verified installer SHA-256 $((Get-FileHash "verify/$name").Hash)"
           foreach ($repo in @("nat1ef/HexVault","nat1ef/RiftShelf")) {
             $latest = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{"User-Agent"="HexVault-release-check"}
-            if ($latest.tag_name -ne "v1.0.22" -or $name -notin $latest.assets.name -or "SHA256SUMS.txt" -notin $latest.assets.name) {throw "Latest release unavailable via $repo"}
+            if ($latest.tag_name -ne "v1.0.23" -or $name -notin $latest.assets.name -or "SHA256SUMS.txt" -notin $latest.assets.name) {throw "Latest release unavailable via $repo"}
             Write-Host "Verified latest release via $repo"
           }

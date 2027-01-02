@@ -4,6 +4,10 @@
 
 Developed by [nat1ef](https://github.com/nat1ef) · **Discord** `nat1ef` · [Support & Bug Reports](#support--bug-reports)
 
+[![CodeQL](https://github.com/nat1ef/HexVault/actions/workflows/codeql.yml/badge.svg)](https://github.com/nat1ef/HexVault/actions/workflows/codeql.yml)
+[![Build and verification](https://github.com/nat1ef/HexVault/actions/workflows/release.yml/badge.svg)](https://github.com/nat1ef/HexVault/actions/workflows/release.yml)
+[![Build provenance](https://img.shields.io/badge/Verify-build%20provenance-196F6A)](SECURITY.md)
+
 **HexVault is a Windows account manager for League of Legends.** Switch between Riot accounts, compare Solo/Duo and Flex ranks, and see which accounts may lose LP to inactivity.
 
 - **Switch accounts** from a profile card or the tray menu. Sign out in League, then let HexVault sign in to the selected account or enter your credentials yourself.
@@ -13,6 +17,14 @@ Developed by [nat1ef](https://github.com/nat1ef) · **Discord** `nat1ef` · [Sup
 - **Track ranked progress** with LP history, win rates, season goals and estimated decay reminders.
 - **Browse your collection** across profiles. Sync the active account to refresh champions, skins, Blue Essence and RP.
 - **Set up optional game actions** including Auto Accept, Auto Pick and a different ban for each role.
+
+## Security & privacy
+
+**You can use HexVault without saving a Riot password.** Leave Password blank when adding a profile and sign in directly in Riot Client. Auto-login uses [Windows DPAPI](src/Data.cs) and [Windows UI Automation](src/Riot.cs). Other software running as your Windows user may decrypt saved passwords.
+
+The installer is unsigned by Windows Authenticode. Starting with 1.0.23, you can verify the build on GitHub before running it.
+
+[Verify the installer](SECURITY.md) · [Data and network destinations](PRIVACY.md) · [Source review and limitations](SECURITY-REVIEW.md) · [Release workflow](.github/workflows/release.yml)
 
 **[Download HexVault for Windows x64](https://github.com/nat1ef/HexVault/releases/latest)** · [Release notes and SHA-256](https://github.com/nat1ef/HexVault/releases/latest)
 
@@ -109,6 +121,10 @@ Open **Settings → Choose splash art**. Search for a champion, select a skin an
 
 ![Settings and data management](docs/settings.png)
 
+Open **Settings → Security & Privacy** to review your options.
+
+![Security and privacy settings](docs/privacy.png)
+
 ## Support & Bug Reports
 
 For questions or bug reports, message **`nat1ef`** on Discord.
@@ -134,7 +150,7 @@ The C# app uses the local League client interface and Windows UI Automation. It 
 
 Windows Forms · C# · .NET Framework 4.8 · Inno Setup 6
 
-Run `build.ps1` in Windows PowerShell to compile, run the 63 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
+Run `build.ps1` in Windows PowerShell to compile, run the 65 checks and create the unsigned installer in `out`. Release automation also checks installation on a clean Windows runner and verifies the downloaded executable. These tests do not exercise live Riot sign-in, Play, champion select or notification delivery.
 
 ## Credits
 
