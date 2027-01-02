@@ -7,7 +7,7 @@ Use the [latest stable release](https://github.com/nat1ef/HexVault/releases/late
 From 1.0.23, the [release workflow](.github/workflows/release.yml) generates GitHub provenance attestations for Setup and the application. Older builds do not have these proofs. Use a recent [GitHub CLI](https://cli.github.com/) with GitHub access. In PowerShell, from the folder containing Setup, run:
 
 ```powershell
-$file = ".\HexVault-1.0.23-Setup.exe"
+$file = ".\HexVault-1.0.24-Setup.exe"
 Get-FileHash $file -Algorithm SHA256
 gh attestation verify $file --repo nat1ef/HexVault --signer-workflow nat1ef/HexVault/.github/workflows/release.yml --source-ref refs/heads/main
 ```

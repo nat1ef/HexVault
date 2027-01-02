@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Drawing;
 using System.Linq;
@@ -9,11 +9,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net;
 using D=System.Collections.Generic.Dictionary<string,object>;
-[assembly:System.Reflection.AssemblyVersion("1.0.23.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.24.0")]
 [assembly:System.Reflection.AssemblyProduct("HexVault")]
 namespace HexVault {
 partial class Shelf:Form {
- const string Version="1.0.23";
+ const string Version="1.0.24";
  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool SetProcessDPIAware();
  [System.Runtime.InteropServices.DllImport("shell32.dll")]static extern int SetCurrentProcessExplicitAppUserModelID(string app);
  static NotifyIcon tray; static Shelf window;
@@ -41,7 +41,7 @@ partial class Shelf:Form {
  Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
  logo=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  Data.Load();
- tray=new NotifyIcon{Icon=logo,Text="HexVault 1.0.23",Visible=true};
+ tray=new NotifyIcon{Icon=logo,Text="HexVault 1.0.24",Visible=true};
  if(silent){CheckDays();Thread.Sleep(4000);return 0;}
  if(!File.Exists(Data.FileName)&&Data.Legacy()!=null){
  var input=Data.Legacy();
@@ -148,7 +148,7 @@ partial class Shelf:Form {
  foreach(var tile in grid.Controls.OfType<Tile>())
  foreach(var button in tile.Controls.OfType<Button>().Where(b=>b.Name=="liveSync"))PaintSync(button,true);
  }
- TextBox search; ComboBox sort,group,queue,serverFilter; D[] shownRows=new D[0]; CheckBox favorite,compact;
+ TextBox search; ComboBox sort,group,queue; Button serverFilter; string[] serverNames; D[] shownRows=new D[0]; CheckBox favorite,compact;
  bool exiting,manual,checking,syncing,namesBusy;
  string active="",phase="",lastIdentity="",cachedID="";
  long nextSync,nextAlert,nextNames,lastLogin;int attempt;
@@ -174,7 +174,7 @@ partial class Shelf:Form {
  get{var cp=base.CreateParams;cp.ExStyle|=0x02000000;return cp;}}
  Shelf(){
  DoubleBuffered=true;
- Text="HexVault 1.0.23   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
+ Text="HexVault 1.0.24   /   Profiles";BackColor=bg;ForeColor=ink;Icon=logo;Font=Face(10);AutoScaleMode=AutoScaleMode.None;
  ClientSize=new Size(1210,790);MinimumSize=new Size(910,560);StartPosition=FormStartPosition.CenterScreen;
  Navigation();
  var top=new Tile{Left=184,Width=ClientSize.Width-184,Height=136,Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top,BackColor=bg};Controls.Add(top);accountHeader=top;
@@ -194,7 +194,13 @@ partial class Shelf:Form {
  search=Box("",42,9,315);search.BackColor=bar.BackColor;search.BorderStyle=BorderStyle.None;bar.Controls.Add(search);Hint(search,"Search accounts...");
  var filters=new Panel{Left=ClientSize.Width-442,Top=121,Width=418,Height=224,BackColor=C("1B2635"),Anchor=AnchorStyles.Top|AnchorStyles.Right,Visible=false};Round(filters,CardRadius);Controls.Add(filters);filters.BringToFront();
  var filter=B("⇅  Sort && Filter",top.Width-266,76,145,()=>{filters.Visible=!filters.Visible;filters.BringToFront();});filter.Height=42;Round(filter,FieldRadius);filter.Anchor=AnchorStyles.Top|AnchorStyles.Right;top.Controls.Add(filter);
- serverFilter=Pick(new[]{"All servers"},"All servers",415,83,128);
+ serverFilter=B("All servers",415,78,128,OpenServerMenu);
+ serverFilter.Height=38;serverFilter.Font=Face(10);
+ ((SoftButton)serverFilter).DrawIcon=g=>{
+ TextRenderer.DrawText(g,serverFilter.Text,serverFilter.Font,new Rectangle(10,0,94,38),ink,TextFormatFlags.VerticalCenter|TextFormatFlags.Left|TextFormatFlags.EndEllipsis);
+ g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+ using(var pen=new Pen(muted,1.6f))g.DrawLines(pen,new[]{new Point(108,17),new Point(112,21),new Point(116,17)});
+ };
  serverFilter.AccessibleName="Filter accounts by server";top.Controls.Add(serverFilter);
  var multi=B("Multi OP.GG ↗",top.Width-402,76,126,()=>{
  filters.Hide();
@@ -207,7 +213,7 @@ partial class Shelf:Form {
  multi.Anchor=filter.Anchor;multi.Height=42;top.Controls.Add(multi);
  Action fitSearch=()=>{bar.Width=Math.Min(376,top.Width-578);search.Width=bar.Width-53;serverFilter.Left=bar.Right+11;Hint(search,bar.Width<220?"Search":"Search accounts...");};
  top.SizeChanged+=(o,e)=>fitSearch();fitSearch();
- serverFilter.SelectedIndexChanged+=(o,e)=>{if(!refreshing){ScrollCards(0);DrawCards();}};
+
  Button editList=null;editList=B("Edit List",top.Width-111,76,87,()=>{editing=!editing;editList.Text=editing?"Done":"Edit List";filters.Hide();DrawCards();});editList.Height=42;Round(editList,FieldRadius);editList.Anchor=filter.Anchor;top.Controls.Add(editList);
  group=Pick(new[]{"All groups"},"All groups",17,98,185);queue=Pick(new[]{"Solo / Duo","Flex"},"Solo / Duo",217,98,180);
  sort=Pick(new[]{"Highest Rank First","Lowest Rank First","Highest Winrate First","Highest Level First","Last played","A to Z","Lowest Winrate First","Lowest Level First"},"Highest Rank First",17,53,380);
@@ -265,19 +271,35 @@ timer.Start();Poll();if(!Data.Pref.B("noUpdates"))Updates(false);
  }
  static string ServerLabel(D a){string code=a.S("server").Trim().ToUpperInvariant();return code==""?"Unknown":code;}
  void RefreshServers(){
- string old=serverFilter.Text;
- var names=Data.Accounts.Select(ServerLabel).Distinct().OrderBy(x=>x).ToArray();
- if(serverFilter.Items.Cast<string>().Skip(1).SequenceEqual(names))return;
- bool previous=refreshing;refreshing=true;
- serverFilter.Items.Clear();serverFilter.Items.Add("All servers");serverFilter.Items.AddRange(names);
- serverFilter.SelectedIndex=Math.Max(0,serverFilter.Items.IndexOf(old));refreshing=previous;
+ serverNames=Data.Accounts.Select(ServerLabel).Distinct().OrderBy(x=>x).ToArray();
+ if(!serverNames.Contains(serverFilter.Text))serverFilter.Text="All servers";
+ }
+ void SelectServer(string name){
+ if(serverFilter.Text==name)return;
+ serverFilter.Text=name;ScrollCards(0);DrawCards();
+ }
+ sealed class ServerMenuRenderer:ToolStripProfessionalRenderer{
+ protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e){
+ using(var brush=new SolidBrush(e.Item.Selected?blue:e.Item.BackColor))e.Graphics.FillRectangle(brush,new Rectangle(Point.Empty,e.Item.Size));
+ }
+ }
+ void OpenServerMenu(){
+ var menu=new ContextMenuStrip{Renderer=new ServerMenuRenderer(),ShowImageMargin=false,BackColor=panel,ForeColor=ink,Font=serverFilter.Font};
+ foreach(var label in new[]{"All servers"}.Concat(serverNames)){
+ string name=label;
+ var item=new ToolStripMenuItem(name){AutoSize=false,Size=new Size(128,30),BackColor=name==serverFilter.Text?blue:panel,ForeColor=ink};
+ item.Click+=(o,e)=>SelectServer(name);
+ menu.Items.Add(item);
+ }
+ menu.Closed+=(o,e)=>BeginInvoke(new Action(menu.Dispose));
+ menu.Show(serverFilter,new Point(0,40));
  }
  void DrawCards(){
  if(alternate!=null){alternate.Dispose();alternate=null;}
  if(refreshing||cards.Width<200||status==null||IsDisposed)return;
  string k=Key;int scroll=-cards.Top;
  RefreshServers();
- var list=Data.Accounts.Where(a=>(serverFilter.SelectedIndex<1||ServerLabel(a)==serverFilter.Text)&&(!favorite.Checked||a.B("favorite"))&&(group.SelectedIndex<1||a.S("category")==group.Text)&&(a.Title()+" "+a.S("category")+" "+a.S("login_id")).IndexOf(search.Text,StringComparison.OrdinalIgnoreCase)>=0);
+ var list=Data.Accounts.Where(a=>(serverFilter.Text=="All servers"||ServerLabel(a)==serverFilter.Text)&&(!favorite.Checked||a.B("favorite"))&&(group.SelectedIndex<1||a.S("category")==group.Text)&&(a.Title()+" "+a.S("category")+" "+a.S("login_id")).IndexOf(search.Text,StringComparison.OrdinalIgnoreCase)>=0);
  Func<D,double> value=a=>a.Obj(k).Score();
  switch(sort.SelectedIndex){
  case 1:list=list.OrderBy(value);break;

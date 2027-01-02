@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Drawing;
@@ -65,17 +65,26 @@ partial class Shelf {
  d.Controls.Add(L("Leave blank for manual login. Saved passwords use Windows DPAPI.",23,217,420,24,muted,9));
  save.Left=205;save.Width=236;cancel.Width=164;cancel.Height=save.Height=39;
  }
- if(stored){Hint(pass,"Leave blank to keep saved password");d.Controls.Add(forget);}
+ if(stored){
+ d.Controls.Add(forget);
+ // The indicator is never part of the editable value or the clipboard.
+ var dots=L(new string('\u25CF',8),1,0,210,20,ink,9);
+ dots.BackColor=C("101A29");dots.Click+=(o,e)=>pass.Focus();pass.Controls.Add(dots);
+ Action refreshDots=()=>dots.Visible=!pass.Focused&&pass.TextLength==0&&!forget.Checked&&pass.UseSystemPasswordChar;
+ pass.GotFocus+=(o,e)=>refreshDots();pass.LostFocus+=(o,e)=>refreshDots();
+ pass.TextChanged+=(o,e)=>refreshDots();forget.CheckedChanged+=(o,e)=>refreshDots();
+ show.Click+=(o,e)=>refreshDots();refreshDots();
+ }
  if(!fresh){
  d.Controls.AddRange(new Control[]{L("Server",23,184,122,24,muted,9,true),region,L("Riot ID",23,254,125,28,muted,9),identity});
- var extra=new Panel{Left=0,Top=322,Width=462,Height=151,Visible=false};
+ var extra=new Panel{Left=2,Top=346,Width=460,Height=169,BackColor=panel,Visible=false};
  int idx=0;foreach(var field in new Control[]{groups,note,favoriteChamp,skin}){
- field.Top=idx*37;extra.Controls.Add(field);extra.Controls.Add(L(new[]{"Group","Notes","Champion","Skin number"}[idx],22,field.Top,126,25,muted,9));idx++;}
+ field.Left-=2;field.Top=7+idx*43;extra.Controls.Add(field);extra.Controls.Add(L(new[]{"Group","Notes","Champion","Skin number"}[idx],20,field.Top,126,25,muted,9));idx++;}
  d.Controls.Add(extra);
- Button toggle=null;toggle=B("More options",22,291,138,()=>{extra.Visible=!extra.Visible;toggle.Text=extra.Visible?"Less options":"More options";d.ClientSize=new Size(464,extra.Visible?555:402);cancel.Top=save.Top=d.Height-54;notice.Top=save.Top-23;});
+ Button toggle=null;toggle=B("More options",22,299,138,()=>{extra.Visible=!extra.Visible;toggle.Text=extra.Visible?"Fewer options":"More options";d.ClientSize=new Size(464,extra.Visible?596:418);cancel.Top=save.Top=d.ClientSize.Height-53;notice.Top=save.Top-22;});
  d.Controls.Add(toggle);
- d.Controls.Add(B("Delete",351,315,90,()=>{if(Confirm("Remove "+a.Title()+" from this PC?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();d.Close();}}));
- d.ClientSize=new Size(464,402);
+ d.Controls.Add(B("Delete",351,299,90,()=>{if(Confirm("Remove "+a.Title()+" from this PC?")){if(pending==a){pending=null;attempt++;}Data.Accounts.Remove(a);Data.Save();RefreshGroups();d.Close();}}));
+ d.ClientSize=new Size(464,418);
  }
  cancel.Top=save.Top=d.ClientSize.Height-53;notice.Top=save.Top-22;
  d.CancelButton=cancel;
@@ -206,28 +215,47 @@ partial class Shelf {
  d.Controls.Add(B("Done",456,433,128,()=>d.Close(),true));Present(d);
  }
  void Settings(){
- {var d=Dialog("Settings",570,563);
- d.Controls.Add(L("Settings",20,10,480,38,ink,16,true));
- var riot=Field(d,"RiotClientServices.exe",League.Riot,60);
- var game=Field(d,"LeagueClient.exe",League.Game,102);
- var minimize=Check("Close to tray",Data.Pref.B("tray"),20,144,195);
- var updates=Check("Check for updates at launch",!Data.Pref.B("noUpdates"),234,144,314);
- var startup=Check("Start in tray with Windows",TrayStartup(),234,175,314);
- var toTray=Check("Minimize to tray",Splash.Minimize,20,175,206);d.Controls.Add(toTray);
- var artButton=B(Data.Pref.N("wallSkin")>0?"Change splash art":"Choose splash art",20,502,210,()=>Gallery(d));artButton.AccessibleName="Splash art";d.Controls.Add(artButton);
- d.Controls.AddRange(new Control[]{minimize,updates,startup});
- d.Controls.Add(B("Export accounts",20,217,166,()=>Backup(true)));d.Controls.Add(B("Import backup",197,217,164,()=>Backup(false)));
- d.Controls.Add(B("Open data folder",372,217,159,()=>Visit(Data.Dir)));
- d.Controls.Add(B("Backup LoL settings",20,266,242,()=>GameConfig(false)));d.Controls.Add(B("Restore LoL settings",276,266,255,()=>GameConfig(true)));
- d.Controls.Add(B("Check updates",20,315,162,()=>Updates(true)));
- d.Controls.Add(B("Test alert",195,315,148,()=>Alert("Test notification only.")));
- d.Controls.Add(B("Import old profiles",356,315,175,()=>{
+ {var d=Dialog("Settings",570,452);
+ var title=L("Settings",20,10,480,38,ink,16,true);d.Controls.Add(title);
+ var riot=Field(d,"Riot Client",League.Riot,118);
+ var game=Field(d,"League Client",League.Game,162);
+ var minimize=Check("Close to tray",Data.Pref.B("tray"),20,204,195);
+ var updates=Check("Check for updates at launch",!Data.Pref.B("noUpdates"),234,204,314);
+ var startup=Check("Start in tray with Windows",TrayStartup(),234,237,314);
+ var toTray=Check("Minimize to tray",Splash.Minimize,20,237,206);
+ d.Controls.AddRange(new Control[]{minimize,updates,startup,toTray});
+ var artButton=B(Data.Pref.N("wallSkin")>0?"Change splash art":"Choose splash art",20,284,174,()=>Gallery(d));
+ artButton.AccessibleName="Splash art";d.Controls.Add(artButton);
+ d.Controls.Add(B("Check updates",206,284,166,()=>Updates(true)));
+ d.Controls.Add(B("Test alert",384,284,148,()=>Alert("Test notification only.")));
+ d.Controls.Add(L("To change hourly reminders, run Setup again.",20,327,515,25,muted,9));
+ var general=d.Controls.Cast<Control>().Where(x=>x!=title).ToArray();
+ d.Controls.Add(L("Accounts",20,104,510,26,ink,11,true));
+ d.Controls.Add(B("Export accounts",20,140,166,()=>Backup(true)));
+ d.Controls.Add(B("Import backup",197,140,164,()=>Backup(false)));
+ d.Controls.Add(B("Open data folder",372,140,160,()=>Visit(Data.Dir)));
+ d.Controls.Add(L("Keep your local profiles and exported files private.",20,178,515,25,muted,9));
+ d.Controls.Add(L("League settings",20,215,510,26,ink,11,true));
+ d.Controls.Add(B("Backup LoL settings",20,249,250,()=>GameConfig(false)));
+ d.Controls.Add(B("Restore LoL settings",282,249,250,()=>GameConfig(true)));
+ d.Controls.Add(B("Import old profiles",20,309,166,()=>{
  var dir=Data.Legacy();if(dir==null||Data.Accounts.Count!=0){MessageBox.Show("Requires an empty desktop profile and a previous installation.");return;}
  if(Confirm("Copy profiles from "+dir+"?")){Data.Migrate(dir);foreach(var k in new[]{"autoAccept","autoPick","autoBan"})Data.Pref[k]=false;Data.Save();League.Locate();RefreshGroups();d.Close();}}));
- d.Controls.Add(L("Use Open data folder to find your local profiles.\nHourly reminders can be changed by rerunning Setup. Keep the Desktop folder and any exported files private.",20,365,515,58,muted,9));
- d.Controls.Add(L("HexVault is independent and is not endorsed by Riot Games. League of Legends is a trademark of Riot Games, Inc.",20,434,515,52,muted,9));
- artButton.Width=154;d.Controls.Add(B("Security && Privacy",185,502,162,PrivacyPanel));
- d.Controls.Add(B("Save settings",358,502,174,()=>{if(startup.Checked!=TrayStartup()&&!SetTrayStartup(startup.Checked))return;Data.Pref["minimizeTray"]=toTray.Checked;Data.Pref["tray"]=minimize.Checked;Data.Pref["noUpdates"]=!updates.Checked;Data.Pref["riotPath"]=riot.Text.Trim();Data.Pref["lolPath"]=game.Text.Trim();Data.Save();League.Locate();d.Close();},true));Present(d);}
+ d.Controls.Add(L("Requires an empty profile list.",200,309,330,34,muted,9));
+ var backups=d.Controls.Cast<Control>().Where(x=>x!=title&&!general.Contains(x)).ToArray();
+ Button mainTab=null,dataTab=null;
+ Action<bool> switchTab=data=>{
+ foreach(var control in general)control.Visible=!data;
+ foreach(var control in backups)control.Visible=data;
+ mainTab.BackColor=data?edge:blue;dataTab.BackColor=data?blue:edge;
+ d.Invalidate();
+ };
+ mainTab=B("General",20,56,250,()=>switchTab(false));
+ dataTab=B("Data and backups",282,56,250,()=>switchTab(true));
+ d.Controls.AddRange(new Control[]{mainTab,dataTab});switchTab(false);
+ d.Controls.Add(L("HexVault is independent and is not endorsed by Riot Games. League of Legends is a trademark of Riot Games, Inc.",20,351,515,40,muted,9));
+ d.Controls.Add(B("Security && Privacy",20,399,174,PrivacyPanel));
+ d.Controls.Add(B("Save settings",358,399,174,()=>{if(startup.Checked!=TrayStartup()&&!SetTrayStartup(startup.Checked))return;Data.Pref["minimizeTray"]=toTray.Checked;Data.Pref["tray"]=minimize.Checked;Data.Pref["noUpdates"]=!updates.Checked;Data.Pref["riotPath"]=riot.Text.Trim();Data.Pref["lolPath"]=game.Text.Trim();Data.Save();League.Locate();d.Close();},true));Present(d);}
  }
 }
 }

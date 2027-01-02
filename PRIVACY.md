@@ -1,6 +1,6 @@
 # HexVault privacy guide
 
-Applies to version 1.0.23. This is a description of the implementation, not an independent audit.
+Applies to version 1.0.24. This is a description of the implementation, not an independent audit.
 
 ## Sign in without saving a password
 

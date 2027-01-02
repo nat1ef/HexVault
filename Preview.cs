@@ -28,10 +28,10 @@ namespace HexVault {partial class Shelf {
  Data.Pref["noUpdates"]=true;Data.Pref["roleBans"]=new D{{Stats.Roles[0],"Jax"},{Stats.Roles[3],"Twitch"},{Stats.Roles[1],"Off"}};Data.Pref["banChamp"]="Yasuo";
  using(var s=new Shelf()){
  System.Threading.Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.InvariantCulture;s.Opacity=0;s.ShowInTaskbar=false;s.FormBorderStyle=FormBorderStyle.None;s.MinimumSize=Size.Empty;s.ClientSize=new Size(1210,500);s.active="Sunrise#SKY";s.Show();s.timer.Stop();s.RefreshGroups();s.connection.Text=ClientStatus(true,s.active,"None");s.status.Text="Select a profile to view your inventory and match history.";Snapshot(s,"profiles");
- Data.Accounts[1]["server"]="EUN1";s.RefreshGroups();s.serverFilter.SelectedItem="EUN1";
+ Data.Accounts[1]["server"]="EUN1";s.RefreshGroups();s.SelectServer("EUN1");
  if(s.shownRows.Length!=1||s.shownRows[0]!=Data.Accounts[1])throw new Exception("Server filtering");
  s.search.Text="Sunrise";if(s.shownRows.Length!=0)throw new Exception("Combined search");
- s.search.Clear();s.serverFilter.SelectedIndex=0;
+ s.search.Clear();s.SelectServer("All servers");
  if(s.shownRows.Length!=3)throw new Exception("All servers");
  Data.Accounts[1]["server"]="EUW1";s.RefreshGroups();
  s.ClientSize=new Size(1210,735);
@@ -45,6 +45,8 @@ namespace HexVault {partial class Shelf {
  if(choices.Count!=Data.Accounts.Count||choices.Cast<ToolStripMenuItem>().Count(x=>x.Checked&&!x.Enabled)!=1||((ToolStripMenuItem)items[2]).DropDownItems.Count!=5)throw new Exception("Tray menu failed");
  s.cards.Controls.Cast<Control>().SelectMany(c=>c.Controls.OfType<Button>()).First(b=>b.AccessibleName=="Edit Sunrise#SKY").PerformClick();
  var edit=s.pages.Peek();
+ var password=edit.Controls.OfType<TextBox>().Single(x=>x.UseSystemPasswordChar);
+ if(password.TextLength!=0||!password.Controls.OfType<Label>().Any(x=>x.Visible&&x.Text.Length==8))throw new Exception("Saved password indicator");
  var view=edit.Controls.OfType<Button>().First(b=>b.Text=="View");
  view.PerformClick();
  if(!edit.Controls.OfType<TextBox>().Any(b=>b.Text=="fixture-only"&&!b.UseSystemPasswordChar))throw new Exception("View failed");
@@ -52,6 +54,8 @@ namespace HexVault {partial class Shelf {
  if(edit.Controls.OfType<TextBox>().Any(b=>b.Text=="fixture-only"))throw new Exception("Hide failed");
  Data.Accounts[0].Remove("protected");
  var expand=edit.Controls.OfType<Button>().First(b=>b.Text=="More options");expand.PerformClick();
+ var remove=edit.Controls.OfType<Button>().First(b=>b.Text=="Delete");
+ if(edit.Controls.OfType<Panel>().Any(x=>x.Visible&&x.Bounds.IntersectsWith(remove.Bounds)))throw new Exception("Delete covered");
  if(edit.Height<500)throw new Exception("Options failed");expand.PerformClick();
  edit.Close();Application.DoEvents();
  var folder=Directory.CreateDirectory(Path.Combine(Data.Dir,"Splash")).FullName;
@@ -71,10 +75,19 @@ namespace HexVault {partial class Shelf {
  if(s.Limit<1)throw new Exception("Expected scroll range");
  s.ScrollCards(0);
  if(s.Limit<72)throw new Exception("Scroll fixture too short");
+ Application.DoEvents();
+ var filterBounds=s.serverFilter.Bounds;
+ int invalidations=0;
+ InvalidateEventHandler countInvalidations=(o,e)=>invalidations++;
+ s.serverFilter.Invalidated+=countInvalidations;
  for(int cycle=0;cycle<30;cycle++){
+ Application.DoEvents();
+ if(!s.serverFilter.Visible||filterBounds!=s.serverFilter.Bounds)throw new Exception("Unstable server filter");
  s.WheelCards(-120);if(s.cards.Top!=-72)throw new Exception("Wheel response");
  s.WheelCards(120);if(s.cards.Top!=0)throw new Exception("Wheel reversal");
  }
+ s.serverFilter.Invalidated-=countInvalidations;
+ Console.WriteLine("Server filter invalidations during scroll: "+invalidations);
  for(int tick=0;tick<120;tick++)s.WheelCards(-1);
  if(s.cards.Top!=-72)throw new Exception("Precision wheel");
  s.ScrollCards(72);s.PaintWallpaper();Snapshot(s,"scroll-wall");var watch=System.Diagnostics.Stopwatch.StartNew();
